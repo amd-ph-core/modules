@@ -9,7 +9,6 @@ nextflow_workflow {
     tag "subworkflows/fastq_dehost"
     tag "deacon/filter"
     tag "srahumanscrubber/scrub"
-    tag "hostess"
     tag "hostile/clean"
 
     // Each FASTQ in a channel item as [ name, reads, md5 of its sorted read names ], for the
@@ -34,7 +33,7 @@ nextflow_workflow {
     //
     // Every index is prebuilt (oamd-bio-test-data, genomics/*/genome/index, whose READMEs
     // give the commands): FASTQ_DEHOST never builds one, the way production never does.
-    // hostile/hostess get the index files themselves, since a directory cannot be fetched
+    // hostile gets the index files themselves, since a directory cannot be fetched
     // over HTTPS.
 
     test("deacon - prebuilt index - mixed paired-end") {
@@ -60,7 +59,7 @@ nextflow_workflow {
                 { assert workflow.success },
                 { assert reads == [50, 50] },
                 { assert workflow.out.json.size() == 1 },
-                { assert workflow.out.host_bam.size() == 0 && workflow.out.host_reads.size() == 0 },
+                { assert workflow.out.host_reads.size() == 0 },
                 { assert snapshot(
                     workflow.out.reads.collect { item -> fastqSummary(item) }.sort { item -> item[0].id }
                 ).match() },
@@ -164,38 +163,6 @@ nextflow_workflow {
                 { assert snapshot(
                     workflow.out.reads.collect { item -> fastqSummary(item) }.sort { item -> item[0].id }
                 ).match() },
-            )
-        }
-    }
-
-    test("hostess - short and long - stub") {
-
-        options "-stub"
-
-        when {
-            workflow {
-                """
-                input[0] = channel.of(
-                    [ [ id:'short', single_end:false ], 'short',
-                      [ file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-                        file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true) ] ],
-                    [ [ id:'long', single_end:true ], 'long',
-                      file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/nanopore/fastq/test.fastq.gz', checkIfExists: true) ]
-                )
-                input[1] = 'hostess'
-                input[2] = [ '1', '2', '3', '4', 'rev.1', 'rev.2' ].collect { e -> file(params.modules_testdata_base_path + '/genomics/sars-cov-2/genome/index/bowtie2/genome.' + e + '.bt2', checkIfExists: true) } +
-                    [ file(params.modules_testdata_base_path + '/genomics/sars-cov-2/genome/index/minimap2/genome.mmi', checkIfExists: true) ]
-                input[3] = 'genome'
-                """
-            }
-        }
-
-        then {
-            assertAll(
-                { assert workflow.success },
-                // one task per read type: the short sample through bowtie2, the long through minimap2
-                { assert workflow.trace.tasks()*.name.findAll { n -> n.contains('HOSTESS_') }.collect { n -> n.tokenize(':')[-1].tokenize(' ')[0] }.sort() == ['HOSTESS_LONG', 'HOSTESS_SHORT'] },
-                { assert workflow.out.reads*.getAt(0)*.id.sort() == ['long', 'short'] },
             )
         }
     }

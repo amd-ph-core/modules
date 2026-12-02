@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
 name: "fastq_dehost"
 description: |
-  Remove host reads with one of four dehosters (deacon, the SRA Human Read Scrubber,
-  hostess or hostile) against a prebuilt host index, or pass reads through unchanged with
+  Remove host reads with one of three dehosters (deacon, the SRA Human Read Scrubber
+  or hostile) against a prebuilt host index, or pass reads through unchanged with
   `none`. Nothing here builds an index: production runs against prebuilt, versioned ones. There is one process per dehoster, whatever the
   input's size: resources that should grow with the input belong in the pipeline's config,
-  as closures over the task's own reads, not in a second copy of the process. hostess and
-  hostile run as `_SHORT` (bowtie2) and `_LONG` (minimap2), which differ in aligner and index.
+  as closures over the task's own reads, not in a second copy of the process. hostile
+  runs as `_SHORT` (bowtie2) and `_LONG` (minimap2), which differ in aligner and index.
 keywords:
   - dehosting
   - host removal
@@ -15,7 +15,6 @@ keywords:
 components:
   - deacon/filter
   - srahumanscrubber/scrub
-  - hostess
   - hostile/clean
 input:
   - ch_reads:
@@ -23,21 +22,21 @@ input:
       description: |
         Reads to dehost, with their read type.
         Structure: [ val(meta), val(read_type), path(reads) ], read_type 'short' or 'long'.
-        read_type matters to hostess and hostile only (bowtie2 or minimap2).
+        read_type matters to hostile only (bowtie2 or minimap2).
       pattern: "*.{fastq,fq}.gz"
   - val_dehoster:
       type: string
-      description: "deacon, sra_scrubber, hostess, hostile or none."
+      description: "deacon, sra_scrubber, hostile or none."
   - val_host_index:
       type: file
       description: |
-        The dehoster's prebuilt index: a deacon .idx, a scrubber .db, or for hostile and
-        hostess a directory holding the index or the index files themselves
+        The dehoster's prebuilt index: a deacon .idx, a scrubber .db, or for hostile a
+        directory holding the index or the index files themselves
         (<name>.*.bt2 for short reads, <name>.mmi for long reads). Given the files,
         each aligner stages only its own. [] for none.
   - val_host_index_name:
       type: string
-      description: "hostile and hostess only: the index name (the bowtie2 prefix and the .mmi basename). '' otherwise."
+      description: "hostile only: the index name (the bowtie2 prefix and the .mmi basename). '' otherwise."
 output:
   - reads:
       type: file
@@ -51,24 +50,6 @@ output:
         The dehoster's own report (reads in, out and removed). Empty for none.
         Structure: [ val(meta), path(json) ]
       pattern: "*.json"
-  - host_bam:
-      type: file
-      description: |
-        hostess with --bam: the removed host reads, coordinate-sorted.
-        Structure: [ val(meta), path(bam) ]
-      pattern: "*.host.bam"
-  - host_bai:
-      type: file
-      description: |
-        Index of host_bam.
-        Structure: [ val(meta), path(bai) ]
-      pattern: "*.host.bam.bai"
-  - host_stats:
-      type: file
-      description: |
-        hostess with --bam: samtools stats of host_bam, for MultiQC.
-        Structure: [ val(meta), path(stats) ]
-      pattern: "*.host.stats.txt"
   - host_reads:
       type: file
       description: |
