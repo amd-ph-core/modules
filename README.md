@@ -93,6 +93,7 @@ We use the `nf-core/tools` package with a custom `--git-remote` to manage module
 - `kraken2hunter/classify` - Classify reads with kraken2 and write per-rank taxonomic read bins in the same pass
 - `binman/residual` - Pool the unresolved and unclassified reads into one residual stream per mate
 - `binman/assignbins` - Fold translated-search and dense-panel recruitment hits into existing taxonomic read bins
+- `minimap2/pafgz` - Align reads with minimap2 and write the PAF bgzip-compressed in the same task, so no uncompressed PAF reaches the work directory
 
 ### Assembly and consensus (ouroboros)
 

@@ -1,0 +1,97 @@
+{
+    "sarscov2 - fastq - paired_end - same PAF as nf-core minimap2/align": {
+        "content": [
+            197,
+            "d1c6c41bb3c8c4a1218e460a12e1a257",
+            {
+                "versions_bgzip": [
+                    [
+                        "MINIMAP2_PAFGZ",
+                        "bgzip",
+                        "1.23.1"
+                    ]
+                ],
+                "versions_minimap2": [
+                    [
+                        "MINIMAP2_PAFGZ",
+                        "minimap2",
+                        "2.30-r1287"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-01T22:35:32.263711406",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "sarscov2 - fastq - single_end": {
+        "content": [
+            100,
+            "28bc78d0f26e4b74472baad3c46995c0"
+        ],
+        "timestamp": "2026-12-01T22:35:07.782557902",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "sarscov2 - fastq - paired_end - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.paf.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "1": [
+                    [
+                        "MINIMAP2_PAFGZ",
+                        "minimap2",
+                        "2.30-r1287"
+                    ]
+                ],
+                "2": [
+                    [
+                        "MINIMAP2_PAFGZ",
+                        "bgzip",
+                        "1.23.1"
+                    ]
+                ],
+                "paf": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.paf.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "versions_bgzip": [
+                    [
+                        "MINIMAP2_PAFGZ",
+                        "bgzip",
+                        "1.23.1"
+                    ]
+                ],
+                "versions_minimap2": [
+                    [
+                        "MINIMAP2_PAFGZ",
+                        "minimap2",
+                        "2.30-r1287"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-01T22:35:16.840986842",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

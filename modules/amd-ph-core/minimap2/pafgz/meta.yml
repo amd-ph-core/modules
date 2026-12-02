@@ -1,0 +1,130 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "minimap2_pafgz"
+description: |
+  Align reads with minimap2 and write the PAF compressed with bgzip, in the same task.
+
+  minimap2's output is piped straight into bgzip, so the uncompressed PAF is never written to the
+  task's work directory: on a cloud executor whose work directory is an object store, only the
+  compressed file is uploaded and staged into the next task. For a whole-panel screen with secondary
+  alignments the PAF can reach ~100 GB per library, which BGZF typically shrinks 6-8x.
+
+  The reads are passed to minimap2 in the order given, as nf-core `minimap2/align` passes them, so
+  for the same `ext.args` the decompressed PAF is the same as that module's PAF output. Add `-c` to
+  `ext.args` for base-level alignment (CIGAR and identity in the PAF). The task fails if minimap2
+  fails, rather than leaving a truncated but valid-looking `.paf.gz`.
+
+  `ext.args2` goes to bgzip. Its compression level trades CPU for size: on a 10.07 GB short-read
+  PAF at 12 threads, the default level gave 8.1x for ~11% more task CPU, `-l 4` 7.8x for ~7%, and
+  `-l 1` 6.6x for ~5%.
+keywords:
+  - alignment
+  - map
+  - paf
+  - bgzip
+  - fastq
+tools:
+  - "minimap2":
+      description: "A versatile pairwise aligner for genomic and spliced nucleotide sequences."
+      homepage: "https://lh3.github.io/minimap2/minimap2.html"
+      documentation: "https://lh3.github.io/minimap2/minimap2.html"
+      tool_dev_url: "https://github.com/lh3/minimap2"
+      doi: "10.1093/bioinformatics/bty191"
+      licence:
+        - "MIT"
+      identifier: "biotools:minimap2"
+      args_id: "$args"
+  - bgzip:
+      description: |
+        Block-gzip compression from HTSlib, multithreaded. The output reads with any gzip reader.
+      homepage: "https://www.htslib.org"
+      documentation: "https://www.htslib.org/doc/bgzip.html"
+      tool_dev_url: "https://github.com/samtools/htslib"
+      doi: "10.1093/gigascience/giab007"
+      licence:
+        - "MIT"
+      identifier: "biotools:htslib"
+      args_id: "$args2"
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'test', single_end:false ]
+    - reads:
+        type: file
+        description: |
+          One FASTQ (or FASTA) file, or two for a paired-end library (mate 1 first), gzipped or not.
+        pattern: "*.{fastq,fq,fasta,fa}{,.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1930" # FASTQ
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. [ id:'panel' ]
+    - reference:
+        type: file
+        description: Required. Reference FASTA, or a minimap2 index (.mmi) built with the preset in `ext.args`.
+        pattern: "*.{fasta,fa,fna,fasta.gz,fa.gz,fna.gz,mmi}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+output:
+  paf:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.paf.gz":
+          type: file
+          description: |
+            `<prefix>.paf.gz`: minimap2's PAF, BGZF-compressed. A library with no alignment gives a
+            file that decompresses to nothing.
+          pattern: "*.paf.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_3989" # GZIP format
+  versions_minimap2:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - minimap2:
+          type: string
+          description: The name of the tool
+      - minimap2 --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_bgzip:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bgzip:
+          type: string
+          description: The name of the tool
+      - bgzip --version | head -n 1 | cut -d ' ' -f 3:
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - minimap2:
+          type: string
+          description: The name of the tool
+      - minimap2 --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bgzip:
+          type: string
+          description: The name of the tool
+      - bgzip --version | head -n 1 | cut -d ' ' -f 3:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@smagala"
+maintainers:
+  - "@smagala"
+  - "@tstark-cdc"
