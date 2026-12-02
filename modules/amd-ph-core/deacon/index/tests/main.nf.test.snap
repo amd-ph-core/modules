@@ -6,18 +6,18 @@
                     {
                         "id": "sarscov2"
                     },
-                    "sarscov2.idx:md5,84e4985c91800686db9c9dca28fabd1a"
+                    "sarscov2.idx:md5,18646d52dbe5d78199975725dbe03d71"
                 ]
             ],
             [
                 [
                     "DEACON_INDEX",
                     "deacon",
-                    "0.17.0"
+                    "0.20.0"
                 ]
             ]
         ],
-        "timestamp": "2026-08-19T14:31:03.490328616",
+        "timestamp": "2026-12-02T16:45:44.05698982",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -38,7 +38,7 @@
                     [
                         "DEACON_INDEX",
                         "deacon",
-                        "0.17.0"
+                        "0.20.0"
                     ]
                 ],
                 "index": [
@@ -53,12 +53,12 @@
                     [
                         "DEACON_INDEX",
                         "deacon",
-                        "0.17.0"
+                        "0.20.0"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-08-19T14:31:07.441068839",
+        "timestamp": "2026-12-02T16:45:50.574476734",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
