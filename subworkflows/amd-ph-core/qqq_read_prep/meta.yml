@@ -46,13 +46,13 @@ input:
       pattern: "*.{fa,fasta}{,.gz}"
   - val_dehoster:
       type: string
-      description: "FASTQ_DEHOST: deacon, sra_scrubber, hostess, hostile or none."
+      description: "FASTQ_DEHOST: deacon, sra_scrubber, hostile or none."
   - val_host_index:
       type: file
       description: "FASTQ_DEHOST: the dehoster's prebuilt index, or [] for none."
   - val_host_index_name:
       type: string
-      description: "FASTQ_DEHOST: the hostile/hostess index name, or ''."
+      description: "FASTQ_DEHOST: the hostile index name, or ''."
   - val_max_reads:
       type: integer
       description: "Downsample each sample to this many reads (pairs); 0 or null for no downsampling."
@@ -150,21 +150,6 @@ output:
       description: |
         FASTQ_DEHOST: the dehoster's report.
         Structure: [ val(meta), path(json) ]
-  - host_bam:
-      type: file
-      description: |
-        FASTQ_DEHOST: hostess's removed reads as a BAM, with --bam.
-        Structure: [ val(meta), path(bam) ]
-  - host_bai:
-      type: file
-      description: |
-        FASTQ_DEHOST: index of host_bam.
-        Structure: [ val(meta), path(bai) ]
-  - host_stats:
-      type: file
-      description: |
-        FASTQ_DEHOST: samtools stats of host_bam.
-        Structure: [ val(meta), path(stats) ]
   - host_reads:
       type: file
       description: |

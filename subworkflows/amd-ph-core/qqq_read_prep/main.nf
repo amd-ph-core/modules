@@ -174,9 +174,6 @@ workflow QQQ_READ_PREP {
     rrna_log       = ch_rrna_log                    // channel: [ val(meta), path(log) ], bbduk's log
     dehosted       = FASTQ_DEHOST.out.reads         // channel: [ val(meta), path(reads) ], host reads removed, or for sra_scrubber without -x kept with their bases masked as N; unchanged for none
     dehost_json    = FASTQ_DEHOST.out.json          // channel: [ val(meta), path(json) ], the dehoster's report; empty for none
-    host_bam       = FASTQ_DEHOST.out.host_bam      // channel: [ val(meta), path(bam) ], hostess with --bam only
-    host_bai       = FASTQ_DEHOST.out.host_bai      // channel: [ val(meta), path(bai) ], with host_bam
-    host_stats     = FASTQ_DEHOST.out.host_stats    // channel: [ val(meta), path(stats) ], samtools stats of the host BAM
     host_reads     = FASTQ_DEHOST.out.host_reads    // channel: [ val(meta), path(reads) ], sra_scrubber's removed reads, with -r
     downsampled    = ch_downsampled                 // channel: [ val(meta), path(reads) ], per sample; empty without val_max_reads
 }

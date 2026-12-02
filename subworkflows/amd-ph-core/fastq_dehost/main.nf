@@ -1,12 +1,11 @@
 //
-// Remove host reads with one of four dehosters, against a prebuilt host index.
+// Remove host reads with one of three dehosters, against a prebuilt host index.
 // Nothing here builds an index: production always runs against prebuilt,
 // versioned ones, so the tests do too.
 //
 //   deacon        minimizer matching against a deacon index
 //   sra_scrubber  NCBI's SRA Human Read Scrubber: STAT k-mers, reads removed
 //                 (or masked, through SRAHUMANSCRUBBER_SCRUB's ext.args)
-//   hostess       alignment, keeping the removed reads as a BAM if asked
 //   hostile       alignment
 //   none          reads pass through unchanged
 //
@@ -18,8 +17,6 @@
 //
 include { DEACON_FILTER                                } from '../../../modules/amd-ph-core/deacon/filter/main'
 include { SRAHUMANSCRUBBER_SCRUB                       } from '../../../modules/amd-ph-core/srahumanscrubber/scrub/main'
-include { HOSTESS as HOSTESS_SHORT                     } from '../../../modules/amd-ph-core/hostess/main'
-include { HOSTESS as HOSTESS_LONG                      } from '../../../modules/amd-ph-core/hostess/main'
 include { HOSTILE_CLEAN as HOSTILE_CLEAN_SHORT         } from '../../../modules/amd-ph-core/hostile/clean/main'
 include { HOSTILE_CLEAN as HOSTILE_CLEAN_LONG          } from '../../../modules/amd-ph-core/hostile/clean/main'
 
@@ -27,15 +24,15 @@ workflow FASTQ_DEHOST {
 
     take:
     ch_reads            // channel: [ val(meta), val(read_type), path(reads) ], read_type 'short' or 'long'
-    val_dehoster        // value:   deacon | sra_scrubber | hostess | hostile | none
+    val_dehoster        // value:   deacon | sra_scrubber | hostile | none
     val_host_index      // value:   the dehoster's prebuilt index: a deacon .idx, a scrubber .db, or for
-                        //          hostile/hostess a directory holding the index, or its files
+                        //          hostile a directory holding the index, or its files
                         //          (<name>.*.bt2 for short reads, <name>.mmi for long); [] for none
-    val_host_index_name // value:   hostile/hostess: the index name (bowtie2 prefix, .mmi basename); '' otherwise
+    val_host_index_name // value:   hostile: the index name (bowtie2 prefix, .mmi basename); '' otherwise
 
     main:
-    if (!(val_dehoster in ['deacon', 'sra_scrubber', 'hostess', 'hostile', 'none'])) {
-        error "FASTQ_DEHOST: unknown dehoster '${val_dehoster}'; expected deacon, sra_scrubber, hostess, hostile or none"
+    if (!(val_dehoster in ['deacon', 'sra_scrubber', 'hostile', 'none'])) {
+        error "FASTQ_DEHOST: unknown dehoster '${val_dehoster}'; expected deacon, sra_scrubber, hostile or none"
     }
     if (val_dehoster != 'none' && !val_host_index) {
         error "FASTQ_DEHOST: dehoster '${val_dehoster}' needs a prebuilt host index"
@@ -43,9 +40,6 @@ workflow FASTQ_DEHOST {
 
     ch_dehosted   = channel.empty()
     ch_json       = channel.empty()
-    ch_host_bam   = channel.empty()
-    ch_host_bai   = channel.empty()
-    ch_host_stats = channel.empty()
     ch_host_reads = channel.empty()
     ch_fastq      = ch_reads.map { meta, _read_type, reads -> [ meta, reads ] }
 
@@ -86,28 +80,14 @@ workflow FASTQ_DEHOST {
         ch_ref_long  = channel.value([ val_host_index_name,
             index_files ? index_files.find { f -> f.name.endsWith('.mmi') } : val_host_index ])
 
-        if (val_dehoster == 'hostess') {
-            HOSTESS_SHORT( ch_short, ch_ref_short, 'bowtie2' )
-            HOSTESS_LONG ( ch_long,  ch_ref_long,  'minimap2' )
-            ch_dehosted   = HOSTESS_SHORT.out.fastq.mix(HOSTESS_LONG.out.fastq)
-            ch_json       = HOSTESS_SHORT.out.json.mix(HOSTESS_LONG.out.json)
-            ch_host_bam   = HOSTESS_SHORT.out.bam.mix(HOSTESS_LONG.out.bam)
-            ch_host_bai   = HOSTESS_SHORT.out.bai.mix(HOSTESS_LONG.out.bai)
-            ch_host_stats = HOSTESS_SHORT.out.stats.mix(HOSTESS_LONG.out.stats)
-        }
-        else {
-            HOSTILE_CLEAN_SHORT( ch_short, ch_ref_short, 'bowtie2' )
-            HOSTILE_CLEAN_LONG ( ch_long,  ch_ref_long,  'minimap2' )
-            ch_dehosted = HOSTILE_CLEAN_SHORT.out.fastq.mix(HOSTILE_CLEAN_LONG.out.fastq)
-            ch_json     = HOSTILE_CLEAN_SHORT.out.json.mix(HOSTILE_CLEAN_LONG.out.json)
-        }
+        HOSTILE_CLEAN_SHORT( ch_short, ch_ref_short, 'bowtie2' )
+        HOSTILE_CLEAN_LONG ( ch_long,  ch_ref_long,  'minimap2' )
+        ch_dehosted = HOSTILE_CLEAN_SHORT.out.fastq.mix(HOSTILE_CLEAN_LONG.out.fastq)
+        ch_json     = HOSTILE_CLEAN_SHORT.out.json.mix(HOSTILE_CLEAN_LONG.out.json)
     }
 
     emit:
     reads      = ch_dehosted   // channel: [ val(meta), path(reads) ], host reads removed, or for sra_scrubber without -x kept with their bases masked as N; unchanged for none
     json       = ch_json       // channel: [ val(meta), path(json) ], the dehoster's report; empty for none
-    host_bam   = ch_host_bam   // channel: [ val(meta), path(bam) ], hostess with --bam only
-    host_bai   = ch_host_bai   // channel: [ val(meta), path(bai) ]
-    host_stats = ch_host_stats // channel: [ val(meta), path(stats) ], hostess samtools stats of the host BAM
     host_reads = ch_host_reads // channel: [ val(meta), path(reads) ], sra_scrubber's removed reads, with -r
 }
