@@ -1,0 +1,177 @@
+nextflow_process {
+
+    name "Test Process MINIMAP2_PAFGZ"
+    script "../main.nf"
+    process "MINIMAP2_PAFGZ"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_amdphcore"
+    tag "minimap2"
+    tag "minimap2/pafgz"
+    // The vendored nf-core module the first test compares against (modules/nf-core/minimap2/align).
+    tag "nf-core/minimap2/align"
+
+    // A BGZF file is gzip with an extra field whose subfield id is 'BC' (SAM spec, section 4.1).
+    def isBgzf = { f ->
+        def b = new File(f.toString()).bytes
+        b.length >= 18 && (b[0] & 0xff) == 0x1f && (b[1] & 0xff) == 0x8b && (b[3] & 0x04) != 0 &&
+            (b[12] as char) == ('B' as char) && (b[13] as char) == ('C' as char)
+    }
+
+    test("sarscov2 - fastq - paired_end - same PAF as nf-core minimap2/align") {
+
+        // The vendored nf-core module (modules/nf-core/minimap2/align) aligns the same reads to the
+        // same reference with the same arguments, writing a plain PAF.
+        setup {
+            run("MINIMAP2_ALIGN") {
+                script "../../../../nf-core/minimap2/align/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'plain', single_end:false ],
+                        [
+                            file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                            file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ]
+                    input[1] = [
+                        [ id:'genome' ],
+                        file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    ]
+                    input[2] = false
+                    input[3] = ''
+                    input[4] = true
+                    input[5] = false
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            def gz    = process.out.paf[0][1]
+            def lines = path(gz).linesGzip
+            // nf-test does not expose a setup process's outputs, so the plain PAF is found in the work directory.
+            def plainPafs = []
+            new File("$outputDir/../work").eachFileRecurse { f -> if (f.name == 'plain.paf') { plainPafs << f } }
+            def plain = plainPafs ? plainPafs[0].readLines() : null
+            assertAll(
+                { assert process.success },
+                { assert file(gz).name == 'test.paf.gz' },
+                { assert isBgzf(gz) },
+                // The test reads align to the genome, with -c's CIGAR on every line.
+                { assert lines.size() > 0 },
+                { assert lines.every { line -> line.contains('\tcg:Z:') } },
+                // Decompressed, the PAF is line for line the nf-core module's plain PAF.
+                { assert plainPafs.size() == 1 },
+                { assert lines == plain },
+                { assert snapshot(
+                    lines.size(),
+                    lines.join('\n').md5(),
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - single_end") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            def gz    = process.out.paf[0][1]
+            def lines = path(gz).linesGzip
+            assertAll(
+                { assert process.success },
+                { assert isBgzf(gz) },
+                { assert lines.size() > 0 },
+                { assert snapshot(lines.size(), lines.join('\n').md5()).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - minimap2 fails, task fails") {
+
+        config "./bad_args.config"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+        }
+    }
+
+    test("sarscov2 - fastq - paired_end - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}
