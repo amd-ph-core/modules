@@ -1,14 +1,10 @@
-// Real-path tests for SRAHUMANSCRUBBER_BUILDDB. Not run in CI: the STAT tools have no
-// public image. To run them, copy this file to real.nf.test and point the process at
-// a local image that carries the scrubber and the STAT tools (ncbi/ngs-tools, tools/tax),
-// tagged sra-human-scrubber-stat:2.2.1:
+// Real-path tests for SRAHUMANSCRUBBER_BUILDDB, not run in CI. The module's
+// cdc-amd/sra-human-scrubber image carries the STAT tools (ncbi/ngs-tools,
+// tools/tax), so to run them copy this file to real.nf.test:
 //
 //   cp real.nf.test.disabled real.nf.test
 //   nf-test test modules/amd-ph-core/srahumanscrubber/builddb/tests/real.nf.test \
-//       --profile docker --config real.config
-//
-// where real.config sets process.withName.SRAHUMANSCRUBBER_BUILDDB.container =
-// 'docker.io/library/sra-human-scrubber-stat:2.2.1'.
+//       --profile +docker
 nextflow_process {
 
     name "Test Process SRAHUMANSCRUBBER_BUILDDB (real)"

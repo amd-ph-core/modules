@@ -4,4 +4,5 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
+  - bioconda::htslib=1.19
   - bioconda::sra-human-scrubber=2.2.1

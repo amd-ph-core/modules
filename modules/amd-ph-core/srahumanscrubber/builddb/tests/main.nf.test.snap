@@ -22,14 +22,14 @@
                     [
                         "SRAHUMANSCRUBBER_BUILDDB",
                         "aligns_to",
-                        "unknown"
+                        "0.802"
                     ]
                 ],
                 "3": [
                     [
                         "SRAHUMANSCRUBBER_BUILDDB",
                         "build_index_of_each_file",
-                        "unknown"
+                        "0.18"
                     ]
                 ],
                 "db": [
@@ -52,19 +52,19 @@
                     [
                         "SRAHUMANSCRUBBER_BUILDDB",
                         "aligns_to",
-                        "unknown"
+                        "0.802"
                     ]
                 ],
                 "versions_build_index_of_each_file": [
                     [
                         "SRAHUMANSCRUBBER_BUILDDB",
                         "build_index_of_each_file",
-                        "unknown"
+                        "0.18"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-11-22T00:11:43.764327916",
+        "timestamp": "2026-12-02T16:57:24.612927309",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -93,14 +93,14 @@
                     [
                         "SRAHUMANSCRUBBER_BUILDDB",
                         "aligns_to",
-                        "unknown"
+                        "0.802"
                     ]
                 ],
                 "3": [
                     [
                         "SRAHUMANSCRUBBER_BUILDDB",
                         "build_index_of_each_file",
-                        "unknown"
+                        "0.18"
                     ]
                 ],
                 "db": [
@@ -123,19 +123,19 @@
                     [
                         "SRAHUMANSCRUBBER_BUILDDB",
                         "aligns_to",
-                        "unknown"
+                        "0.802"
                     ]
                 ],
                 "versions_build_index_of_each_file": [
                     [
                         "SRAHUMANSCRUBBER_BUILDDB",
                         "build_index_of_each_file",
-                        "unknown"
+                        "0.18"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-11-22T00:11:47.705969832",
+        "timestamp": "2026-12-02T16:57:31.094115965",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

@@ -27,7 +27,7 @@
                     [
                         "SRAHUMANSCRUBBER_SCRUB",
                         "aligns_to",
-                        "0.801"
+                        "0.802"
                     ]
                 ],
                 "versions_srahumanscrubber": [
@@ -39,7 +39,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-22T00:30:11.541064866",
+        "timestamp": "2026-12-02T16:57:37.70638259",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -251,7 +251,7 @@
                     [
                         "SRAHUMANSCRUBBER_SCRUB",
                         "aligns_to",
-                        "0.801"
+                        "0.802"
                     ]
                 ],
                 "fastq": [
@@ -291,7 +291,7 @@
                     [
                         "SRAHUMANSCRUBBER_SCRUB",
                         "aligns_to",
-                        "0.801"
+                        "0.802"
                     ]
                 ],
                 "versions_srahumanscrubber": [
@@ -303,7 +303,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-22T10:20:51.682497815",
+        "timestamp": "2026-12-02T16:58:20.776793021",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
