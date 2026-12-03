@@ -23,11 +23,10 @@ process KRAKEN2HUNTER_CLASSIFY {
     tag "${meta.id}"
     label 'process_high'
 
-    // Our own image (the fork has no public one), named as it is published on quay.io
-    // (quay.io/us-cdcgov/cdc-amd/kraken2-hunter, the default registry here); built from
-    // cdcent/oamd-infra-dockerfiles bio/kraken2-hunter (fork commit 23af0bd). Production maps
-    // it to the ECR oamd-bio-kraken2-hunter image in nf-configs.
-    container 'cdc-amd/kraken2-hunter:2.17.1_9601df8_v0'
+    // A private image (kraken2-hunter has no public one and is not promoted to quay.io);
+    // consumers map the name, and set the registry, in their own config. Built from
+    // cdcent/oamd-infra-dockerfiles bio/kraken2-hunter (fork commit 23af0bd).
+    container 'oamd-bio-kraken2-hunter:2.17.1_9601df8_v0'
 
     input:
     tuple val(meta), path(reads)
