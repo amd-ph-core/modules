@@ -2,12 +2,12 @@ process MINIMAP2_PAFGZ {
     tag "${meta.id}"
     label 'process_high'
 
-    // minimap2 2.30 with htslib's bgzip (1.23.1), from the BioContainers mulled
-    // image nf-core's minimap2 modules use for minimap2 + samtools.
+    // minimap2 2.31 with samtools and htslib's bgzip (both 1.23.1), from the
+    // BioContainers mulled minimap2 + samtools image.
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/mulled-v2-66534bcbb7031a148b13e2ad42583020b9cd25c4:eb7d926a9d7da1ab8e5427cd947dbbb8795eabab-0'
-        : 'biocontainers/mulled-v2-66534bcbb7031a148b13e2ad42583020b9cd25c4:eb7d926a9d7da1ab8e5427cd947dbbb8795eabab-0'}"
+        ? 'https://depot.galaxyproject.org/singularity/mulled-v2-66534bcbb7031a148b13e2ad42583020b9cd25c4:b411340b52d82a9c276d87c7a3dcffc880be762f-0'
+        : 'biocontainers/mulled-v2-66534bcbb7031a148b13e2ad42583020b9cd25c4:b411340b52d82a9c276d87c7a3dcffc880be762f-0'}"
 
     input:
     tuple val(meta), path(reads)
