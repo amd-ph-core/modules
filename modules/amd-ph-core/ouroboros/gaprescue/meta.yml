@@ -1,0 +1,147 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "ouroboros_gaprescue"
+description: |
+  Fill divergence holes in one bin's consensus, and nothing else.
+  A divergence hole is a window where the sample sits below the recruiter's identity floor against its
+  bin reference, so polish leaves it uncovered and CALL reports an N run. This step pulls the reads that
+  carry it (soft-clipped at the hole edge in the bin's BAM, and unrecruited reads matched by exact k-mer
+  to the panel window), aligns them onto the panel window at a relaxed identity floor that applies only
+  inside the hole, majority-calls each column at a depth floor, and splices the result into the
+  consensus. Requires the consensus and BAM on the same coordinates with holes as N, i.e. polish run
+  with carry_uncovered and CALL with min_consensus_depth >= 1.
+keywords:
+  - consensus
+  - gap filling
+  - divergence
+  - recruitment
+tools:
+  - "blast":
+      description: "blastn places the rescued reads on the panel window and maps consensus coordinates onto the panel."
+      homepage: "https://blast.ncbi.nlm.nih.gov/"
+      documentation: "https://www.ncbi.nlm.nih.gov/books/NBK279690/"
+      licence: ["Public Domain"]
+  - "samtools":
+      description: "Indexes the bin BAM and pulls the reads abutting each hole."
+      homepage: "http://www.htslib.org/"
+      documentation: "http://www.htslib.org/doc/samtools.html"
+      licence: ["MIT"]
+  - "gap_rescue.py":
+      description: "Finds N runs, collects the two read pools, calls and splices the fill. Ships in this module's resources/usr/bin."
+      homepage: "https://github.com/cdcent/oamd-bio-ouroboros"
+      documentation: "https://github.com/cdcent/oamd-bio-ouroboros"
+      licence: ["MIT"]
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1', single_end:false ]`
+    - gene:
+        type: string
+        description: Bin name; must be the panel record the bin was assembled against
+    - consensus:
+        type: file
+        description: The bin consensus, N marking uncalled positions
+        pattern: "*.{fa,fasta}"
+    - bam:
+        type: file
+        description: The bin's final BAM, on the consensus coordinates
+        pattern: "*.bam"
+    - nomatch:
+        type: file
+        description: The sample's unrecruited (deflated) reads
+        pattern: "*.{fa,fasta}"
+  - panel:
+      type: file
+      description: The reference panel FASTA the sample was recruited against
+      pattern: "*.{fa,fasta}"
+
+output:
+  consensus:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - gene:
+          type: string
+          description: Bin name
+      - "${prefix}.fa":
+          type: file
+          description: The consensus with holes filled; header carries rescued=<bases>
+          pattern: "*.rescued.fa"
+  report:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - gene:
+          type: string
+          description: Bin name
+      - "${prefix}.tsv":
+          type: file
+          description: One row per hole -- coordinates, pool sizes, bases filled, median depth, identity to the panel window, outcome
+          pattern: "*.rescued.tsv"
+  versions_python:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - python3 --version 2>/dev/null | sed -n "s/^Python //p":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_blast:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - blast:
+          type: string
+          description: The name of the tool
+      - blastn -version 2>/dev/null | sed -n "s/^blastn. //p" | sed "s/+.*//":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_samtools:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - samtools:
+          type: string
+          description: The name of the tool
+      - samtools --version 2>/dev/null | sed -n "1s/^samtools //p":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - python3 --version 2>/dev/null | sed -n "s/^Python //p":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - blast:
+          type: string
+          description: The name of the tool
+      - blastn -version 2>/dev/null | sed -n "s/^blastn. //p" | sed "s/+.*//":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - samtools:
+          type: string
+          description: The name of the tool
+      - samtools --version 2>/dev/null | sed -n "1s/^samtools //p":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@smagala"
+maintainers:
+  - "@smagala"
