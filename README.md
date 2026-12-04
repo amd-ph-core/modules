@@ -103,6 +103,7 @@ We use the `nf-core/tools` package with a custom `--git-remote` to manage module
 - `ouroboros/call` - Variant calling and consensus from a converged reference: BAM, pileup, variant tables, phasing, VCF
 - `ouroboros/ampliconcall` - Reference-anchored, coverage-masked consensus for amplicon and patchy-coverage samples
 - `ouroboros/stitch` - Place the assembled consensus back into the full reference coordinate frame
+- `ouroboros/gaprescue` - Fill divergence holes (N runs) in one bin's consensus from soft-clipped and unrecruited reads, at a relaxed identity floor applied only inside the hole
 - `ouroboros/genomereport` - Per-sample genome table and contamination screen against each genome's own panel record
 - `ouroboros/report` - Per-gene coverage and caller-heuristics diagnostic PDFs
 

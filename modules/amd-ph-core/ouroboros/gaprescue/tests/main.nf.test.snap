@@ -1,0 +1,95 @@
+{
+    "sarscov2 - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "MN908947.3",
+                        "test__MN908947.3.rescued.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "MN908947.3",
+                        "test__MN908947.3.rescued.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "2": [
+                    [
+                        "OUROBOROS_GAPRESCUE",
+                        "python",
+                        ""
+                    ]
+                ],
+                "3": [
+                    [
+                        "OUROBOROS_GAPRESCUE",
+                        "blast",
+                        ""
+                    ]
+                ],
+                "4": [
+                    [
+                        "OUROBOROS_GAPRESCUE",
+                        "samtools",
+                        ""
+                    ]
+                ],
+                "consensus": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "MN908947.3",
+                        "test__MN908947.3.rescued.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "MN908947.3",
+                        "test__MN908947.3.rescued.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_blast": [
+                    [
+                        "OUROBOROS_GAPRESCUE",
+                        "blast",
+                        ""
+                    ]
+                ],
+                "versions_python": [
+                    [
+                        "OUROBOROS_GAPRESCUE",
+                        "python",
+                        ""
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "OUROBOROS_GAPRESCUE",
+                        "samtools",
+                        ""
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T15:24:49.189008761",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

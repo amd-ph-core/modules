@@ -1,0 +1,42 @@
+nextflow_process {
+
+    name "Test Process OUROBOROS_GAPRESCUE"
+    script "../main.nf"
+    process "OUROBOROS_GAPRESCUE"
+
+    tag "modules"
+    tag "modules_amdphcore"
+    tag "ouroboros"
+    tag "ouroboros/gaprescue"
+
+    // Stub only. A real run needs a bin whose consensus carries a divergence hole together with the
+    // BAM, unrecruited reads and panel record that produced it; that fixture is the lyssavirus
+    // synthetic set in the pipeline's validation, not something nf-core test-datasets carries.
+
+    test("sarscov2 - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    'MN908947.3',
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true),
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
+                ]
+                input[1] = file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/alignment/all_sites.fas', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}
