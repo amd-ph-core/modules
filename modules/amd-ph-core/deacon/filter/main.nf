@@ -3,9 +3,7 @@ process DEACON_FILTER {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/deacon:0.17.0--h3edb6b3_0'
-        : 'biocontainers/deacon:0.17.0--h3edb6b3_0'}"
+    container 'cdc-amd/deacon:0.20.0_45a7291_v0'
 
     input:
     tuple val(meta), path(reads, stageAs: "input_reads/")
@@ -61,9 +59,10 @@ process DEACON_FILTER {
     # tools can index it and read it in parallel. It is also what hostess
     # produces, through samtools, so the two dehosters emit the same format.
     #
-    # Not every image carries bgzip (the public BioContainer does not), so it is
-    # used when present and deacon's own parallel gzip writer, with all the
-    # task's CPUs, is the fallback. The reads are identical either way.
+    # The module's cdc-amd/deacon image and its conda environment both carry
+    # bgzip. An image substituted without it (the bare deacon BioContainer, for
+    # one) gets deacon's own parallel gzip writer, with all the task's CPUs,
+    # as the fallback. The reads are identical either way.
     #
     # The bgzip path streams through FIFOs rather than writing the FASTQ out and
     # compressing it afterwards, which would put the whole uncompressed sample

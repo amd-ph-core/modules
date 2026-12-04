@@ -7,9 +7,7 @@ process FALCO {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/falco:2.0.3--h3be2455_0'
-        : 'biocontainers/falco:2.0.3--h3be2455_0'}"
+    container 'cdc-amd/falco:2.0.4_f274d04_v0'
 
     input:
     tuple val(meta), path(reads)

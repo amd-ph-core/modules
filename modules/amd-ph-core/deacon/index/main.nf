@@ -3,9 +3,7 @@ process DEACON_INDEX {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/deacon:0.17.0--h3edb6b3_0'
-        : 'biocontainers/deacon:0.17.0--h3edb6b3_0'}"
+    container 'cdc-amd/deacon:0.20.0_45a7291_v0'
 
     input:
     tuple val(meta), path(fasta)

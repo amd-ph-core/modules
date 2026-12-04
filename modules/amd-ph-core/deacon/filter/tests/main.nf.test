@@ -131,12 +131,12 @@ nextflow_process {
         }
 
         then {
-            // The BioContainer this module pins carries no bgzip, so the fallback
-            // is what normally runs here and the output is plain gzip. Either way
-            // the file must be a readable gzip stream — that is what this asserts,
-            // along with recording which path was taken, so a container that gains
-            // or loses bgzip shows up as a visible change rather than silently
-            // altering the published format.
+            // The cdc-amd/deacon image this module pins carries bgzip, so the
+            // BGZF path is what normally runs here; an image without bgzip would
+            // take the plain-gzip fallback. Either way the file must be a readable
+            // gzip stream — that is what this asserts, along with recording which
+            // path was taken, so a container that gains or loses bgzip shows up as
+            // a visible change rather than silently altering the published format.
             def header = new File(process.out.fastq[0][1][0] as String).newInputStream().withCloseable { stream -> stream.readNBytes(4) }
             // BGZF sets FEXTRA in the gzip FLG byte, but other flags may be set
             // alongside it, so this is a bitmask test rather than an equality one.

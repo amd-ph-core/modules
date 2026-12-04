@@ -3,9 +3,7 @@ process SRAHUMANSCRUBBER_SCRUB {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/sra-human-scrubber:2.2.1--hdfd78af_0'
-        : 'biocontainers/sra-human-scrubber:2.2.1--hdfd78af_0'}"
+    container 'cdc-amd/sra-human-scrubber:2.2.1_7db269b_v5'
 
     input:
     tuple val(meta), path(reads, stageAs: "input_reads/")
@@ -80,7 +78,10 @@ write_reads() {
     # input would otherwise be hidden by the paste after it.
     set -o pipefail
 
-    # BGZF when the image has bgzip (as deacon/filter does), plain gzip otherwise.
+    # BGZF when bgzip is present (as deacon/filter does), plain gzip otherwise.
+    # The module's cdc-amd image and its conda environment both carry bgzip; the
+    # gzip fallback is for a substituted image without it, such as the bare
+    # sra-human-scrubber BioContainer.
     if command -v bgzip > /dev/null 2>&1; then
         compress() { bgzip --threads ${task.cpus} -c; }
     else

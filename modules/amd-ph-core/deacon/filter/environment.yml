@@ -4,8 +4,8 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - bioconda::deacon=0.17.0
-  # Optional at runtime: the module falls back to deacon's own gzip writer when
-  # bgzip is absent. Pulled in here so a conda-built environment gets the BGZF
-  # path rather than silently taking the fallback.
+  - bioconda::deacon=0.20.0
+  # bgzip, for the BGZF output path. The cdc-amd/deacon image carries the same
+  # htslib, so conda and container runs both write BGZF; the module's plain-gzip
+  # fallback is only for an image without bgzip.
   - bioconda::htslib=1.23.1

@@ -33,7 +33,7 @@
                     [
                         "FALCO",
                         "falco",
-                        "2.0.3"
+                        "2.0.4"
                     ]
                 ],
                 "html": [
@@ -67,12 +67,12 @@
                     [
                         "FALCO",
                         "falco",
-                        "2.0.3"
+                        "2.0.4"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-11-24T13:33:47.450411115",
+        "timestamp": "2026-12-02T16:57:11.53286117",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -86,7 +86,7 @@
                         "id": "test",
                         "single_end": true
                     },
-                    "test_fastqc_data.txt:md5,634d04b1dfb124ec6f32ea21f03bb918"
+                    "test_fastqc_data.txt:md5,5acd3bd36dcb680336c18b2efa999323"
                 ]
             ],
             [
@@ -102,11 +102,11 @@
                 [
                     "FALCO",
                     "falco",
-                    "2.0.3"
+                    "2.0.4"
                 ]
             ]
         ],
-        "timestamp": "2026-11-24T13:33:40.115395282",
+        "timestamp": "2026-12-02T16:56:41.445816535",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -121,8 +121,8 @@
                         "single_end": false
                     },
                     [
-                        "test_R1_fastqc_data.txt:md5,96aa55b9d3cb67b827568a8b81fc17d1",
-                        "test_R2_fastqc_data.txt:md5,097fbea5d7ca35bafc73b89fc42774ef"
+                        "test_R1_fastqc_data.txt:md5,225bbd07bc3fdb1fd0f156b149944363",
+                        "test_R2_fastqc_data.txt:md5,b55835b2fe61f18f5874e96779911b90"
                     ]
                 ]
             ],
@@ -142,11 +142,11 @@
                 [
                     "FALCO",
                     "falco",
-                    "2.0.3"
+                    "2.0.4"
                 ]
             ]
         ],
-        "timestamp": "2026-11-24T13:33:43.781301817",
+        "timestamp": "2026-12-02T16:56:46.535195837",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -195,7 +195,7 @@
                     [
                         "FALCO",
                         "falco",
-                        "2.0.3"
+                        "2.0.4"
                     ]
                 ],
                 "html": [
@@ -238,12 +238,12 @@
                     [
                         "FALCO",
                         "falco",
-                        "2.0.3"
+                        "2.0.4"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-11-24T13:33:51.149616038",
+        "timestamp": "2026-12-02T16:57:17.869203487",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
