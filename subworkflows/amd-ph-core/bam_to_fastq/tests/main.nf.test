@@ -26,7 +26,8 @@ nextflow_workflow {
     // Fixtures: data/genomics/eukaryotes/homo_sapiens/bam_input/ on the modules branch of
     // CDCgov/oamd-bio-test-data (README there): one human library as an unaligned BAM and as a
     // coordinate-sorted alignment with secondary and supplementary records, and the unaligned
-    // BAM with 100 read 2s removed. Plus nf-core's sarscov2 single-end BAM.
+    // BAM with 100 read 2s removed, and its header alone (no reads). Plus nf-core's sarscov2
+    // single-end BAM.
 
     test("layout from the records: unaligned, aligned, single-end, orphans") {
 
@@ -38,7 +39,8 @@ nextflow_workflow {
                     [ [ id:'unaligned' ], file(base + '/ubam_pe.bam', checkIfExists: true) ],
                     [ [ id:'aligned' ],   file(base + '/aligned_pe.sorted.bam', checkIfExists: true) ],
                     [ [ id:'orphans' ],   file(base + '/ubam_pe_orphans.bam', checkIfExists: true) ],
-                    [ [ id:'single' ],    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/bam/test.single_end.bam', checkIfExists: true) ]
+                    [ [ id:'single' ],    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/bam/test.single_end.bam', checkIfExists: true) ],
+                    [ [ id:'empty' ],     file(base + '/ubam_pe.header_only.bam', checkIfExists: true) ]
                 )
                 """
             }
@@ -50,9 +52,12 @@ nextflow_workflow {
             assertAll(
                 { assert workflow.success },
                 // [ single_end, reads per file ]
-                { assert reads == [ unaligned: [false, [2000, 2000]], aligned: [false, [2000, 2000]], orphans: [false, [1900, 1900]], single: [true, [100]] ] },
+                // A BAM with no reads goes on as an empty single-end run instead of stopping the run.
+                { assert reads == [ unaligned: [false, [2000, 2000]], aligned: [false, [2000, 2000]], orphans: [false, [1900, 1900]], single: [true, [100]], empty: [true, [0]] ] },
                 // [ orphan files, orphan reads ]
-                { assert orphans == [ unaligned: [0, 0], aligned: [0, 0], orphans: [1, 100], single: [0, 0] ] },
+                { assert orphans == [ unaligned: [0, 0], aligned: [0, 0], orphans: [1, 100], single: [0, 0], empty: [0, 0] ] },
+                // nf-test runs Nextflow with -quiet, so the warning is only in the run's log.
+                { assert new File("${outputDir}/../meta/nextflow.log").text.contains("BAM_TO_FASTQ: 'empty': the BAM ubam_pe.header_only.bam holds no primary reads; it continues as an empty single-end run.") },
                 { assert snapshot(
                     workflow.out.reads.collect { item -> fastqSummary(item) }.sort { item -> item[0].id },
                     workflow.out.orphans.collect { item -> fastqSummary(item) }.sort { item -> item[0].id }
