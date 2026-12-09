@@ -8,7 +8,8 @@
 //     index the way each aligner needs (bowtie2: a name inside HOSTILE_CACHE_DIR;
 //     minimap2: a path to a FASTA or .mmi, with the task directory as the cache).
 //   - mates sorted on the full file name, not simpleName (sent upstream separately).
-// Same container, outputs and process name, so it drops in for HOSTILE_CLEAN.
+//   - version outputs for bowtie2, minimap2 and samtools, which hostile runs.
+// Same container and process name, so it drops in for HOSTILE_CLEAN.
 
 process HOSTILE_CLEAN {
     tag "${meta.id}"
@@ -28,6 +29,10 @@ process HOSTILE_CLEAN {
     tuple val(meta), path('*.fastq.gz'), emit: fastq
     tuple val(meta), path('*.json')    , emit: json
     tuple val("${task.process}"), val('hostile'), eval("hostile --version"), emit: versions_hostile, topic: versions
+    // Tools hostile runs; environment.yml pins only hostile itself.
+    tuple val("${task.process}"), val('bowtie2'), eval("bowtie2 --version | sed '1!d; s/.* //'"), emit: versions_bowtie2, topic: versions
+    tuple val("${task.process}"), val('minimap2'), eval("minimap2 --version"), emit: versions_minimap2, topic: versions
+    tuple val("${task.process}"), val('samtools'), eval("samtools --version | sed '1!d; s/.* //'"), emit: versions_samtools, topic: versions
 
     when:
     task.ext.when == null || task.ext.when

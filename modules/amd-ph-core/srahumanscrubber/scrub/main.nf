@@ -21,6 +21,8 @@ process SRAHUMANSCRUBBER_SCRUB {
     // layout without that line records "unknown" rather than an empty string.
     tuple val("${task.process}"), val('sra-human-scrubber'), eval('grep -m1 -o "sra-human-scrubber-[0-9][0-9.]*" "$(command -v scrub.sh)" | cut -d - -f 4 | grep . || echo unknown'), topic: versions, emit: versions_srahumanscrubber
     tuple val("${task.process}"), val('aligns_to'), eval('aligns_to 2>&1 | grep -o "aligns_to version [0-9.]*" | head -n 1 | cut -d " " -f 3 | grep . || echo unknown'), topic: versions, emit: versions_aligns_to
+    // "none" on an image without bgzip, where the gzip fallback writes the output.
+    tuple val("${task.process}"), val('bgzip'), eval("bgzip --version 2>/dev/null | sed '1!d; s/.* //' | grep . || echo none"), topic: versions, emit: versions_bgzip
 
     when:
     task.ext.when == null || task.ext.when
@@ -68,12 +70,11 @@ gzip -cdf ${in_1} | paste - - - - > r1.tsv
     fi
     paste r1.tsv r2.tsv | tr '\\t' '\\n' > input.fastq
     rm r1.tsv r2.tsv"""
+        // One pass per mate, so no second uncompressed copy is written to disk.
         write_output  = """\
 write_reads() {
-        paste - - - - - - - - < \$1.fastq > \$1.tsv
-        cut -f 1-4 \$1.tsv | tr '\\t' '\\n' | compress > ${shellQuote(prefix)}.\$1_1.fq.gz
-        cut -f 5-8 \$1.tsv | tr '\\t' '\\n' | compress > ${shellQuote(prefix)}.\$1_2.fq.gz
-        rm \$1.tsv
+        paste - - - - - - - - < \$1.fastq | cut -f 1-4 | tr '\\t' '\\n' | compress > ${shellQuote(prefix)}.\$1_1.fq.gz
+        paste - - - - - - - - < \$1.fastq | cut -f 5-8 | tr '\\t' '\\n' | compress > ${shellQuote(prefix)}.\$1_2.fq.gz
     }"""
     }
     """
@@ -109,7 +110,8 @@ write_reads() {
             > identified_spots.txt 2> ${log_out}
         cut_spots_fastq.py input.fastq ${replace_flag} ${pair_flag} ${removed_flag} < identified_spots.txt \\
             > clean.fastq 2>> ${log_out}
-        rm reads.fasta identified_spots.txt
+        # input.fastq is no longer needed; free its space before the mates are written.
+        rm input.fastq reads.fasta identified_spots.txt
     else
         # cut_spots_fastq.py writes one empty record for an empty input.
         : > clean.fastq

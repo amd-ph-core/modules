@@ -13,6 +13,8 @@ process DEACON_FILTER {
     tuple val(meta), path("*.clean*.fq.gz"), emit: fastq
     tuple val(meta), path("*.deacon.json") , emit: json
     tuple val("${task.process}"), val('deacon'), eval("deacon --version | sed 's/.* //'"), topic: versions, emit: versions_deacon
+    // "none" on an image without bgzip, where the gzip fallback writes the output.
+    tuple val("${task.process}"), val('bgzip'), eval("bgzip --version 2>/dev/null | sed '1!d; s/.* //' | grep . || echo none"), topic: versions, emit: versions_bgzip
 
     when:
     task.ext.when == null || task.ext.when
