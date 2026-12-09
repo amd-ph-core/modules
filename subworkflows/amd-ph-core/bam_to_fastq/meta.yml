@@ -8,6 +8,10 @@ description: |
   caller to drop or keep. A BAM with no primary reads comes out as an empty single-end run, with
   a warning naming it, so the caller can report it like an empty FASTQ. A BAM with no pairs but
   both unflagged reads and mateless flagged reads has an ambiguous layout and is refused.
+  One module on purpose (an exception to the two-module guideline): what this subworkflow
+  adds is the layout decision on the module's read counts, which is channel logic rather
+  than another tool. Kept as a subworkflow so that logic is written and tested once instead
+  of being copied into every pipeline that converts BAMs.
 keywords:
   - bam
   - unaligned bam
