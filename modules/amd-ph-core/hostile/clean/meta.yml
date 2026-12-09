@@ -20,6 +20,7 @@ tools:
       licence:
         - "MIT"
       identifier: biotools:hostile
+      args_id: "$args"
 input:
   - - meta:
         type: map
@@ -28,18 +29,18 @@ input:
           e.g. `[ id:'sample1', single_end:false ]`
     - reads:
         type: file
-        description: Paired or single end FASTQ files
+        description: Mandatory. Paired or single end FASTQ files
         pattern: "*.{fastq,fq,fastq.gz,fq.gz}"
         ontologies:
           - edam: "http://edamontology.org/format_1930"
   - - reference_name:
         type: string
         description: |
-          Name of the reference to align against and thus remove mapped reads to.
+          Mandatory. Name of the reference to align against and thus remove mapped reads to.
     - reference_dir:
         type: directory
         description: |
-          Directory containing index file(s) corresponding to the preferred aligner (bowtie2 short reads or minimap for long reads),
+          Mandatory. Directory containing index file(s) corresponding to the preferred aligner (bowtie2 short reads or minimap for long reads),
           or the index files themselves (<name>.*.bt2, or one <name>.mmi), which are staged into the task directory.
           Note that single end data is assumed to be long reads. If you have single-end short read you must supply both the BowTie2
           indices AND explicitly specify the `aligner` input below.
@@ -48,7 +49,7 @@ input:
   - aligner:
       type: string
       description: |
-        Which aligner hostile should use: "bowtie2" for short reads, "minimap2" for long reads.
+        Mandatory. Which aligner hostile should use: "bowtie2" for short reads, "minimap2" for long reads.
         An input rather than an `ext.args` flag because the module needs the value for more than
         `--aligner`: with bowtie2, `--index` is a name resolved inside the hostile cache directory,
         while minimap2 needs `--index` to be a path to a FASTA or .mmi and the cache directory to
@@ -64,7 +65,8 @@ output:
       - "*.fastq.gz":
           type: file
           description: |
-            Cleaned FASTQ files with host reads removed
+            Cleaned FASTQ files with host reads removed, named after the prefix:
+            ${prefix}.clean.fastq.gz for single-end, ${prefix}.clean_1/_2.fastq.gz for paired-end
           pattern: "*.{fastq,fq,fastq.gz,fq.gz}"
           ontologies:
             - edam: "http://edamontology.org/format_1930"
