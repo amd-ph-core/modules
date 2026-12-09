@@ -10,6 +10,10 @@ description: |
   meta.single_end to false (the sample's other runs are paired), single-end otherwise. A BAM
   with no pairs but both unflagged reads and mateless flagged reads has an ambiguous layout
   and is refused.
+  One module on purpose (an exception to the two-module guideline): what this subworkflow
+  adds is the layout decision on the module's read counts, which is channel logic rather
+  than another tool. Kept as a subworkflow so that logic is written and tested once instead
+  of being copied into every pipeline that converts BAMs.
 keywords:
   - bam
   - unaligned bam
