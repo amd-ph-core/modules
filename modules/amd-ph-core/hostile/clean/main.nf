@@ -83,15 +83,39 @@ process HOSTILE_CLEAN {
     ## hostile's names depend on what the input files were called, which is whatever
     ## ran upstream (X_1.merged.clean_1.fastq.gz, X_run1_R1.fastp.clean_1.fastq.gz).
     ## Rename them to the prefix so the names are stable and match the stub. Exactly
-    ## one file per suffix is expected; anything else stops the task.
+    ## one file per suffix is expected; anything else stops the task. hostile writes
+    ## the original names into its JSON report, so the report is updated to match.
+    renamed=()
     for suffix in ${suffixes}; do
         found=( *."\$suffix" )
         if [ "\${#found[@]}" -ne 1 ] || [ ! -e "\${found[0]}" ]; then
             echo "HOSTILE_CLEAN: expected one *.\$suffix, found: \${found[*]}" >&2
             exit 1
         fi
-        [ "\${found[0]}" = "${prefix}.\$suffix" ] || mv -- "\${found[0]}" "${prefix}.\$suffix"
+        if [ "\${found[0]}" != "${prefix}.\$suffix" ]; then
+            mv -- "\${found[0]}" "${prefix}.\$suffix"
+            renamed+=( "\${found[0]}" "${prefix}.\$suffix" )
+        fi
     done
+    if [ "\${#renamed[@]}" -gt 0 ]; then
+        python3 - ${prefix}.json "\${renamed[@]}" <<'END_PYTHON'
+import json, os, sys
+report_path, pairs = sys.argv[1], sys.argv[2:]
+renamed = dict(zip(pairs[0::2], pairs[1::2]))
+with open(report_path) as fh:
+    report = json.load(fh)
+for record in report if isinstance(report, list) else [report]:
+    for mate in ('fastq1', 'fastq2'):
+        old = record.get(mate + '_out_name')
+        if old in renamed:
+            record[mate + '_out_name'] = renamed[old]
+            if record.get(mate + '_out_path'):
+                record[mate + '_out_path'] = os.path.join(os.path.dirname(record[mate + '_out_path']), renamed[old])
+with open(report_path, 'w') as fh:
+    json.dump(report, fh, indent=4)
+    fh.write('\\n')
+END_PYTHON
+    fi
     """
 
     stub:

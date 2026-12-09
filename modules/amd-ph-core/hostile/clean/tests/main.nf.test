@@ -106,6 +106,9 @@ nextflow_process {
                 { assert process.success },
                 { assert report.fastq1_in_name == 's.R1.fastq.gz' },
                 { assert report.fastq2_in_name == 's.R2.fastq.gz' },
+                // The report names the renamed files the task emits (QQQ-34).
+                { assert report.fastq1_out_name == 's.clean_1.fastq.gz' && new File(report.fastq1_out_path).name == 's.clean_1.fastq.gz' },
+                { assert report.fastq2_out_name == 's.clean_2.fastq.gz' && new File(report.fastq2_out_path).name == 's.clean_2.fastq.gz' },
             )
         }
     }
@@ -136,6 +139,7 @@ nextflow_process {
                 { assert report.aligner == 'minimap2' },
                 { assert report.reads_removed > 0 },
                 { assert report.reads_out == report.reads_in - report.reads_removed },
+                { assert report.fastq1_out_name == 'long.clean.fastq.gz' && new File(report.fastq1_out_path).name == 'long.clean.fastq.gz' },
             )
         }
     }
