@@ -1,9 +1,6 @@
 process FALCO {
     tag "${meta.id}"
-    // process_low rather than process_single: paired-end input runs one falco
-    // per mate concurrently, so the task wants two cores. Single-end input
-    // leaves the second idle, which is the cheaper mistake — the alternative is
-    // a one-core reservation that paired-end input immediately doubles.
+    // Two cores: paired-end input runs one falco per mate concurrently.
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
@@ -12,8 +9,7 @@ process FALCO {
     input:
     tuple val(meta), path(reads)
 
-    // Optional: a mate with no reads gets no report (falco 2.x fails on an empty
-    // file), so an empty sample emits nothing here rather than failing the task.
+    // falco 2.x fails on an empty file, so a mate with no reads gets no report.
     output:
     tuple val(meta), path("*_fastqc_report.html"), emit: html   , optional: true
     tuple val(meta), path("*_fastqc_data.txt")   , emit: txt    , optional: true
@@ -26,10 +22,7 @@ process FALCO {
     script:
     def args   = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    // Each mate is named from its position in the staged list, `<prefix>_R1` and
-    // `<prefix>_R2` (or just `<prefix>` single-end), not from its filename, so the
-    // same sample reports under the same name whatever the sequencer or an
-    // upstream step called the file.
+    // Mates are named by position (<prefix>_R1, <prefix>_R2), not by filename.
     def files   = reads.toList()
     def links   = []
     def runs    = []
@@ -53,37 +46,12 @@ process FALCO {
     fi"""
         outdirs << shellQuote(out)
     }
-    // falco is handed a LINK named for the mate rather than the staged file. falco
-    // records the name of the file it was given as `Filename`, and MultiQC's FastQC
-    // parser takes the sample name from that embedded value, not from the report's
-    // path; the extension is kept so falco still detects compression.
+    // MultiQC names the sample from the filename falco records, so falco reads a link
+    // named for the mate. One single-threaded falco per mate: at --threads > 1 the
+    // per-tile figures vary between runs.
     //
-    // Each mate runs as its own single-threaded falco, concurrently. falco 2.x can
-    // take both mates in one call on --threads, but then its per-tile quality
-    // figures depend on how the work is split between threads: measured on 2.0.3,
-    // two runs of the same pair at --threads 2 gave different fastqc_data.txt, and
-    // one in six differed under CPU contention, while --threads 1 was identical
-    // every time. A QC report that changes from run to run on the same reads is not
-    // one to publish, so the parallelism stays per mate.
-    //
-    // falco 2.x writes OUTDIR/<input name>/{fastqc_data.txt,summary.txt,fastqc_report.html};
-    // the outputs are renamed to the names MultiQC's FastQC module matches
-    // (`*fastqc_data.txt`). It reads its adapter, contaminant and limits files from
-    // its install prefix's share/falco.
-    //
-    // Each PID is waited on individually so its status is checked: a bare `wait`
-    // returns zero however the children exited, which would leave a missing or
-    // truncated report behind a task that reported success.
-    //
-    // A mate with no reads is skipped: falco 2.x fails on an empty file (2.0.4: exit 1,
-    // "failed to read header", gzipped; a floating-point exception, plain), which would
-    // stop a whole run over one empty sample. has_reads decompresses (or passes through)
-    // only the first byte; `|| true` keeps head's early close from failing the pipeline.
-    // A 0-byte file is empty (some gzip builds reject it as "invalid magic" even with -f).
-    // Any other file that yields no bytes is decompressed in full, with errors kept, so a
-    // damaged one (a gzip truncated to its header also yields nothing) fails the task
-    // instead of passing as empty. `exit` is explicit: errexit does not apply inside an
-    // `if` condition.
+    // has_reads skips a mate with no reads. A file that yields no bytes is decompressed
+    // in full, so a damaged gzip fails the task instead of passing as empty.
     """
     has_reads() {
         if [ ! -s "\$1" ]; then return 1; fi
@@ -125,18 +93,11 @@ process FALCO {
     }
 }
 
-//
-// The extension falco needs to see to detect compression: falco 2.x reads plain or
-// gzip/BGZF FASTQ and decides by the name.
-//
+// falco detects compression from the file extension.
 def fastqExtension(read) {
     return read.name.endsWith('.gz') ? '.fastq.gz' : '.fastq'
 }
 
-//
-// Single-quote a path for the shell, closing and reopening around any embedded
-// quote, so a file name or prefix with an apostrophe or a space stays one argument.
-//
 def shellQuote(path) {
     return "'" + path.toString().replace("'", "'\\''") + "'"
 }

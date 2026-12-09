@@ -24,12 +24,9 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                // MultiQC's fastqc/data pattern is "*fastqc_data.txt" - assert the
-                // suffix explicitly so a rename cannot silently break MultiQC parsing.
+                // MultiQC's fastqc/data pattern is "*fastqc_data.txt".
                 { assert process.out.txt[0][1] ==~ ".*/test_fastqc_data.txt" },
-                // The embedded Filename, not the report path, is what MultiQC's
-                // FastQC parser uses as the sample name. Asserting the path only
-                // would pass while MultiQC still grouped under the input's name.
+                // MultiQC takes the sample name from the embedded Filename.
                 { assert path(process.out.txt[0][1]).text =~ /(?m)^Filename\ttest\.fastq\.gz$/ },
                 { assert process.out.html[0][1] ==~ ".*/test_fastqc_report.html" },
                 { assert snapshot(
@@ -58,21 +55,11 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                // Each mate must get its own files - a single falco invocation over
-                // both mates would overwrite R1's output with R2's.
-                //
-                // The names come from the mate's position in the staged list, not
-                // from its filename, so they are stable whatever the sequencer
-                // called the input. Asserted explicitly: MultiQC derives sample
-                // names from these filenames, so a rename silently splits or
-                // merges samples in the report.
+                // One set of files per mate, named by position.
                 { assert process.out.txt[0][1].size() == 2 },
                 { assert process.out.txt[0][1][0] ==~ ".*/test_R1_fastqc_data.txt" },
                 { assert process.out.txt[0][1][1] ==~ ".*/test_R2_fastqc_data.txt" },
-                // The embedded Filename, not the report path, is what MultiQC's
-                // FastQC parser uses as the sample name. Asserting the paths
-                // only would pass while MultiQC still grouped both mates under
-                // the input filenames.
+                // MultiQC takes the sample name from the embedded Filename.
                 { assert path(process.out.txt[0][1][0]).text =~ /(?m)^Filename\ttest_R1\.fastq\.gz$/ },
                 { assert path(process.out.txt[0][1][1]).text =~ /(?m)^Filename\ttest_R2\.fastq\.gz$/ },
                 { assert snapshot(
@@ -110,9 +97,7 @@ nextflow_process {
         }
     }
 
-    // falco 2.x fails on a FASTQ with no reads (gzipped: exit 1, "failed to read header";
-    // plain: a floating-point exception). The module skips such a mate instead, so one
-    // empty sample does not stop a run; it simply has no report.
+    // falco 2.x fails on a FASTQ with no reads, so the module skips that mate.
     test("empty - fastq - single_end - gzipped and plain") {
 
         when {
@@ -169,8 +154,7 @@ nextflow_process {
         }
     }
 
-    // A damaged file is not an empty one: a gzip cut off after its header also decompresses
-    // to nothing, and must fail the task rather than pass without a report.
+    // A gzip cut off after its header decompresses to nothing, but must fail, not pass as empty.
     test("truncated gzip - fastq - single_end - fails") {
 
         when {
@@ -236,8 +220,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                // The stub must mirror the real paired-end naming, or downstream
-                // stub runs will not exercise MultiQC's parsing path.
+                // The stub mirrors the real paired-end naming.
                 { assert process.out.txt[0][1][0] ==~ ".*/test_R1_fastqc_data.txt" },
                 { assert process.out.txt[0][1][1] ==~ ".*/test_R2_fastqc_data.txt" },
                 { assert snapshot(process.out).match() }

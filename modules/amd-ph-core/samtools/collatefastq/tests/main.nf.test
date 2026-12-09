@@ -9,9 +9,8 @@ nextflow_process {
     tag "samtools"
     tag "samtools/collatefastq"
 
-    // Reads are compared as sets of (name without /1 or /2, sequence, quality).
-    // Collation reorders reads, so the same reads in another order is correct;
-    // a lost, duplicated or altered read is not.
+    // Reads are compared as sets of (name without /1 or /2, sequence, quality): collation
+    // reorders reads.
 
     test("sarscov2 - paired-end - name-sorted and coordinate-sorted give the same reads") {
 
@@ -70,13 +69,10 @@ nextflow_process {
         }
     }
 
-    // The same human library as an unaligned BAM and as a coordinate-sorted alignment
-    // holding 964 secondary and 50 supplementary records, and an unaligned BAM in which
-    // 100 read 2s were removed. See data/genomics/eukaryotes/homo_sapiens/bam_input/
-    // README.md in oamd-bio-test-data (modules branch). A leaked secondary or
-    // supplementary record does not add a read: samtools fastq pairs it in place of
-    // its primary, so it shows up only as an altered read. Hence the aligned output is
-    // compared read for read with the unaligned one, not just counted.
+    // One human library as an unaligned BAM, as a coordinate-sorted alignment with secondary
+    // and supplementary records, and unaligned with 100 read 2s removed (oamd-bio-test-data,
+    // bam_input/README.md). A leaked secondary record would replace its primary, so the
+    // aligned output is compared read for read.
     test("homo_sapiens - aligned with secondary and supplementary records, and orphans") {
 
         when {
@@ -115,9 +111,7 @@ nextflow_process {
         }
     }
 
-    // CRAM input with its reference. nf-core's human test.paired_end.sorted.cram and
-    // test.paired_end.sorted.bam hold the same alignments (the same primary records:
-    // name, sequence and quality), so the CRAM must give exactly the BAM's reads.
+    // nf-core's human CRAM and BAM hold the same alignments, so they give the same reads.
     test("homo_sapiens - CRAM with reference gives the same reads as the BAM") {
 
         when {
@@ -179,8 +173,7 @@ nextflow_process {
         }
     }
 
-    // samtools reads `-ufl1` as `-u -f -l 1`, so -f inside a cluster, even one that
-    // ends in an option taking a value, has to be refused too.
+    // samtools reads `-ufl1` as `-u -f -l 1`.
     test("collate -f is refused when clustered with other flags") {
 
         config "./fast_mode_clustered.config"

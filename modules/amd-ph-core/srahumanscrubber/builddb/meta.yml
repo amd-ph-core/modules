@@ -1,17 +1,8 @@
 name: "srahumanscrubber_builddb"
 description: |
   Build a STAT k-mer database for `srahumanscrubber/scrub` from host FASTA, optionally removing every
-  host k-mer found in sequences to protect (pathogens, microbes, panels).
-
-  The database has the format of NCBI's `human_filter.db`: a header and a sorted set of canonical
-  32-mers. From each consecutive `window` of the host sequences the k-mer with the smallest hash is
-  kept (1 keeps every k-mer; NCBI's database is consistent with 32). The scrubber flags a read when
-  any of its k-mers is in the set, so an error-free host read of at least 2 x window + 31 bases is
-  always caught.
-
-  With `protect` FASTAs, `aligns_to` streams them against the host set and every host k-mer it meets
-  is subtracted, so a read from a protected sequence cannot be identified as host through a shared
-  k-mer. This is how NCBI builds `human_filter.db` (human RefSeq minus non-eukaryote RefSeq).
+  host k-mer found in sequences to protect (pathogens, microbes, panels). From each `window` of the
+  host sequences the 32-mer with the smallest hash is kept (1 keeps every k-mer).
 keywords:
   - dehosting
   - host depletion

@@ -1,19 +1,6 @@
 //
-// Remove host reads with one of three dehosters, against a prebuilt host index.
-// Nothing here builds an index: production always runs against prebuilt,
-// versioned ones, so the tests do too.
-//
-//   deacon        minimizer matching against a deacon index
-//   sra_scrubber  NCBI's SRA Human Read Scrubber: STAT k-mers, reads removed
-//                 (or masked, through SRAHUMANSCRUBBER_SCRUB's ext.args)
-//   hostile       alignment
-//   none          reads pass through unchanged
-//
-// There is one process per dehoster, whatever the input's size: resources that
-// should grow with the input belong in the pipeline's config, as closures over
-// the task's own reads, not in a second copy of the process. The aligning
-// dehosters run as _SHORT (bowtie2) and _LONG (minimap2), which differ in the
-// aligner and the index they are handed, not just in resources.
+// Remove host reads with deacon, the SRA Human Read Scrubber or hostile, against a
+// prebuilt index. hostile runs as _SHORT (bowtie2) and _LONG (minimap2).
 //
 include { DEACON_FILTER                                } from '../../../modules/amd-ph-core/deacon/filter/main'
 include { SRAHUMANSCRUBBER_SCRUB                       } from '../../../modules/amd-ph-core/srahumanscrubber/scrub/main'
@@ -69,11 +56,7 @@ workflow FASTQ_DEHOST {
         def ch_short = ch_by_type.short_reads.map { meta, _read_type, reads -> [ meta, reads ] }
         def ch_long  = ch_by_type.long_reads.map  { meta, _read_type, reads -> [ meta, reads ] }
 
-        // bowtie2 reads <name>.*.bt2 and minimap2 <name>.mmi. Given the index files
-        // rather than their directory, each alias gets only its own aligner's, so a
-        // short-read task never stages the minimap2 index (7.7 GB for the human
-        // one) and a long-read task never stages the bowtie2 one. A directory is
-        // handed to both as it is.
+        // Hand each aligner only its own index files, so neither stages the other's.
         def index_files = val_host_index instanceof List ? val_host_index : null
         def ch_ref_short = channel.value([ val_host_index_name,
             index_files ? index_files.findAll { f -> f.name.endsWith('.bt2') } : val_host_index ])

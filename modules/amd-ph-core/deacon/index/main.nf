@@ -18,8 +18,7 @@ process DEACON_INDEX {
     script:
     def args   = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    // Indexing needs 2-4x the memory filtering does, which is why this is
-    // process_medium where the filter step could get by with less.
+    // Indexing needs 2-4x the memory of filtering.
     """
     deacon index build \\
         ${args} \\

@@ -21,8 +21,7 @@ nextflow_process {
 
     test("sarscov2 - fastq - paired_end - same PAF as nf-core minimap2/align") {
 
-        // The vendored nf-core module (modules/nf-core/minimap2/align) aligns the same reads to the
-        // same reference with the same arguments, writing a plain PAF.
+        // The same alignment through nf-core minimap2/align, as a plain PAF.
         setup {
             run("MINIMAP2_ALIGN") {
                 script "../../../../nf-core/minimap2/align/main.nf"

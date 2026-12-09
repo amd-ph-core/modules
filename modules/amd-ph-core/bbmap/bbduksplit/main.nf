@@ -2,50 +2,15 @@ process BBMAP_BBDUKSPLIT {
     tag "${meta.id}"
     label 'process_medium'
 
-    // This is NOT a drop-in for nf-core/bbmap/bbduk, and is named bbduksplit
-    // (BBMAP_BBDUKSPLIT) so the two never collide. That one is a trimmer: one
-    // output stream, a `.log`, no `ref=`-matched output and no `stats=`. This one splits the reads in two and keeps both,
-    // because the matched stream is the product of a depletion step as much as
-    // the depleted one is -- and it writes the stats file, which is the only
-    // bbduk output MultiQC can actually parse. The distinct name lets both be
-    // installed in one pipeline.
+    // Unlike nf-core bbmap/bbduk, this splits the reads and keeps both streams.
     conda "${moduleDir}/environment.yml"
-    // 40.05, and not an earlier 39.x build. 39.76 and 39.91 both carry a race in
-    // the paired read streamer that aborts a run on two FASTQs:
-    //
-    //   java.lang.AssertionError: List size mismatch: 1149 vs 1148
-    //       at stream.PairStreamer.nextList(PairStreamer.java:86)
-    //
-    // It is not cosmetic. On the pipeline's own test sample it truncated the
-    // output at 2,304 of 535,442 reads and then exited non-zero; bbduk.sh runs
-    // java with -ea, so the assertion is always live. 40.04 and 40.05 both
-    // process the same input cleanly at one and at two threads, and produce
-    // byte-identical stats files on a 38.8M-read library. A deployment that maps
-    // this module to its own image should use 40.04 or later.
+    // bbmap >= 40.04: 39.x's paired streamer aborts on a PairStreamer assertion.
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://depot.galaxyproject.org/singularity/bbmap:40.05--h09cc210_0'
         : 'biocontainers/bbmap:40.05--h09cc210_0'}"
 
-    // On MultiQC: its `bbduk` search pattern matches the string "Executing
-    // jgi.BBDuk", which BBTools renamed to `bbduk.BBDukS` in 39.76, and which
-    // the JVM puts on line three where the pattern allows two. It matches no
-    // version this module would run, so the stderr log is not offered as a
-    // MultiQC input. The `stats=` file is, under MultiQC's `bbmap/stats`
-    // pattern, which content-matches the file's own header and is therefore
-    // version-independent. Verified against MultiQC 1.35: the log produces "No
-    // analysis results found", the stats file produces a bbmap section.
-    //
-    // But do not hand MultiQC the WHOLE stats file. It has one row per matched
-    // reference record, and on a reference large enough to be worth using that
-    // is a lot of rows: against SILVA SSU+LSU NR99, 93,601 of them, which
-    // MultiQC writes verbatim into its own outputs -- 13 MB of bbmap.txt and
-    // 23 MB of multiqc_data.json, for one sample. A cohort of a hundred is a
-    // gigabyte of JSON. So the module writes a second, truncated copy for
-    // MultiQC (`stats_mqc`) carrying the header and the top records only, and
-    // leaves the complete file as the result artifact. `bbmap/stats` matches on
-    // the header, so the truncated file parses identically and the summary
-    // table is unchanged -- verified: 38 KB of multiqc_data against 23 MB, same
-    // percent-filtered figure.
+    // stats_mqc is the stats file cut to its header and top records, for MultiQC: the
+    // full file has a row per matched reference record.
 
     input:
     tuple val(meta), path(reads, stageAs: "input_reads/")
@@ -67,57 +32,25 @@ process BBMAP_BBDUKSPLIT {
     script:
     def args   = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    // Sorted so mate 1 is always first: the glob that stages the reads makes no
-    // ordering promise, and passing them the wrong way round would swap the
-    // output mates silently. Matches how DEACON_FILTER and HOSTESS do it.
-    //
-    // On the full name, not simpleName. simpleName strips every extension, so
-    // `sample.R1.fastq.gz` and `sample.R2.fastq.gz` both reduce to `sample`,
-    // the sort has nothing left to order on, and a pair arriving reversed stays
-    // reversed -- which is the swap this line exists to prevent. Underscored
-    // names like `sample_1.fastq.gz` sorted correctly under either key, which
-    // is why this held up in practice.
+    // Sorted on the full name so mate 1 is first (simpleName drops the R1/R2 suffix).
     def sorted_reads = meta.single_end ? [reads].flatten() : reads.sort { read -> read.name }
     def in_cmd  = meta.single_end
         ? "in=${sorted_reads[0]}"
         : "in=${sorted_reads[0]} in2=${sorted_reads[1]}"
-    // `out` is what did NOT match the reference and `outm` is what did. For this
-    // pipeline the depleted stream is the product and the matched stream is the
-    // input to rRNA characterisation, so both are kept.
+    // out: reads that did not match the reference; outm: reads that did.
     def out_cmd = meta.single_end
         ? "out=${prefix}.depleted.fastq.gz outm=${prefix}.matched.fastq.gz"
         : "out=${prefix}.depleted_1.fastq.gz out2=${prefix}.depleted_2.fastq.gz " +
           "outm=${prefix}.matched_1.fastq.gz outm2=${prefix}.matched_2.fastq.gz"
-    // BBTools sizes its heap from the machine, not from the task, and will
-    // happily ask for more than the executor granted and be killed for it. 85%
-    // rather than all of it: the JVM's non-heap footprint (metaspace, thread
-    // stacks, direct buffers) sits outside -Xmx, so handing it the whole cgroup
-    // limit is zero-slack by construction. Measured peak RSS for bbduk is
-    // -Xmx plus ~0.1 GB, so 85% is comfortable rather than tight.
-    //
-    // Computed in MiB, not GiB. toGiga() truncates, so a sub-GiB task floored
-    // to -Xmx1g would have been handed MORE than its own limit, and a 1 GiB
-    // task would have got the whole allocation as heap and no headroom at all
-    // -- the opposite of the intent. In MiB there is no floor to apply: 85% of
-    // the task is always inside it.
+    // BBTools sizes its heap from the host, not the task. 85% leaves room for non-heap memory.
     def heap_mb = task.memory ? (task.memory.toMega() * 0.85) as long : 0L
     def mem = task.memory ? "-Xmx${heap_mb}m" : ''
-    // Rows kept in the MultiQC-facing copy of the stats file. 20 is MultiQC's
-    // own default for how many bars it draws in that plot, so more would be
-    // carried and not shown. Not exposed as an ext key: nf-core lint allows
-    // only args/args2/args3/prefix/when/suffix, and nothing needs to tune it.
+    // 20 rows: MultiQC's default bar count for this plot.
     def mqc_rows = 20
-    // Comma-joined, because `path ref` accepts a list and Groovy would
-    // interpolate it space-separated -- `ref=a.fa b.fa` makes the second
-    // filename a standalone argument and bbduk fails on it. meta.yml documents
-    // passing several references, so this has to hold for more than one.
+    // `path ref` may be a list; bbduk wants it comma-separated.
     def ref_arg = [ref].flatten().join(',')
-    // stderr is kept as ${prefix}.bbduk.log because it holds the only exact read
-    // counts bbduk reports. stats= #Matched counts reads whose own k-mers hit, but
-    // bbduk removes a pair when either mate hits, so for paired-end data #Matched
-    // undercounts what was removed: up to a third of the output on clinical mNGS.
-    // The `Total Removed:` and `Result:` lines count the records written. The log is
-    // replayed to stderr afterwards, on failure too, so .command.err still shows it.
+    // The log has the exact counts of reads removed and kept (#Matched in stats= undercounts
+    // paired-end removal). It is replayed to stderr, on failure too.
     """
     bbduk.sh \\
         ${mem} \\
@@ -133,9 +66,7 @@ process BBMAP_BBDUKSPLIT {
         || { rc=\$?; cat ${prefix}.bbduk.log >&2; exit \$rc; }
     cat ${prefix}.bbduk.log >&2
 
-    # Header (4 lines) plus the top `mqc_rows` records. The records are already
-    # in descending read order, so this is the head of the distribution, not a
-    # sample of it.
+    # Header (4 lines) plus the top records, which are already sorted by reads.
     head -n \$((4 + ${mqc_rows})) ${prefix}.bbduk.txt > ${prefix}.bbduk.summary.txt
     """
 

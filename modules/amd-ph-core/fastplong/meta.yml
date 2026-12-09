@@ -2,9 +2,7 @@
 name: "fastplong"
 description: |
   Perform adapter/quality trimming and QC on long sequencing reads (ONT, PacBio, etc.).
-  Derived from nf-core/fastplong, with two changes: an output fastplong leaves as a
-  zero-byte file (it does when no read fails, or none passes), which is not valid gzip,
-  is rewritten as a valid empty gzip; and the container is fastplong 0.7.1.
+  Derived from nf-core/fastplong; a zero-byte output is rewritten as a valid empty gzip.
 keywords:
   - trimming
   - quality control

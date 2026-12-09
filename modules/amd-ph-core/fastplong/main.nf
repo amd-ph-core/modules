@@ -1,7 +1,5 @@
 // Derived from nf-core/modules fastplong (MIT licence, the nf-core community).
-// Two changes: a zero-byte .gz output is replaced with a valid empty gzip (see the
-// script), and the container is fastplong 0.7.1, the latest release, which has
-// that bug. Inputs, outputs and arguments are as nf-core has them.
+// Changed: a zero-byte .gz output is replaced with a valid empty gzip.
 
 process FASTPLONG {
     tag "$meta.id"
@@ -50,13 +48,8 @@ process FASTPLONG {
         $args \\
         2> >(tee ${prefix}.fastplong.log >&2)
 
-    # fastplong (0.7.1 and earlier) leaves a zero-byte file, which is not valid
-    # gzip, when it writes no reads to an output: --failed_out when no read fails,
-    # --out when every read does. Anything that reads it then fails ("unexpected
-    # end of file"). fastp had the same bug until 1.4.0. An empty output is
-    # rewritten as a valid empty gzip, so it reads as zero reads. `>|`, because
-    # nf-core pipelines run tasks under bash -C (noclobber), where `>` refuses to
-    # replace the existing file and fails the task.
+    # fastplong <= 0.7.1 leaves a zero-byte .gz when an output gets no reads; write a
+    # valid empty gzip instead. `>|`: tasks run under noclobber.
     for f in ${prefix}.fastplong.fastq.gz ${prefix}.fail.fastq.gz; do
         if [ -f "\$f" ] && [ ! -s "\$f" ]; then
             gzip -c < /dev/null >| "\$f"

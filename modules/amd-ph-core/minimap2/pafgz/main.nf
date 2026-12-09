@@ -2,8 +2,6 @@ process MINIMAP2_PAFGZ {
     tag "${meta.id}"
     label 'process_high'
 
-    // minimap2 2.31 with samtools and htslib's bgzip (both 1.23.1), from the
-    // BioContainers mulled minimap2 + samtools image.
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://depot.galaxyproject.org/singularity/mulled-v2-66534bcbb7031a148b13e2ad42583020b9cd25c4:b411340b52d82a9c276d87c7a3dcffc880be762f-0'
@@ -28,13 +26,7 @@ process MINIMAP2_PAFGZ {
     if (!reference) {
         error "MINIMAP2_PAFGZ: a reference (FASTA or minimap2 index) is required"
     }
-    // The reads are passed in the order given, as nf-core minimap2/align passes
-    // them, so for the same arguments the decompressed PAF is the same as that
-    // module's: two files are one paired-end library, mate 1 first.
-    //
-    // minimap2's PAF goes straight into bgzip in this task, so only the
-    // compressed file is ever written. pipefail fails the task when minimap2
-    // fails, rather than leaving a valid-looking, truncated .paf.gz behind.
+    // Reads are passed in the order given, as nf-core minimap2/align passes them.
     """
     set -o pipefail
     minimap2 \\

@@ -7,10 +7,6 @@
 //   CAT_FASTQ         a sample's runs concatenated in run order; a single-run
 //                     sample passes through
 //
-// A run says which sample it belongs to, its place in it, and how many runs the
-// sample has. The count sizes the groupKey, so each sample is merged as soon as its
-// own runs are done instead of waiting on the slowest run of the whole batch.
-//
 include { FALCO     } from '../../../modules/amd-ph-core/falco/main'
 include { FASTP     } from '../../../modules/nf-core/fastp/main'
 include { FASTPLONG } from '../../../modules/amd-ph-core/fastplong/main'
@@ -73,9 +69,7 @@ workflow FASTQ_TRIM_MERGE {
             .map { meta, reads, sample, read_type -> [ meta, sample, read_type, reads ] }
     }
 
-    // Group each sample's runs. A sized groupKey releases a sample when its own runs
-    // are done; unsized, groupTuple would hold every sample until the slowest run of
-    // the batch finished.
+    // A sized groupKey releases each sample as soon as its own runs are done.
     ch_processed
         .map { meta, sample, read_type, reads -> [ groupKey(sample.id, sample.runs), meta, sample, read_type, reads ] }
         .groupTuple(by: 0)

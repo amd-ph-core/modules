@@ -8,10 +8,7 @@ nextflow_process {
     tag "modules_amdphcore"
     tag "hostess"
 
-    // Stub tests only. No hostess image is published yet, so the real script
-    // path cannot run in CI; tests/config/nf-test.config points HOSTESS at a
-    // generic ubuntu image, which is all the stub needs. Replace these with
-    // real tests once the image exists.
+    // Stub tests only: no hostess image is published.
 
     test("sarscov2 - fastq - paired_end - stub") {
 
@@ -36,8 +33,7 @@ nextflow_process {
                 { assert process.success },
                 { assert process.out.fastq[0][1].size() == 2 },
                 { assert path(process.out.json[0][1]).text.contains('"aligner": "bowtie2"') },
-                // The BAM outputs are optional and --bam was not passed, so
-                // asking for them must yield nothing rather than failing.
+                // No --bam, so no BAM outputs.
                 { assert process.out.bam.size() == 0 },
                 { assert process.out.bai.size() == 0 },
                 { assert snapshot(process.out).match() }
@@ -104,11 +100,7 @@ nextflow_process {
         }
     }
 
-    // The minimap2 branch is the reason `aligner` is an input. bowtie2 takes an
-    // index prefix inside the directory; minimap2 takes a single FASTA or .mmi,
-    // so the two produce different --index values from identical reference
-    // inputs. Asserted on the command line itself, because a wrong --index is
-    // not visible in the stub's outputs.
+    // minimap2 takes a single .mmi or FASTA, so --index differs from bowtie2's prefix.
     test("sarscov2 - fastq - single_end - minimap2 - stub") {
 
         options "-stub"
@@ -130,20 +122,14 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert process.out.fastq[0][1] ==~ ".*/test.clean.fastq.gz" },
-                // The aligner input must actually reach the command. A stub
-                // cannot show the resolved --index, but it does echo the
-                // aligner into its report, so this catches the input being
-                // dropped or defaulted.
+                // The stub cannot show --index, but echoes the aligner.
                 { assert path(process.out.json[0][1]).text.contains('"aligner": "minimap2"') },
                 { assert snapshot(process.out).match() }
             )
         }
     }
 
-    // hostess's own --aligner accepts `auto`; this module does not, because the
-    // shape of --index is decided here, before hostess runs. `auto` used to fall
-    // through to the bowtie2 branch, which would hand a bowtie2 index prefix to
-    // a run that may then choose minimap2.
+    // hostess accepts `auto`; this module refuses it, because it builds --index itself.
     test("aligner - auto - rejected - stub") {
 
         options "-stub"

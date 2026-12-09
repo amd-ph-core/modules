@@ -1,17 +1,7 @@
 name: hostess
 description: |
-  Remove host reads in a single alignment pass, optionally keeping the removed
-  reads as a coordinate-sorted BAM.
-
-  A rework of hostile using the same method: align against a host index and
-  keep the reads that align to nothing. hostile discards the host reads, so
-  recovering them requires a second alignment pass with --invert, which yields
-  FASTQs rather than something viewable. hostess splits the single alignment
-  stream instead, so the removed reads can be written straight out as a sorted,
-  indexed BAM and inspected against the host reference.
-
-  The BAM outputs are produced only when `--bam` is passed via ext.args, so the
-  default output matches hostile's.
+  Remove host reads in a single alignment pass, as hostile does, optionally keeping
+  the removed reads as a coordinate-sorted BAM (`--bam` in ext.args).
 keywords:
   - dehost
   - decontamination
@@ -57,17 +47,8 @@ input:
   - aligner:
       type: string
       description: |
-        Mandatory. Either "bowtie2" or "minimap2"; the module fails on any
-        other value. hostess's own --aligner additionally accepts "auto", which
-        this module rejects: it selects the aligner AND the shape of --index,
-        and that is one decision, so it cannot be deferred to the tool after
-        the index path has already been built.
-        For hostess the two are one decision because bowtie2 takes an index PREFIX shared by
-        several .bt2 files, while minimap2 takes a single reference FASTA or
-        .mmi FILE. Supplied as an input rather than read from a meta field so
-        the module stays within meta.id and meta.single_end, and so the caller
-        -- which already knows whether it is routing long or short reads --
-        remains the single source of truth.
+        Mandatory. "bowtie2" or "minimap2". It sets the form of --index, so
+        hostess's "auto" is refused.
 output:
   fastq:
     - - meta:

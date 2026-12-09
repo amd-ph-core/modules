@@ -11,9 +11,7 @@ nextflow_workflow {
     tag "srahumanscrubber/scrub"
     tag "hostile/clean"
 
-    // Each FASTQ in a channel item as [ name, reads, md5 of its sorted read names ], for the
-    // snapshot: it records which reads were kept, whatever order a multithreaded tool wrote
-    // them in. Meta maps and counts pass through unchanged.
+    // Each FASTQ as [ name, reads, md5 of its sorted read names ], whatever the read order.
     def fastqFile = { v ->
         if (!(v instanceof CharSequence || v instanceof java.nio.file.Path) || !(v.toString() =~ /\.f(ast)?q(\.gz)?$/)) {
             return v
@@ -25,16 +23,9 @@ nextflow_workflow {
     }
     def fastqSummary = { item -> item.collect { v -> v instanceof List ? v.collect { x -> fastqFile(x) } : fastqFile(v) } }
 
-    // The "host" is 40 kb of human chr22 (nf-core genomics/homo_sapiens/genome/genome.fasta)
-    // and the sample is 50 simulated human pairs from it plus 50 SARS-CoV-2 pairs
-    // (srahumanscrubber's mixed_{1,2}.fastq.gz). A dehoster that works removes the human
-    // pairs and keeps the virus: with every read human, or none, removing the wrong reads
-    // would look the same as removing the right ones.
-    //
-    // Every index is prebuilt (oamd-bio-test-data, genomics/*/genome/index, whose READMEs
-    // give the commands): FASTQ_DEHOST never builds one, the way production never does.
-    // hostile gets the index files themselves, since a directory cannot be fetched
-    // over HTTPS.
+    // The host is 40 kb of human chr22; the sample is 50 human pairs from it plus 50
+    // SARS-CoV-2 pairs, so removing the wrong reads would show. Every index is prebuilt
+    // (oamd-bio-test-data, genomics/*/genome/index).
 
     test("deacon - prebuilt index - mixed paired-end") {
 
@@ -131,9 +122,7 @@ nextflow_workflow {
         }
     }
 
-    // Long reads take the _LONG alias, which hands minimap2 a prebuilt .mmi. The reads are
-    // the SARS-CoV-2 amplicon reads qqq's own test sends down the long-read path; nf-core's
-    // sarscov2/nanopore/fastq/test.fastq.gz does not align to the SARS-CoV-2 genome at all.
+    // qqq's SARS-CoV-2 amplicon reads: nf-core's nanopore test reads do not align to SARS-CoV-2.
     test("hostile - long reads, minimap2 against a prebuilt .mmi") {
 
         when {

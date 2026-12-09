@@ -1,21 +1,9 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "minimap2_pafgz"
 description: |
-  Align reads with minimap2 and write the PAF compressed with bgzip, in the same task.
-
-  minimap2's output is piped straight into bgzip, so the uncompressed PAF is never written to the
-  task's work directory: on a cloud executor whose work directory is an object store, only the
-  compressed file is uploaded and staged into the next task. For a whole-panel screen with secondary
-  alignments the PAF can reach ~100 GB per library, which BGZF typically shrinks 6-8x.
-
-  The reads are passed to minimap2 in the order given, as nf-core `minimap2/align` passes them, so
-  for the same `ext.args` the decompressed PAF is the same as that module's PAF output. Add `-c` to
-  `ext.args` for base-level alignment (CIGAR and identity in the PAF). The task fails if minimap2
-  fails, rather than leaving a truncated but valid-looking `.paf.gz`.
-
-  `ext.args2` goes to bgzip. Its compression level trades CPU for size: on a 10.07 GB short-read
-  PAF at 12 threads, the default level gave 8.1x for ~11% more task CPU, `-l 4` 7.8x for ~7%, and
-  `-l 1` 6.6x for ~5%.
+  Align reads with minimap2 and write the PAF compressed with bgzip, in the same task,
+  so the uncompressed PAF is never written. `ext.args` goes to minimap2 (add `-c` for
+  CIGAR and identity) and `ext.args2` to bgzip.
 keywords:
   - alignment
   - map

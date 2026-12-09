@@ -1,15 +1,7 @@
 name: falco
 description: |
   Run falco on sequenced reads to produce FastQC-compatible quality control reports.
-  Derived from nf-core/falco, with paired-end handling fixed so each mate gets its
-  own output files instead of overwriting each other, and with output filenames that
-  MultiQC's FastQC parser will pick up (see the `txt` output for details).
-
-  Uses falco 2.x, which reads its adapter, contaminant and limits files from its
-  install prefix and takes `--output DIR` in place of 1.x's -D/-S/-R; the module
-  renames its outputs to the names above. Each mate runs as its own single-threaded
-  falco, concurrently: on 2.x, --threads above 1 makes the per-tile quality figures
-  vary from run to run on the same reads.
+  Derived from nf-core/falco; each mate gets its own output files, named for MultiQC.
 keywords:
   - quality control
   - qc
@@ -63,12 +55,8 @@ output:
       - "*_fastqc_data.txt":
           type: file
           description: |
-            Falco QC metrics in FastQC's fastqc_data.txt format, one per input FastQ.
-            The `_fastqc_data.txt` suffix matches MultiQC's `fastqc/data` search
-            pattern (`*fastqc_data.txt`), so MultiQC parses these with its FastQC
-            module and labels the section "Falco". Requires MultiQC >= 1.32; earlier
-            versions match the filename `fastqc_data.txt` exactly and will ignore
-            these files.
+            Falco QC metrics in FastQC's fastqc_data.txt format, one per input FastQ,
+            parsed by MultiQC's FastQC module (MultiQC >= 1.32).
           pattern: "*_fastqc_data.txt"
           ontologies: []
   summary:
