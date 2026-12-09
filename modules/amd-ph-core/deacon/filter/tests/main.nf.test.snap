@@ -27,6 +27,13 @@
                         "0.20.0"
                     ]
                 ],
+                "3": [
+                    [
+                        "DEACON_FILTER",
+                        "bgzip",
+                        "1.23.1"
+                    ]
+                ],
                 "fastq": [
                     [
                         {
@@ -45,6 +52,13 @@
                         "test.deacon.json:md5,fc67ae11f13b9216ebfac033ea120f15"
                     ]
                 ],
+                "versions_bgzip": [
+                    [
+                        "DEACON_FILTER",
+                        "bgzip",
+                        "1.23.1"
+                    ]
+                ],
                 "versions_deacon": [
                     [
                         "DEACON_FILTER",
@@ -54,7 +68,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-02T16:45:36.510020143",
+        "timestamp": "2026-12-09T16:20:07.875587565",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -84,15 +98,24 @@
                     ]
                 ]
             ],
-            [
-                [
-                    "DEACON_FILTER",
-                    "deacon",
-                    "0.20.0"
+            {
+                "versions_bgzip": [
+                    [
+                        "DEACON_FILTER",
+                        "bgzip",
+                        "1.23.1"
+                    ]
+                ],
+                "versions_deacon": [
+                    [
+                        "DEACON_FILTER",
+                        "deacon",
+                        "0.20.0"
+                    ]
                 ]
-            ]
+            }
         ],
-        "timestamp": "2026-12-02T16:44:57.794269376",
+        "timestamp": "2026-12-09T16:19:33.541183668",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -109,15 +132,24 @@
                     "test.clean.fq.gz:md5,2250e99ec61fca0e28e2dcb5124d1a16"
                 ]
             ],
-            [
-                [
-                    "DEACON_FILTER",
-                    "deacon",
-                    "0.20.0"
+            {
+                "versions_bgzip": [
+                    [
+                        "DEACON_FILTER",
+                        "bgzip",
+                        "1.23.1"
+                    ]
+                ],
+                "versions_deacon": [
+                    [
+                        "DEACON_FILTER",
+                        "deacon",
+                        "0.20.0"
+                    ]
                 ]
-            ]
+            }
         ],
-        "timestamp": "2026-12-02T16:45:12.870099387",
+        "timestamp": "2026-12-09T16:19:50.490428631",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -154,6 +186,13 @@
                         "0.20.0"
                     ]
                 ],
+                "3": [
+                    [
+                        "DEACON_FILTER",
+                        "bgzip",
+                        "1.23.1"
+                    ]
+                ],
                 "fastq": [
                     [
                         {
@@ -175,6 +214,13 @@
                         "test.deacon.json:md5,fc67ae11f13b9216ebfac033ea120f15"
                     ]
                 ],
+                "versions_bgzip": [
+                    [
+                        "DEACON_FILTER",
+                        "bgzip",
+                        "1.23.1"
+                    ]
+                ],
                 "versions_deacon": [
                     [
                         "DEACON_FILTER",
@@ -184,7 +230,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-02T16:45:28.516852435",
+        "timestamp": "2026-12-09T16:20:02.705211947",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

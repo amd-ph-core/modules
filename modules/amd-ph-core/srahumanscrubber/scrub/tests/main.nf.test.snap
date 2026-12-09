@@ -30,6 +30,13 @@
                         "0.802"
                     ]
                 ],
+                "versions_bgzip": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "bgzip",
+                        "1.19"
+                    ]
+                ],
                 "versions_srahumanscrubber": [
                     [
                         "SRAHUMANSCRUBBER_SCRUB",
@@ -39,7 +46,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-02T16:57:37.70638259",
+        "timestamp": "2026-12-09T16:21:25.454031829",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -76,6 +83,13 @@
                         "0.802"
                     ]
                 ],
+                "versions_bgzip": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "bgzip",
+                        "1.19"
+                    ]
+                ],
                 "versions_srahumanscrubber": [
                     [
                         "SRAHUMANSCRUBBER_SCRUB",
@@ -85,7 +99,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-09T10:42:31.911104562",
+        "timestamp": "2026-12-09T16:21:30.148374266",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -122,6 +136,13 @@
                         "0.802"
                     ]
                 ],
+                "versions_bgzip": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "bgzip",
+                        "1.19"
+                    ]
+                ],
                 "versions_srahumanscrubber": [
                     [
                         "SRAHUMANSCRUBBER_SCRUB",
@@ -131,7 +152,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-09T10:42:43.242706246",
+        "timestamp": "2026-12-09T16:21:42.771572971",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -168,6 +189,13 @@
                         "0.802"
                     ]
                 ],
+                "versions_bgzip": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "bgzip",
+                        "1.19"
+                    ]
+                ],
                 "versions_srahumanscrubber": [
                     [
                         "SRAHUMANSCRUBBER_SCRUB",
@@ -177,7 +205,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-09T10:42:35.710313465",
+        "timestamp": "2026-12-09T16:21:34.529843028",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -211,6 +239,13 @@
                         "0.802"
                     ]
                 ],
+                "versions_bgzip": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "bgzip",
+                        "1.19"
+                    ]
+                ],
                 "versions_srahumanscrubber": [
                     [
                         "SRAHUMANSCRUBBER_SCRUB",
@@ -220,7 +255,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-09T10:42:47.048417215",
+        "timestamp": "2026-12-09T16:21:48.489732921",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -269,6 +304,13 @@
                         "0.802"
                     ]
                 ],
+                "versions_bgzip": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "bgzip",
+                        "1.19"
+                    ]
+                ],
                 "versions_srahumanscrubber": [
                     [
                         "SRAHUMANSCRUBBER_SCRUB",
@@ -278,7 +320,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-09T10:42:39.453463517",
+        "timestamp": "2026-12-09T16:21:38.548437437",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -334,6 +376,13 @@
                         "0.802"
                     ]
                 ],
+                "6": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "bgzip",
+                        "1.19"
+                    ]
+                ],
                 "fastq": [
                     [
                         {
@@ -374,6 +423,13 @@
                         "0.802"
                     ]
                 ],
+                "versions_bgzip": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "bgzip",
+                        "1.19"
+                    ]
+                ],
                 "versions_srahumanscrubber": [
                     [
                         "SRAHUMANSCRUBBER_SCRUB",
@@ -383,7 +439,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-02T16:58:20.776793021",
+        "timestamp": "2026-12-09T16:21:59.265403865",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

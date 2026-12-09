@@ -13,15 +13,38 @@
                     ]
                 ]
             ],
-            [
-                [
-                    "HOSTILE_CLEAN",
-                    "hostile",
-                    "2.0.2"
+            {
+                "versions_bowtie2": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "bowtie2",
+                        "2.5.4"
+                    ]
+                ],
+                "versions_hostile": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "hostile",
+                        "2.0.2"
+                    ]
+                ],
+                "versions_minimap2": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "minimap2",
+                        "2.30-r1287"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "samtools",
+                        "1.22.1"
+                    ]
                 ]
-            ]
+            }
         ],
-        "timestamp": "2026-12-09T10:38:52.771755097",
+        "timestamp": "2026-12-09T16:20:22.150176576",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -38,15 +61,38 @@
                     "test.clean.fastq.gz:md5,9224ada21765cb3ad5fc05f40df78f17"
                 ]
             ],
-            [
-                [
-                    "HOSTILE_CLEAN",
-                    "hostile",
-                    "2.0.2"
+            {
+                "versions_bowtie2": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "bowtie2",
+                        "2.5.4"
+                    ]
+                ],
+                "versions_hostile": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "hostile",
+                        "2.0.2"
+                    ]
+                ],
+                "versions_minimap2": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "minimap2",
+                        "2.30-r1287"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "samtools",
+                        "1.22.1"
+                    ]
                 ]
-            ]
+            }
         ],
-        "timestamp": "2026-12-09T10:39:02.171928676",
+        "timestamp": "2026-12-09T16:20:33.082766093",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -83,6 +129,27 @@
                         "2.0.2"
                     ]
                 ],
+                "3": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "bowtie2",
+                        "2.5.4"
+                    ]
+                ],
+                "4": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "minimap2",
+                        "2.30-r1287"
+                    ]
+                ],
+                "5": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "samtools",
+                        "1.22.1"
+                    ]
+                ],
                 "fastq": [
                     [
                         {
@@ -104,16 +171,37 @@
                         "test.json:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
+                "versions_bowtie2": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "bowtie2",
+                        "2.5.4"
+                    ]
+                ],
                 "versions_hostile": [
                     [
                         "HOSTILE_CLEAN",
                         "hostile",
                         "2.0.2"
                     ]
+                ],
+                "versions_minimap2": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "minimap2",
+                        "2.30-r1287"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "HOSTILE_CLEAN",
+                        "samtools",
+                        "1.22.1"
+                    ]
                 ]
             }
         ],
-        "timestamp": "2026-12-09T10:39:27.46948207",
+        "timestamp": "2026-12-09T16:21:11.947986948",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
