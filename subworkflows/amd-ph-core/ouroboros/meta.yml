@@ -2,16 +2,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
 name: "ouroboros"
 description: |
-  The complete recruit, refine, polish and call core for a set of samples.
-  Three stages, each shaped by what it has to compare: OUROBOROS_GATHER runs per SAMPLE, recruiting
-  reads into bins and refining a reference for each; OUROBOROS_ASSEMBLE_STAGE runs per BIN, polishing
-  and calling each independently; OUROBOROS_GENOMEREPORT returns to per SAMPLE, because a contaminant
-  is only identifiable relative to the sample's other genomes.
-  The middle stage is a plain scatter — gather emits one row per bin and each becomes its own task that
-  converges on its own schedule. The genomes screen waits on all of a sample's bins via groupTuple,
-  which is safe here because these channels close normally, unlike inside a loop.
-  Both iterative loops turn inside their tasks, so nothing in this subworkflow iterates and no state is
-  written to disk between stages: the gather-to-assemble boundary travels as a channel.
+  The complete recruit, refine, polish and call core for a set of samples: OUROBOROS_GATHER per
+  sample, OUROBOROS_ASSEMBLE_STAGE per bin, and OUROBOROS_GENOMEREPORT per sample.
 keywords:
   - assembly
   - recruitment

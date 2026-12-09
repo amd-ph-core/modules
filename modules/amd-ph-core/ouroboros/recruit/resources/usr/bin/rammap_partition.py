@@ -139,15 +139,9 @@ with open(a.paf) as fh:
             chim.add(rid)
         if blk < a.min_len or (100.0 * matches / blk) < a.min_pid:
             continue
-        # The bin is the unit of assignment, so targets are resolved to bins for ranking — but
-        # WHICH record in the bin the read actually matched is kept. Downstream has to pick one
-        # record as the bin's alignment reference, and until now that information was discarded
-        # here and the choice fell to "first in the file", i.e. the longest record, which is
-        # unrelated to how close it is to the sample.
+        # Rank by bin, but keep the record the read matched, for choosing the bin's reference.
         rec = tgt
-        # BIN for this hit target, looked up from the reference FASTA's `bin=` deflines. The
-        # target is a record id (an accession in round 1, a bin-named refined ref later); deriving
-        # the bin by string surgery is the mistake that made nine bugs silent.
+        # The target's bin, from the reference FASTA's bin= deflines.
         tgt = bin_of(tgt, BINMAP)
         per_tgt = hits.setdefault(rid, {})
         if matches > per_tgt.get(tgt, (-1, None))[0]:

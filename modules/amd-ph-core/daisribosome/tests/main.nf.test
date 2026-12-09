@@ -10,11 +10,7 @@ nextflow_process {
     tag "daisribosome"
     tag "tests/extract_reference"
 
-    // Row order within ribosome's outputs is not guaranteed across runs, so
-    // content is hashed after sorting lines rather than compared byte-for-byte
-    // (confirmed reproducible across repeat runs at cpus=1). Coordinate-level
-    // annotation accuracy is ribosome's own concern; these tests only confirm
-    // the wrapper invokes it correctly and stages its outputs.
+    // Row order is not stable across runs, so outputs are hashed after sorting their lines.
 
     test("influenza - full bundled reference - flu") {
 

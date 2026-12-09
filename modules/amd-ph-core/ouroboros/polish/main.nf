@@ -1,47 +1,10 @@
-// OUROBOROS_POLISH — the whole iterative polish loop for ONE bin, in ONE task.
+// OUROBOROS_POLISH: the iterative polish loop for one bin, in one task. Each iteration aligns
+// the reads to the current reference, winnows to best-per-read, scores, and amends the reference
+// from the pileup, until the reference stops changing, the score plateaus, or max_iter. The
+// highest-scoring iteration's reference and SAM go to variant calling.
 //
-// Each iteration aligns the bin's reads to the current reference, winnows to best-per-read, scores the
-// alignment, and amends the reference from the resulting pileup. The loop stops when the reference
-// reaches a byte fixpoint, when the alignment score plateaus, or at max_iter. The HIGHEST-scoring
-// iteration's (reference, SAM) pair is what variant calling consumes — picking the best rather than
-// the last handles both a plateau and an outright score decrease without threading a "previous best"
-// through any state.
-//
-// Why the loop is in here
-// -----------------------
-// The same reason as OUROBOROS_RECRUIT: no in-workflow iteration survives more than one item in
-// flight. `until` closes the whole channel, `filter` deadlocks, and `.recurse()` is value-channel only
-// — which is why the previous design bundled every bin of a sample into ONE recursion state and then
-// needed a skip-converged workaround to stop converged bins re-aligning against an identical reference
-// every round.
-//
-// Looping here makes each BIN an ordinary Nextflow task. Bins run concurrently and converge
-// independently, with no round barrier: a shallow contaminant stops at its own convergence instead of
-// waiting on the deepest bin every iteration.
-//
-// What this gives up, and why that is the right trade
-// ---------------------------------------------------
-// Alignment now uses the aligner's own threads inside the task rather than fanning chunks out across
-// Nextflow tasks. Measured, that fan-out fired on 1 of 33 cohort samples and was worth 3.1% of cohort
-// wall, while the sequential rounds it replaces are ~36%. Both aligners thread internally (local_sw
-// rayon, rammap -t) and their kernels are SIMD, so the parallelism moves rather than disappears —
-// from chunks-across-tasks to bins-across-tasks plus threads within.
-//
-// Aligner choice (ADR-0015)
-// -------------------------
-// RAMMAP is the default. A seven-aligner sweep found six of seven produce the same consensus within
-// 1-3 bases at EVERY depth: the plurality-refinement loop converges to the same fixpoint regardless of
-// how reads were placed, so the loop -- not the aligner -- determines the answer. rammap ties for
-// fastest at 10.5x over local_sw with re-indexing included.
-//
-// LOCALSW is kept for one specific job: the sub-5% minority-variant layer, where the two genuinely
-// differ (300 vs 103 calls at full depth on one bin, every difference below 5% frequency). That is a
-// use-case switch, not something the pipeline can infer.
-//
-// bwa, bwa-mem2, minibwa and bowtie2 were evaluated and deliberately NOT adopted -- they match rammap's
-// consensus and are slower or equal, and bowtie2 --end-to-end is actively worse (21 wrong bases where
-// every other aligner has 0, because it maps 33% of reads where --local maps 96%). The evaluation
-// harness at ~/wip/ouroboros/aligner-eval retains them for re-testing on a new assay.
+// The loop runs inside the task because Nextflow's in-workflow iteration does not handle many
+// bins in flight. RAMMAP is the default aligner; LOCALSW is for the sub-5% minority-variant layer.
 
 process OUROBOROS_POLISH {
     tag "${meta.id}_${gene}"
@@ -73,43 +36,29 @@ process OUROBOROS_POLISH {
     }
 
     def o  = align_opts
-    // local_sw takes the gap-OPEN penalty exclusive of the first extension; IRMA's convention is
-    // inclusive, so the first extension is subtracted here rather than by the caller.
+    // local_sw's gap-open excludes the first extension; IRMA's includes it.
     def go = (o.sw_gap_open as int) - (o.sw_gap_extend as int)
-    // 1-based SAM column holding AS:i:, MEASURED per aligner rather than assumed — tag order differs
-    // and a wrong column makes win_score() fall back to the CIGAR M-count silently.
-    //   bowtie2 (both modes) 12 | minibwa 13 | bwa / bwa-mem2 / rammap 14 | local_sw 12 (default)
+    // 1-based SAM column of AS:i:, which differs by aligner.
     def AS_COL = [ RAMMAP:14 ]          // local_sw's AS is column 12, winnow_pileup's default
     def sf = AS_COL.containsKey(o.aligner) ? "--score-field ${AS_COL[o.aligner]}" : ''
     def known = ['RAMMAP','LOCALSW']
     if (!known.contains(o.aligner)) {
         error "OUROBOROS_POLISH: unknown aligner '${o.aligner}'. Known: ${known.join(', ')}"
     }
-    // Both halves of the mutation guard. The depth half was previously never passed, so
-    // mut_min_depth stayed 0 and `too_thin` could never fire: a SINGLE read was enough to mutate the
-    // reference, and the mutation then propagated into every later iteration.
     def mut_opt = ((o.mut_min_strand_frac as float) > 0 ? "--mut-min-strand-frac ${o.mut_min_strand_frac} " : '') +
                   ((o.get('mut_min_depth', 0) as int) > 0 ? "--mut-min-depth ${o.mut_min_depth} " : '')
-    // Optional, defaults off, read with .get() so existing callers are byte-identical. Keeps
-    // zero-coverage columns as 'N' instead of dropping them, so the polished reference stays
-    // full-length and every downstream coordinate still refers to the same position.
-    // Coerce explicitly: a Nextflow CLI param arrives as the STRING "false", which is truthy in
-    // Groovy, so a plain truth test silently enables the flag when the caller asked for it off.
+    // Keep zero-coverage columns as N so coordinates stay fixed. Compared as a string: a CLI
+    // param "false" is truthy in Groovy.
     def maskunc = o.get('mask_uncovered', false).toString().toLowerCase() == 'true' ? '--mask-uncovered' : ''
-    // Keep the reference base at uncovered columns so the NEXT iteration can still align there.
-    // The reference this loop emits is both the alignment target and the reported reference, and
-    // 'N' is only right for the second job: once a window is N nothing anchors in it, so it can
-    // never recover. Pair with CALL's min_consensus_depth >= 1, which is what then decides the
-    // reported consensus -- alone, this flag reports reference bases with no evidence behind them.
+    // Keep the reference base at uncovered columns so the next iteration can still align there.
+    // Pair with CALL's min_consensus_depth >= 1.
     def carryunc = o.get('carry_uncovered', false).toString().toLowerCase() == 'true' ? '--carry-uncovered' : ''
     """
     set -e
-    # Round/iteration state is rewritten in place on every pass, so clobbering is intended here; the
-    # nf-core template runs tasks under `bash -C` (noclobber), which would fail the second pass.
+    # Files are rewritten on every pass; tasks run under noclobber.
     set +C
 
-    # Inflate ONCE. The reads are iteration-invariant — only the reference moves — so inflating inside
-    # the loop would repeat the same expansion every round. Depth from here on is TRUE per-read depth.
+    # Inflate once: only the reference changes between iterations.
     cat ${reads} > all_patterns.fa
     irma-core xflate --inflate ${deflation} all_patterns.fa > reads.fastq
 
@@ -118,9 +67,7 @@ process OUROBOROS_POLISH {
     INDELS_FOLDED=0
     PREV_SCORE=""
 
-    # Seed the outputs from the input reference so they always exist. A degenerate bin — too few reads,
-    # or reads too divergent for the aligner to anchor — may never produce a usable iteration, and that
-    # is a real result to report, not a reason to fail the run and take the whole cohort with it.
+    # Seed the outputs, so a bin that never aligns still reports a result.
     cp "\$REF" polished.ref
     : > polished.sam
     printf 'iter\\tseconds\\tindex_s\\talign_s\\tscore\\tconverged\\treason\\n' > iter_timings.tsv
@@ -131,9 +78,6 @@ process OUROBOROS_POLISH {
         REASON=not_converged
 
         # ── ALIGN (threaded over this bin's reads; the SW kernel is itself SIMD) ────────────────────
-        # The index-based aligners must REBUILD their index every iteration, because the reference is
-        # what the loop is changing. That cost is timed separately so the "loop with reindexing"
-        # question has a number rather than an estimate.
         ti=\$(date +%s)
         case "${o.aligner}" in
           LOCALSW)
@@ -160,10 +104,7 @@ process OUROBOROS_POLISH {
         # folded is OR-accumulated: ANY iteration folding an indel marks the bin for the stitch gate.
         [ "\$(cat indel.flag)" != "0" ] && INDELS_FOLDED=1
 
-        # GUARD: if this iteration aligned nothing, the amended reference comes back empty. Feeding that
-        # to the next iteration's aligner is what actually fails ("no reference found"), so stop here and
-        # keep the last good reference. Seen for real on a 68-read bin where the seeded aligner returned
-        # every read unmapped while exhaustive SW aligned them — so this is a live path, not a theoretical one.
+        # Nothing aligned, so the amended reference is empty: stop and keep the last good one.
         if ! grep -q '[ACGTNacgtn]' next_\${iter}.ref 2>/dev/null; then
             DONE=1
             REASON=no_alignments
@@ -181,8 +122,7 @@ process OUROBOROS_POLISH {
         fi
 
         # ── CONVERGENCE: byte fixpoint, or a score plateau ──────────────────────────────────────────
-        # The plateau test matters for samples whose reference jitters between two states without ever
-        # byte-fixpointing; without it those bins would run to max_iter every time.
+        # The plateau test stops references that alternate between two states.
         if cmp -s "\$REF" next_\${iter}.ref; then
             DONE=1; REASON=reference_stable
         elif [ -n "\$PREV_SCORE" ] && [ "\$SCORE" -le "\$PREV_SCORE" ]; then

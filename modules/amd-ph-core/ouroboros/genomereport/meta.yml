@@ -1,15 +1,8 @@
 name: ouroboros_genomereport
 description: |
-  Per-sample genomes and contamination screen.
-  For every assembled genome of a sample, aligns its consensus to ITS OWN panel record and tabulates
-  read count, consensus length, percent called, identity to that record, and aligned fraction. The last
-  two are the realness annotation: they separate a genuine co-infection or contaminant from a
-  conserved-region cross-map echo of the primary, which otherwise presents as a second genome.
-  This is a CROSS-BIN operation — it compares every genome of a sample against every other — so it
-  cannot run inside the per-bin assemble scatter. It runs once per sample, after all of that sample's
-  bins are in.
-  Target names come from each FASTA header rather than the filename, so the module accepts both the
-  <gene>.stitched.fa and <gene>.fa naming without a rename step upstream.
+  Per-sample genomes and contamination screen. Aligns each assembled consensus to its own panel
+  records and tabulates read count, consensus length, percent called, identity and aligned fraction,
+  which separate a real co-infection from a cross-mapped echo of the primary. Runs once per sample.
 keywords:
   - contamination
   - co-infection

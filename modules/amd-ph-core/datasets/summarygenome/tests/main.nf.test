@@ -10,34 +10,10 @@ nextflow_process {
     tag "datasets"
     tag "datasets/summarygenome"
 
-    // hepatitis D virus 1 -- the smallest human-infecting virus genome, and the
-    // taxon nao-mgs-workflow uses for its own index smoke test. Restricted to
-    // complete assemblies it returns a stable two-row result, so the snapshot
-    // tracks the container rather than NCBI's growth.
-    //
-    // The two live tests are identical except for the image they run in: the
-    // module's own container, and an older StaPH-B tag. Each records the same
-    // payload twice:
-    //
-    //   *_exact  pins the full semver, so any container rebuild shows up.
-    //   *_major  normalises to `18.x`, so only a major bump shows up.
-    //
-    // nf-test requires snapshot ids to be unique within a file, so the two
-    // containers cannot literally share one key -- but the *_major contents are
-    // byte-identical across them, which is the property a consumer pipeline
-    // relies on when it swaps this container underneath a pinned snapshot.
-    //
-    // Versions are read from `process.out.versions_ncbidatasetscli`, the named
-    // emit that carries the `topic: versions` tuple. There is no `versions.yml`
-    // to read any more -- under nf-core 4.x the version is an `eval` captured at
-    // task time, and the tuple is [ process, tool, version ].
-    //
-    // Each arm wraps that tuple in a `[ versions: ... ]` map. The nf-core
-    // `test_snap_versions` rule greps the snapshot for the literal string
-    // "versions", and it checks only a single test -- its condition sits outside
-    // the loop over test names, so it sees whichever key the leaked loop variable
-    // happened to end on. Naming the key in every arm makes that independent of
-    // snapshot key order, which is not stable between runs.
+    // Hepatitis D virus 1, complete assemblies only: a stable two-row result, so the snapshot
+    // tracks the container rather than NCBI's growth. The two live tests differ only in the
+    // image. *_exact pins the full version; *_major normalises to 18.x and matches across both.
+    // Each arm wraps the version tuple in a [ versions: ... ] map for nf-core's test_snap_versions.
 
     test("hepatitis D virus 1 - current container") {
 
@@ -97,9 +73,7 @@ nextflow_process {
         }
     }
 
-    // taxid 32644 ("unidentified") is a real taxid that `datasets` accepts and
-    // answers with zero records and exit 0 -- the one case the emptiness guard
-    // exists for. An unknown taxid instead fails inside `datasets` itself.
+    // taxid 32644 ("unidentified") returns zero records with exit 0.
     test("taxon with no assemblies - current container") {
 
         when {

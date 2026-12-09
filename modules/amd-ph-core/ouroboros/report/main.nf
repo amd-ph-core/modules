@@ -1,8 +1,5 @@
-// OUROBOROS_REPORT — per-gene diagnostic PDFs (coverage and heuristics).
-//
-// Human-facing artifacts only; nothing downstream consumes them. Kept as its own process so the
-// plotting stack stays off the compute-heavy calling path. Plot failures are swallowed deliberately:
-// a diagram is never a reason to fail a gene, so both outputs are optional.
+// OUROBOROS_REPORT: per-gene diagnostic PDFs (coverage and heuristics). Plot failures are
+// swallowed, so both outputs are optional.
 
 process OUROBOROS_REPORT {
     tag "${meta.id}_${gene}"

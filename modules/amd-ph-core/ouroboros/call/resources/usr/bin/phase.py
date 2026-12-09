@@ -139,11 +139,7 @@ def dist(i, j):
         return NO_PHASING_VEC
 
 
-# FIXME legacy perl logic: this whole block walks the lower triangle by a linear operation count split
-# across array-job shards, deriving the (row, col) start from the triangular-number inverse (sqrt) and
-# chunking with Qb. pirma always runs a single shard (-S 1), so once parity ends this reduces to a
-# plain nested `for row in range(N): for col in range(row+1)` over dist(). The '' blank-cell sentinel
-# in print_to_matrix is part of the same row-by-row streaming and goes away with it.
+# FIXME (perl parity): sharded lower-triangle walk; pirma always runs one shard (-S 1).
 Qb = O // array_size  # base quantity to do
 s = 1 + Qb * (index - 1)  # starting operation
 if index == array_size:

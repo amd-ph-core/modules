@@ -1,11 +1,6 @@
-// OUROBOROS_PREPROCESS — QC, optional adapter trim, and deflation.
-//
-// Deflation collapses identical reads into patterns plus an index, which is what makes the recruit
-// loop affordable: the loop then aligns patterns rather than reads. Everything downstream of gather
-// must INFLATE before reporting depth, because a pattern count understates true depth.
-//
-// No read-level quality trimming: reads are filtered whole, on mean or median quality. Trimming reads
-// back would change their alignment footprint and break the parity baseline.
+// OUROBOROS_PREPROCESS: QC, optional adapter trim, and deflation. Deflation collapses identical
+// reads into patterns plus an index; anything reporting depth downstream must inflate first.
+// Reads are filtered whole on quality, never trimmed.
 
 process OUROBOROS_PREPROCESS {
     tag "$meta.id"
@@ -14,11 +9,7 @@ process OUROBOROS_PREPROCESS {
     container 'oamd-bio-python:3.12-orb'
 
     input:
-    // min_len rides in the tuple rather than arriving as a broadcast `val` because it is now
-    // derived PER SAMPLE from that sample's own length distribution (see SEQKIT_STATS). A `val`
-    // input is one value for the whole run, which is exactly the assumption that put IRMA's
-    // 2x150 flu default onto a pre-trimmed library. ph-core forbids custom meta keys, so the
-    // per-sample value travels as a tuple element -- the same shape SEQTK_SAMPLE already uses.
+    // min_len is set per sample, so it travels in the tuple.
     tuple val(meta), path(reads), val(min_len)
     val qual_threshold
     val use_median

@@ -122,15 +122,8 @@ hits = [(h, s) for h, s in records if gene_of(h) == a.name]
 if not hits:
     sys.exit(f"{sys.argv[0]} ERROR: no record named {a.name!r} in {a.fasta}\n")
 
-# Several records can share a bin, and which one we align
-# against decides how much of the bin's reads can be placed at all. Taking the first — which is the
-# LONGEST, because build_panel.py emits longest-first — chooses on completeness, a property with no
-# relation to how close the record is to this sample. Dereplication deliberately keeps variants that
-# are far apart, so the first record can sit 13% from the reads while a sibling sits at 1%, and the
-# alignment then loses most of the bin to a reference nobody chose on merit.
-#
-# With --subtype-counts the choice is made on the bin's own reads. Without it the old behaviour
-# stands, so callers that do not pass evidence are unaffected.
+# Several records can share a bin. With --subtype-counts, choose on the bin's own reads;
+# otherwise take the first.
 chosen = hits[0]
 if a.subtype_counts:
     votes = {}
@@ -145,11 +138,7 @@ if a.subtype_counts:
                     continue
     if votes:
         by_id = {h.split()[0]: (h, s) for h, s in hits}
-        # LENGTH IS A GATE, IDENTITY IS A PREFERENCE. The loop refines its reference onto the
-        # sample, so a divergent start converges — but it can only edit bases that exist, so a
-        # record missing its termini caps what can ever be covered and reports breadth against a
-        # short denominator. Choosing on identity alone will happily pick such a record because
-        # being truncated does not stop it matching well over the part it does have.
+        # Length is a gate, identity a preference: a truncated record caps what can be covered.
         lens = sorted(len("".join(s)) for _h, s in hits)
         n = len(lens)
         median = lens[n // 2] if n % 2 else (lens[n // 2 - 1] + lens[n // 2]) / 2

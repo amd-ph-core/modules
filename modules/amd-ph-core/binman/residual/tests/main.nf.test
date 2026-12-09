@@ -9,11 +9,6 @@ nextflow_process {
     tag "binman"
     tag "binman/residual"
 
-    // These are real runs, not stubs. The module is cat + gzip -t + a line-count assertion, so
-    // nothing about it needs a reference database, and the one failure mode it has ever had --
-    // contributing only one of the two input streams while still looking plausible -- is
-    // exactly what a real run with a known read count catches.
-
     test("paired end - both streams") {
 
         when {
@@ -37,10 +32,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                // Two mates out, and each pool must hold the sum of its two inputs. Asserting
-                // the count here as well as inside the module is not redundant: the in-module
-                // check compares mate 1 only, because that is the cheap invariant, and this
-                // one covers mate 2.
+                // Each pool holds the sum of its inputs; the module itself checks mate 1 only.
                 { assert process.out.residual.get(0).get(1).size() == 2 },
                 { assert snapshot(process.out).match("paired_both_streams") }
             )
@@ -49,9 +41,7 @@ nextflow_process {
 
     test("single end - unclassified only") {
 
-        // The common shape: a library whose unresolved bin is empty. It measured 0.19% of a
-        // depleted wastewater library, so an absent unresolved stream is normal and must not
-        // be treated as a failure.
+        // An empty unresolved bin is normal.
         when {
             process {
                 """
@@ -74,10 +64,7 @@ nextflow_process {
 
     test("paired end - neither stream fails the task") {
 
-        // Not a stub and not an error-tolerance test: this asserts the module STOPS. Neither
-        // stream present means the upstream call failed, because the unclassified stream alone
-        // is 60-80% of a real library. Letting that through produced an empty bin set that
-        // looked like a legitimate "nothing found" result.
+        // Neither stream present means the upstream call failed, so the module must stop.
         when {
             process {
                 """

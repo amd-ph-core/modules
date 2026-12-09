@@ -3,17 +3,8 @@
 //
 // OUROBOROS_ASSEMBLE — polish and call every bin, one task per bin.
 //
-// The polish loop turns inside OUROBOROS_POLISH, so this subworkflow contains no loop mechanics: no
-// `.recurse()`, no bundled per-sample state, no bounded groupTuple re-aggregation, and no
-// `nextflow.preview.recursion`. Each row of the input channel is one bin, and bins are an ordinary
-// scatter — they run concurrently and converge independently.
-//
-// What that removes is worth naming, because it was all workaround. `.recurse()` is value-channel
-// only, so the previous design bundled every gene of a sample into ONE recursion state, fanned out per
-// gene each round, and re-aggregated under a bounded groupKey. That forced a ROUND BARRIER: every bin
-// waited on the slowest bin at every iteration. A skip-converged filter was then added so a converged
-// bin would stop re-aligning against an identical reference — a workaround for a barrier that only
-// existed because of the bundling. With one task per bin, none of it is needed.
+// The polish loop turns inside OUROBOROS_POLISH, so bins are an ordinary scatter and converge
+// independently.
 //
 
 include { OUROBOROS_POLISH } from '../../../modules/amd-ph-core/ouroboros/polish/main'
@@ -35,9 +26,7 @@ workflow OUROBOROS_ASSEMBLE {
     main:
     ch_versions = channel.empty()
 
-    // Validate the option maps here so a typo fails with its key name rather than surfacing as a null
-    // interpolated into a task script. Maps rather than ~26 positional values: at that arity positional
-    // threading is unreadable and mis-binds silently on any reorder.
+    // Validate the option maps, so a typo fails with its key name.
     def required_align = ['aligner', 'sw_match', 'sw_mismatch', 'sw_gap_open', 'sw_gap_extend',
                           'term_ext', 'ins_fold_freq', 'del_fold_freq', 'mut_min_strand_frac']
     def required_call  = ['min_variant_count', 'min_variant_freq', 'min_ins_freq', 'min_del_freq',
@@ -56,9 +45,7 @@ workflow OUROBOROS_ASSEMBLE {
     // One task per bin. Each converges on its own schedule.
     OUROBOROS_POLISH( ch_per_bin, align_opts, max_iter )
 
-    // Route bins that aligned nothing away from calling. A 68-read bin whose reads the aligner cannot
-    // anchor produces a zero-byte SAM, and variant calling on that fails — but the bin is a real
-    // observation about the sample, so it is emitted on its own channel rather than silently dropped.
+    // Bins that aligned nothing skip calling and are emitted on their own channel.
     ch_polished = OUROBOROS_POLISH.out.aligned.branch { _meta, _gene, _ref, _sam, reason ->
         callable    : reason != 'no_alignments'
         unalignable : true

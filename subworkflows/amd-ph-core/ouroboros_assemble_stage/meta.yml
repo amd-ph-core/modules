@@ -2,17 +2,9 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
 name: "ouroboros_assemble_stage"
 description: |
-  The polish-and-call half of the pipeline as a self-contained stage.
-  Consumes the gather-to-assemble boundary — per gene, the sorted reads, the refined reference, and the
-  deflation index — plus the panel reference set, and runs OUROBOROS_ASSEMBLE followed by the two-way
-  stitch gate. One invocation is one bin's independent recursion, which is what makes per-bin
-  dispatch possible.
-  The stitch gate runs the reference-anchored read mapping ONLY where it can change the output: a gene
-  needs the full reads-on-reference path when amplicon mode is on or when assembly folded an indel,
-  and otherwise its amended consensus already IS the stitch result and is relabelled rather than
-  recomputed. That is the difference between remapping every gene and remapping almost none of them.
-  Relabelled genes are emitted on their own channel rather than published here; publishing is the
-  caller's job, and a subworkflow reaching for params.outdir would defeat reuse.
+  The polish-and-call stage for one bin: OUROBOROS_ASSEMBLE, then the stitch gate. The
+  reads-on-reference path runs only in amplicon mode or when assembly folded an indel; otherwise
+  the amended consensus is relabelled and emitted for the caller to publish.
 keywords:
   - assembly
   - consensus

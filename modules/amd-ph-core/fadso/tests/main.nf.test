@@ -8,10 +8,7 @@ nextflow_process {
     tag "modules_amdphcore"
     tag "fadso"
 
-    // Only stub tests for now. fadso has no published container image and no
-    // conda package, so the real script path cannot be exercised in CI yet.
-    // tests/config/nf-test.config points FADSO at a generic ubuntu image, which
-    // is enough for the stub. Add real tests once the image is available.
+    // Stub tests only: no fadso image is published.
 
     test("sarscov2 - fastq - paired_end - stub") {
 

@@ -1,21 +1,7 @@
-// OUROBOROS_GAPRESCUE — fill divergence holes in one bin's consensus, and nothing else.
-//
-// A divergence hole is a window where the sample sits below the recruiter's identity floor against
-// its bin reference: no read is recruited there, polish leaves it uncovered, and CALL reports an N
-// run. The reads are not missing from the library — they are either soft-clipped at the hole edge
-// in this bin's BAM, or never recruited at all and sitting in the sample's nomatch residue.
-//
-// This step pulls both pools (unrecruited reads by exact k-mer to the PANEL window, which is the one
-// place the window still holds real bases), blastn-aligns them onto the panel window at a relaxed
-// identity floor that applies ONLY inside the hole, majority-calls each column at a depth floor, and
-// splices the result into the consensus. Nothing outside an N run is read, written or re-called.
-//
-// Requires the consensus and BAM on the same coordinates with holes as N, i.e. polish run with
-// carry_uncovered and CALL with min_consensus_depth >= 1. Without carry_uncovered, polish DROPS
-// uncovered columns, the hole never appears as an N run, and this step is a no-op.
-//
-// Tunables go through task.ext.args (see gap_rescue.py --help): --pid, --kmer, --stride,
-// --min-depth, --min-run, --flank, --reach, --min-hsp-len.
+// OUROBOROS_GAPRESCUE: fill divergence holes (N runs) in one bin's consensus, and nothing else,
+// from soft-clipped and unrecruited reads aligned to the panel window at a relaxed identity.
+// Needs polish with carry_uncovered and CALL with min_consensus_depth >= 1, so holes stay as N.
+// Tunables go through ext.args (see gap_rescue.py --help).
 
 process OUROBOROS_GAPRESCUE {
     tag "${meta.id}_${gene}"

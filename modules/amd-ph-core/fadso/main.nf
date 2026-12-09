@@ -2,11 +2,7 @@ process FADSO {
     tag "${meta.id}"
     label 'process_low'
 
-    // Upstream (hkuwahara/sleaping) publishes no releases or tags, so the
-    // container is built from a pinned commit and there is no conda package.
-    // No public image exists: fadso has no conda package and no BioContainer,
-    // and upstream publishes no releases. The name is that of a private image;
-    // consumers map it, and set the registry, in their own config.
+    // No conda package or BioContainer: a private image built from a pinned commit, mapped in config.
     container 'oamd-bio-fadso:20230810_1fedb59_v0'
 
     input:
@@ -16,10 +12,6 @@ process FADSO {
 
     output:
     tuple val(meta), path("*.downsampled.fastq.gz"), emit: reads
-    // fadso has no --version flag and upstream publishes no releases, so the
-    // pinned source commit stands in for a version per ph-core guidance. It is
-    // echoed rather than hardcoded as a val so the output matches the shape
-    // nf-core expects for the versions topic.
     tuple val("${task.process}"), val('fadso'), eval("echo 1fedb59"), topic: versions, emit: versions_fadso
 
     when:
@@ -59,11 +51,6 @@ process FADSO {
     def outputs = meta.single_end
         ? "${prefix}.downsampled.fastq.gz"
         : "${prefix}_1.downsampled.fastq.gz ${prefix}_2.downsampled.fastq.gz"
-    // Each output is gzipped directly rather than copied from a shared temp file.
-    // The previous form was functionally fine but tripped `test_stub_gzip_syntax`:
-    // that rule inspects every line ending in `.gz` and demands it match
-    // `echo "" | gzip > ...`, and `rm tmp.gz` ends in `.gz` without matching. Writing
-    // each file in the loop removes the temp file and the false positive together.
     """
     for out in ${outputs}; do
         echo "" | gzip > "\$out"

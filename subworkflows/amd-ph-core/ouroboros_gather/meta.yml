@@ -2,17 +2,9 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
 name: "ouroboros_gather"
 description: |
-  The recruit and reference-refinement half of the pipeline, plus the boundary it hands to assembly.
-  The recruit loop turns INSIDE OUROBOROS_RECRUIT, one task per sample, so this subworkflow holds no
-  loop mechanics at all — no topic, no `until`, no `.recurse()`. Samples are an ordinary scatter and
-  converge independently. That is a correctness requirement: `until` closes the channel rather than
-  dropping the matching item, so a topic feedback loop truncates every other sample the moment the
-  first converges, and it does so silently.
-  The subworkflow also shapes the gather-to-assemble boundary: per gene, the sorted reads across all
-  rounds, the HIGHEST-round refined reference, and the deflation index. That is the contract a single
-  assemble run consumes, which is what allows assembly to be dispatched one bin at a time.
-  pirma split this across gather_recurse and gather_stage; the latter called no modules of its own and
-  only reshaped channels, so the two are merged here rather than kept as an indirection.
+  The recruit and reference-refinement half of the pipeline. Shapes OUROBOROS_RECRUIT's output into
+  one row per bin: the sorted reads across all rounds, the highest-round refined reference, and the
+  deflation index.
 keywords:
   - recruitment
   - iterative-refinement

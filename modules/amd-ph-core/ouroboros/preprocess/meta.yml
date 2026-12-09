@@ -1,12 +1,8 @@
 name: ouroboros_preprocess
 description: |
-  Quality-filter reads, optionally adapter-trim them, and deflate them into read patterns.
-  Deflation collapses identical reads into patterns plus an index, which is what makes the recruit loop
-  affordable — the loop aligns patterns rather than reads. Anything downstream that reports depth must
-  inflate first, because a pattern count understates true depth.
-  Reads are filtered whole, on mean or median quality; there is deliberately no read-level quality
-  trimming, since trimming would change a read's alignment footprint.
-  Adapter trimming applies only to paired data, where the mate is used to locate the adapter.
+  Quality-filter reads, optionally adapter-trim them, and deflate them into read patterns plus an
+  index. Anything downstream that reports depth must inflate first. Reads are filtered whole, never
+  quality-trimmed. Adapter trimming applies only to paired data.
 keywords:
   - qc
   - preprocessing

@@ -1,10 +1,7 @@
 name: ouroboros_report
 description: |
-  Per-gene diagnostic PDFs: a coverage diagram and a caller-heuristics plot.
-  These are human-facing artifacts and nothing downstream consumes them. The module exists separately
-  so the plotting stack stays off the compute-heavy calling path. Plot failures are swallowed on
-  purpose — a diagram is never a reason to fail a gene — so both outputs are optional and a run with no
-  PDFs is a valid result rather than an error.
+  Per-gene diagnostic PDFs: a coverage diagram and a caller-heuristics plot. Plot failures are
+  swallowed, so both outputs are optional.
 keywords:
   - report
   - coverage

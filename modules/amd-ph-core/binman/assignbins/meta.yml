@@ -8,10 +8,8 @@ keywords:
 tools:
   - "python":
       description: |
-        The assignment policy, implemented as a template script using only the standard
-        library. Family labels a read earned from any tier are unioned; the read is placed if
-        exactly one family survives and held in the residual if more than one does. Enrichment
-        never overrides a tier-1 bin, because no tier is a superset of any other.
+        The assignment policy, as a standard-library template script: a read is placed if
+        exactly one family survives across tiers, and held in the residual otherwise.
       homepage: "https://www.python.org/"
       documentation: "https://docs.python.org/3/"
       licence:

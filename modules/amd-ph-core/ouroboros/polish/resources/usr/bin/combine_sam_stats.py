@@ -43,38 +43,17 @@ _OPTS = {
     "--min-dropout-edge-support": ("minEdge", True, int),
     "-m": ("minDepth", True, int),
     "--min-depth": ("minDepth", True, int),
-    # Mutation guard: hold a reference-CHANGING base to the variant-calling bar (mutating the
-    # reference is tantamount to calling the variant). Reject a mutation whose allele has too little
-    # data (< --mut-min-depth) or is essentially single-stranded (minor-strand fraction <
-    # --mut-min-strand-frac, e.g. a one-strand amplicon primer artifact) -> keep the reference base.
-    # 0 = off (no-op / parity). Both gate ONLY positions where plurality != reference.
+    # Mutation guard: keep the reference base unless the mutating allele has >= --mut-min-depth
+    # reads and a minor-strand fraction >= --mut-min-strand-frac. 0 = off.
     "--mut-min-depth": ("mutMinDepth", True, int),
     "--mut-min-strand-frac": ("mutMinStrandFrac", True, float),
-    # Emit 'N' at columns with NO coverage instead of dropping them. Off by default for IRMA parity.
-    # --min-depth already masks thin columns to 'N'; without this, a ZERO-depth column is the one
-    # case that silently vanishes, so a coverage gap shortens the reference and shifts every
-    # downstream coordinate. 'N' = unknown, '-' = known absent: only the latter should change length.
+    # Emit 'N' at columns with no coverage instead of dropping them, so coordinates stay fixed.
     "--mask-uncovered": ("maskUncovered", False, None),
-    # Keep the REFERENCE base at columns with no coverage, instead of 'N'. Off by default.
-    #
-    # The reference this script emits is two things at once: the alignment target for the next
-    # polish iteration, and (via the best-scoring copy) the reference CALL reports against. 'N'
-    # is right for the second job and fatal for the first -- nothing aligns to 'N', so a window
-    # that loses coverage once can never regain it, however much the rest of the reference
-    # improves. Measured on a lyssavirus cohort 2026-08-31: an N run erodes by about one read
-    # length from each flank and then stalls (716 -> 566 bp over twenty iterations), stranding
-    # reads that align right up to the edge and are then soft-clipped.
-    #
-    # With this flag the column keeps real sequence so reads can still anchor there, and the
-    # masking moves downstream where it belongs: CALL's --min-consensus-depth decides what is
-    # reported. USE THE TWO TOGETHER. On its own this flag will report reference bases at
-    # positions with no evidence, which is worse than the hole it fixes.
+    # Keep the reference base at columns with no coverage, so the next iteration can still align
+    # there. Use with CALL's --min-consensus-depth, which then decides what is reported.
     "--carry-uncovered": ("carryUncovered", False, None),
-    # Write "1" (an insertion or deletion was folded into the consensus this round) or "0" to PATH.
-    # The authoritative signal for the stitch gate: a folded deletion is exactly what creates the
-    # assembly-gap column stitch re-anchors / recovers; a folded insertion diverges length too. When
-    # no indel is folded, the amended consensus embeds in the reference frame ungapped, so a BAM-free
-    # stitch is byte-identical and the reads-on-reference remap (AMPLICON_CALL) can be skipped.
+    # Write "1" if an insertion or deletion was folded into the consensus, else "0"; the stitch
+    # gate reads it.
     "--indel-flag-file": ("indelFlagFile", True, str),
 }
 
@@ -212,10 +191,7 @@ def main():
             if mx is None or cnt > mx:
                 mx = cnt
                 con = allele
-        # Mutation guard: a reference-CHANGING plurality base must clear the variant-calling bar,
-        # since mutating the reference is tantamount to calling the variant. Reject (keep the ref
-        # base) when the mutating allele has too little total data or is essentially single-stranded
-        # (a one-strand amplicon/primer artifact). No-op where plurality == reference or gate off.
+        # Mutation guard (see --mut-min-depth): keep the reference base for a weak or one-strand allele.
         if guard_on and ref_seq is not None and con and con not in ("-",) and p < len(ref_seq):
             rb = ref_seq[p]
             if con != rb and rb in "ACGTacgt":
@@ -238,27 +214,21 @@ def main():
                 if totals[p] < minEdge:
                     cons[p] = "N"
 
-    # global depth mask: any called position below min_depth -> N (0 = no-op). Post-alignment
-    # depth honesty: don't call a base where coverage is below the floor (amplicon/thin regions).
+    # Global depth mask: any called position below min_depth -> N (0 = off).
     minDepth = max(0, int(o.get("minDepth", 0)))
     if minDepth > 0:
         for p in range(N):
             if cons[p] not in ("", "-") and totals[p] < minDepth:
                 cons[p] = "N"
 
-    # Uncovered columns: a zero-depth column has cons[p] == "" and would append nothing at output,
-    # deleting the position and shifting everything 3' of it. The depth mask above cannot reach it
-    # (it skips ""), so zero coverage is the one case that loses its marker. Mask it like any other
-    # unknown base, so the reference stays full-length and coordinate-anchored.
+    # A zero-depth column would vanish from the output; mask it as N instead.
     if o.get("maskUncovered"):
         for p in range(N):
             if cons[p] == "":
                 cons[p] = "N"
 
-    # Uncovered columns, kept ALIGNABLE. Runs after the mask above so --carry-uncovered wins when
-    # both are set: the two disagree only at zero-depth columns, and that disagreement is the
-    # whole point. Anything already masked to 'N' by --min-depth is left alone -- a thin column
-    # has evidence and was judged, an uncovered one was never seen.
+    # Uncovered columns keep the reference base; this runs after the mask, so --carry-uncovered
+    # wins. Columns masked by --min-depth are left alone.
     if o.get("carryUncovered") and ref_seq is not None:
         for p in range(N):
             if cons[p] in ("", "N") and p < len(ref_seq) and ref_seq[p] in "ACGT" and totals[p] == 0:
@@ -308,9 +278,7 @@ def main():
                 else:
                     alternative += sa[1]
             else:
-                # The deletion clears the threshold -> a real folded deletion: the reference column is
-                # dropped (shortens) or kept as '-' under mark_del. Either way the consensus diverges
-                # from the reference by a deletion -> the assembly-gap column stitch adjudicates.
+                # A folded deletion: the consensus diverges from the reference.
                 indel_folded = True
                 if mark_del:
                     consensus += cons[p]

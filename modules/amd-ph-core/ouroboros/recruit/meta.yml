@@ -1,19 +1,8 @@
 name: ouroboros_recruit
 description: |
-  Run the entire recruit/refine loop for one sample — MATCH, SORT, per-gene ALIGN and REFINE, and the
-  convergence close, repeated until the reference stops moving, nothing is left to recruit, or
-  max_rounds is reached — in a single task.
-  The loop lives in the task because every in-workflow alternative breaks with more than one item in
-  flight: `until` closes the whole channel instead of dropping the matching item, so the first sample to
-  converge silently truncates the rest; `filter` deadlocks because the topic never closes; and
-  `.recurse()` is value-channel only. Looping here makes per-sample and per-bin independence an ordinary
-  Nextflow scatter, with no state written to disk between rounds.
-  Round state lives in the task's own working directory: REFS and READS advance each iteration and the
-  cumulative per-gene JSONs accumulate in place, so nothing is copied between rounds.
-  This task is also the only place that knows the round ORDER, which is why it writes the terminal
-  reports itself — a downstream `R*.sort_stats.txt` glob sorts lexically and would place R10 before R2.
-  Settings arrive as a single Map. Twenty-one positional value inputs would mis-bind silently on any
-  reorder, so the keys are validated in the script block and a missing one fails with its name.
+  Run the recruit/refine loop for one sample in a single task: MATCH, SORT, per-gene ALIGN and
+  REFINE, repeated until the reference stops moving, nothing is left to recruit, or max_rounds is
+  reached. Settings arrive as a single Map whose keys are validated.
 keywords:
   - recruitment
   - iterative-refinement

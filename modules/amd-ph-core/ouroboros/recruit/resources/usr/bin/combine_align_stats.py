@@ -172,12 +172,7 @@ def build_consensus(
     force-aligned terminal artifact (e.g. a RACE non-templated 5' base) from flipping the reference,
     which the exhaustive assembler would then lock in. No-op on clean data (spanning == plurality).
     """
-    # Never build consensus PAST the reference terminus unless explicitly extending. The aligner can
-    # over-reach a few reads past ref_len (rammap -a records them in position_counts beyond ref_len);
-    # load_and_aggregate then grows `count` to fit them. On a complete reference that tail is
-    # off-the-end artifact (adapter / low-quality readthrough the aligner should have clipped), so cap
-    # the build at ref_len. --extend-terminus opts back into the full range (over-reach + leader/trailer)
-    # for genuine short/partial references (the reach-gap case). See findings 2026-07-13 terminal-reach.
+    # Cap the consensus at the reference terminus unless --extend-terminus.
     n_count = len(count) if extend_terminus else min(len(count), ref_len)
 
     if keep_deleted and ref_sites is not None and n_count != len(ref_sites):
@@ -221,10 +216,7 @@ def build_consensus(
     for j in range(n_count):
         max_base, max_cnt, alt_base, alt_cnt, total = majority_base(count[j])
 
-        # Min-depth guard (min_tcc for the reference): mutating the reference is tantamount to calling
-        # the variant, so don't set/flip a reference base on fewer reads than we'd need to CALL one.
-        # Below the floor, keep the prior reference base (ref_sites, staged via del_type=REF) rather
-        # than a thin plurality. No-op where total >= floor or no ref available (parity on deep WGS).
+        # Below min_ref_depth, keep the prior reference base rather than a thin plurality.
         if min_ref_depth > 0 and total < min_ref_depth and ref_sites is not None and j < len(ref_sites):
             rb = ref_sites[j]
             seq.append(rb)

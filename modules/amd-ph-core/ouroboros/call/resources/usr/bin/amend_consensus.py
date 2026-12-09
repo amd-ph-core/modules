@@ -203,9 +203,7 @@ def main():
         if 0 <= p < len(seq):
             seq[p] = encode(seq[p] + minors)
 
-    # fold called deletions: set each deleted reference column to '-' (stripped at output -> consensus
-    # shortens). Columns are the `length` bases AFTER the 1-based Upstream_Position, i.e. 0-based
-    # [upstream, upstream+length) — matching the -d deletion table and call.py's deletions.txt.
+    # Fold called deletions: each deleted reference column becomes '-', stripped at output.
     if a.del_file:
         with open(a.del_file) as fh:
             next(fh, None)  # header
