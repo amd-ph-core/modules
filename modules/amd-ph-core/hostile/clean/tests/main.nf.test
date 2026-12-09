@@ -45,7 +45,7 @@ nextflow_process {
                 { assert process.success },
                 { assert report.aligner == 'bowtie2' },
                 { assert report.reads_removed == 0 },
-                { assert snapshot(process.out.fastq, process.out.versions_hostile).match() }
+                { assert snapshot(process.out.fastq, process.out.findAll { key, _val -> key.startsWith('versions') }).match() }
             )
         }
     }
@@ -75,7 +75,7 @@ nextflow_process {
                 { assert process.success },
                 { assert report.aligner == 'bowtie2' },
                 { assert report.reads_removed == 0 },
-                { assert snapshot(process.out.fastq, process.out.versions_hostile).match() }
+                { assert snapshot(process.out.fastq, process.out.findAll { key, _val -> key.startsWith('versions') }).match() }
             )
         }
     }
@@ -140,6 +140,8 @@ nextflow_process {
                 { assert report.reads_removed > 0 },
                 { assert report.reads_out == report.reads_in - report.reads_removed },
                 { assert report.fastq1_out_name == 'long.clean.fastq.gz' && new File(report.fastq1_out_path).name == 'long.clean.fastq.gz' },
+                // The only test that runs minimap2.
+                { assert snapshot(process.out.findAll { key, _val -> key.startsWith('versions') }).match() },
             )
         }
     }
@@ -170,6 +172,36 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+
+    // Single-end output is named <prefix>.clean.fastq.gz, as in a real run.
+    test("bowtie2 - fastq - single-end - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = ""
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.nfcore_modules_testdata_base_path + '/genomics/homo_sapiens/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ],
+                ]
+                input[1] = [ 'genome', [ '1', '2', '3', '4', 'rev.1', 'rev.2' ].collect { e -> file(params.modules_testdata_base_path + '/genomics/sars-cov-2/genome/index/bowtie2/genome.' + e + '.bt2', checkIfExists: true) } ]
+                input[2] = 'bowtie2'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.fastq[0][1]).name == 'test.clean.fastq.gz' },
                 { assert snapshot(process.out).match() }
             )
         }

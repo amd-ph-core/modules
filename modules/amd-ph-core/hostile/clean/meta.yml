@@ -21,6 +21,30 @@ tools:
         - "MIT"
       identifier: biotools:hostile
       args_id: "$args"
+  - "bowtie2":
+      description: "Fast and sensitive read alignment; hostile's aligner for short reads"
+      homepage: "http://bowtie-bio.sourceforge.net/bowtie2/index.shtml"
+      documentation: "http://bowtie-bio.sourceforge.net/bowtie2/manual.shtml"
+      doi: "10.1038/nmeth.1923"
+      licence:
+        - "GPL-3.0-or-later"
+      identifier: biotools:bowtie2
+  - "minimap2":
+      description: "A versatile pairwise aligner for nucleotide sequences; hostile's aligner for long reads"
+      homepage: "https://github.com/lh3/minimap2"
+      documentation: "https://github.com/lh3/minimap2#uguide"
+      doi: "10.1093/bioinformatics/bty191"
+      licence:
+        - "MIT"
+      identifier: biotools:minimap2
+  - "samtools":
+      description: "Tools for SAM/BAM/CRAM files; hostile uses it to write the cleaned reads"
+      homepage: "http://www.htslib.org/"
+      documentation: "http://www.htslib.org/doc/samtools.html"
+      doi: "10.1093/bioinformatics/btp352"
+      licence:
+        - "MIT"
+      identifier: biotools:samtools
 input:
   - - meta:
         type: map
@@ -93,6 +117,36 @@ output:
       - hostile --version:
           type: eval
           description: The expression to obtain the version of the tool
+  versions_bowtie2:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bowtie2:
+          type: string
+          description: The name of the tool
+      - "bowtie2 --version | sed '1!d; s/.* //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_minimap2:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - minimap2:
+          type: string
+          description: The name of the tool
+      - minimap2 --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_samtools:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - samtools:
+          type: string
+          description: The name of the tool
+      - "samtools --version | sed '1!d; s/.* //'":
+          type: eval
+          description: The expression to obtain the version of the tool
 topics:
   versions:
     - - ${task.process}:
@@ -102,6 +156,33 @@ topics:
           type: string
           description: The name of the tool
       - hostile --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bowtie2:
+          type: string
+          description: The name of the tool
+      - "bowtie2 --version | sed '1!d; s/.* //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - minimap2:
+          type: string
+          description: The name of the tool
+      - minimap2 --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - samtools:
+          type: string
+          description: The name of the tool
+      - "samtools --version | sed '1!d; s/.* //'":
           type: eval
           description: The expression to obtain the version of the tool
 authors:
