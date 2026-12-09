@@ -3,7 +3,7 @@ process VARPIPE_COVERAGEANALYSIS {
     tag "${meta.id}"
     label 'process_single'
 
-    container 'cdc-amd/python:3.12-tb_716b886_v4'
+    container 'us-cdcgov/cdc-amd/python:3.12-tb_716b886_v4'
 
     input:
     tuple val(meta), path(coverage), path(unmapped), path(mapped)

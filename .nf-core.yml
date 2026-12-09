@@ -3,9 +3,11 @@ org_path: amd-ph-core
 # Container prefixes nf-core lint's container_links test accepts, on top of its defaults
 # (quay.io, community.wave.seqera.io/library). Read by `nf-core modules|subworkflows lint`
 # (nf-core/tools 4.1+), so a plain local lint and CI agree. Modules name images without a
-# registry (cdc-amd/<tool>, biocontainers/<tool>); the deployment's docker.registry supplies
-# it. dais-ribosome comes from ghcr.io.
+# registry host, as nf-core does, and resolve under its default docker.registry = 'quay.io':
+# our own images as us-cdcgov/cdc-amd/<tool>, BioContainers ones as biocontainers/<tool>.
+# A deployment that mirrors images (AMDP ECR) sets its own registry and pins each process.
+# dais-ribosome comes from ghcr.io.
 container-registry:
-  - cdc-amd
+  - us-cdcgov
   - ghcr.io
   - biocontainers

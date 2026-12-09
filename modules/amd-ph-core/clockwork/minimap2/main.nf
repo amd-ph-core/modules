@@ -2,7 +2,7 @@ process CLOCKWORK_MINIMAP2 {
     tag "$meta.id"
     label 'process_medium'
 
-    container 'cdc-amd/minimap2:2.30_3457b81_v6'
+    container 'us-cdcgov/cdc-amd/minimap2:2.30_3457b81_v6'
 
     input:
     tuple val(meta), path(reads)

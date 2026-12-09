@@ -3,7 +3,7 @@ process SRAHUMANSCRUBBER_SCRUB {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container 'cdc-amd/sra-human-scrubber:2.2.1_7db269b_v5'
+    container 'us-cdcgov/cdc-amd/sra-human-scrubber:2.2.1_7db269b_v5'
 
     input:
     tuple val(meta), path(reads, stageAs: "input_reads/")

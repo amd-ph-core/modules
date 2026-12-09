@@ -3,7 +3,7 @@ process PICARD_SAMFORMATCONVERTER {
     tag "${meta.id}"
     label 'process_medium'
 
-    container 'cdc-amd/picard:3.4.0_ac49616_v8'
+    container 'us-cdcgov/cdc-amd/picard:3.4.0_ac49616_v8'
 
     input:
     tuple val(meta), path(alnSam)

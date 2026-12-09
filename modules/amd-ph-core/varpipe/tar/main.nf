@@ -2,7 +2,7 @@ process VARPIPE_TAR {
 
     label 'process_single'
 
-    container 'cdc-amd/ubuntu:24.04_e2e9f67_v9'
+    container 'us-cdcgov/cdc-amd/ubuntu:24.04_e2e9f67_v9'
 
     input:
     val(metas)

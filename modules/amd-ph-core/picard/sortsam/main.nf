@@ -3,7 +3,7 @@ process PICARD_SORTSAM {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container 'cdc-amd/picard:3.4.0_ac49616_v8'
+    container 'us-cdcgov/cdc-amd/picard:3.4.0_ac49616_v8'
 
     input:
     tuple val(meta), path(bam)

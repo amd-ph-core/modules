@@ -7,7 +7,7 @@ process SRAHUMANSCRUBBER_BUILDDB {
     // BioContainer: the bioconda sra-human-scrubber package ships aligns_to only.
     // The cdc-amd/sra-human-scrubber image carries them alongside the scrubber,
     // built from the same aligns_to, so one image serves this module and scrub.
-    container 'cdc-amd/sra-human-scrubber:2.2.1_7db269b_v5'
+    container 'us-cdcgov/cdc-amd/sra-human-scrubber:2.2.1_7db269b_v5'
 
     input:
     tuple val(meta), path(fasta, stageAs: "host/*")
