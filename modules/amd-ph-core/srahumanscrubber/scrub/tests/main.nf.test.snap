@@ -67,9 +67,25 @@
                     },
                     "sarscov2.srahumanscrubber.json:md5,d77f108e612bae142e623e87177be46c"
                 ]
-            ]
+            ],
+            {
+                "versions_aligns_to": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "aligns_to",
+                        "0.802"
+                    ]
+                ],
+                "versions_srahumanscrubber": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "sra-human-scrubber",
+                        "2.2.1"
+                    ]
+                ]
+            }
         ],
-        "timestamp": "2026-11-22T00:30:15.299956618",
+        "timestamp": "2026-12-09T10:42:31.911104562",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -97,9 +113,25 @@
                     },
                     "mixed_mask.srahumanscrubber.json:md5,124671e75e294d15fb1b2be9b117d702"
                 ]
-            ]
+            ],
+            {
+                "versions_aligns_to": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "aligns_to",
+                        "0.802"
+                    ]
+                ],
+                "versions_srahumanscrubber": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "sra-human-scrubber",
+                        "2.2.1"
+                    ]
+                ]
+            }
         ],
-        "timestamp": "2026-11-22T00:30:22.227135265",
+        "timestamp": "2026-12-09T10:42:43.242706246",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -127,9 +159,25 @@
                     },
                     "mixed.srahumanscrubber.json:md5,facee47bad56d5f8e52416c3b31de140"
                 ]
-            ]
+            ],
+            {
+                "versions_aligns_to": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "aligns_to",
+                        "0.802"
+                    ]
+                ],
+                "versions_srahumanscrubber": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "sra-human-scrubber",
+                        "2.2.1"
+                    ]
+                ]
+            }
         ],
-        "timestamp": "2026-11-22T00:30:18.806698541",
+        "timestamp": "2026-12-09T10:42:35.710313465",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -154,9 +202,25 @@
                     },
                     "human_se.srahumanscrubber.json:md5,e41e9ef0d06ce86660345b3ba80a2f84"
                 ]
-            ]
+            ],
+            {
+                "versions_aligns_to": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "aligns_to",
+                        "0.802"
+                    ]
+                ],
+                "versions_srahumanscrubber": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "sra-human-scrubber",
+                        "2.2.1"
+                    ]
+                ]
+            }
         ],
-        "timestamp": "2026-11-22T00:30:25.58431528",
+        "timestamp": "2026-12-09T10:42:47.048417215",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -196,9 +260,25 @@
                     },
                     "mixed.srahumanscrubber.json:md5,facee47bad56d5f8e52416c3b31de140"
                 ]
-            ]
+            ],
+            {
+                "versions_aligns_to": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "aligns_to",
+                        "0.802"
+                    ]
+                ],
+                "versions_srahumanscrubber": [
+                    [
+                        "SRAHUMANSCRUBBER_SCRUB",
+                        "sra-human-scrubber",
+                        "2.2.1"
+                    ]
+                ]
+            }
         ],
-        "timestamp": "2026-11-22T10:18:12.780937169",
+        "timestamp": "2026-12-09T10:42:39.453463517",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
