@@ -115,6 +115,46 @@ nextflow_process {
         }
     }
 
+    // CRAM input with its reference. nf-core's human test.paired_end.sorted.cram and
+    // test.paired_end.sorted.bam hold the same alignments (the same primary records:
+    // name, sequence and quality), so the CRAM must give exactly the BAM's reads.
+    test("homo_sapiens - CRAM with reference gives the same reads as the BAM") {
+
+        when {
+            process {
+                """
+                def base = params.nfcore_modules_testdata_base_path + '/genomics/homo_sapiens'
+                input[0] = channel.of(
+                    [ [ id:'cram' ], file(base + '/illumina/cram/test.paired_end.sorted.cram', checkIfExists: true) ],
+                    [ [ id:'bam' ],  file(base + '/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true) ]
+                )
+                input[1] = [
+                    [ id:'genome' ],
+                    file(base + '/genome/genome.fasta', checkIfExists: true),
+                    file(base + '/genome/genome.fasta.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            def counts   = process.out.read_counts.collectEntries { meta, r1, r2, other, single -> [ (meta.id): [ r1, r2, other, single ] ] }
+            def readName = { header -> header.substring(1).tokenize(' ')[0] - ~'/[12]$' }
+            def reads    = { id, mate ->
+                def lines = path(process.out.fastq.find { meta, files -> meta.id == id }[1][mate]).linesGzip
+                lines.collate(4).collect { rec -> [ readName(rec[0]), rec[1], rec[3] ].join('\t') }.sort()
+            }
+            assertAll(
+                { assert process.success },
+                { assert (counts.cram[0] as long) > 0 },
+                { assert counts.cram == counts.bam },
+                { assert reads('cram', 0) == reads('bam', 0) },
+                { assert reads('cram', 1) == reads('bam', 1) },
+                { assert snapshot(process.out.read_counts.sort { rec -> rec[0].id }, process.out.findAll { key, val -> key.startsWith('versions') }).match() }
+            )
+        }
+    }
+
     test("collate -f is refused") {
 
         config "./fast_mode.config"

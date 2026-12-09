@@ -63,6 +63,9 @@ nextflow_workflow {
                 { assert workflow.out.fastp_json.size() == 3 && workflow.out.fastplong_json.size() == 1 },
                 { assert workflow.out.falco_txt.size() == 4 },
                 { assert workflow.out.fastp_fail.size() == 3 },
+                // the long-read run's failed reads, as a readable gzip FASTQ
+                { assert workflow.out.fastplong_fail.collect { meta, reads -> meta.id } == ['L_run1'] },
+                { assert path(workflow.out.fastplong_fail[0][1]).linesGzip.size() % 4 == 0 },
                 { assert snapshot(
                     workflow.out.reads.collect { item -> fastqSummary(item) }.sort { item -> item[0].id }
                 ).match() },

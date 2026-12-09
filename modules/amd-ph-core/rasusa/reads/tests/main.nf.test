@@ -49,7 +49,7 @@ nextflow_process {
                 // Which reads a seed selects is a property of the rasusa
                 // version, so this snapshot is what catches a version bump
                 // changing the selection out from under a reproducible run.
-                { assert snapshot(names_1).match("names_paired_seed42") }
+                { assert snapshot(names_1, process.out.versions_rasusa).match("names_paired_seed42") }
             )
         }
     }
