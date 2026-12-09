@@ -27,6 +27,9 @@ process SRAHUMANSCRUBBER_SCRUB {
 
     script:
     def args   = task.ext.args ?: ''
+    // bgzip's own options (ext.args2), used only when the image has bgzip; the
+    // plain-gzip fallback takes none.
+    def args2  = task.ext.args2 ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     // The interface is scrub.sh's: identified reads are masked with N by default,
     // and -x removes them instead. -r also saves the identified reads, unmasked,
@@ -83,7 +86,7 @@ write_reads() {
     # gzip fallback is for a substituted image without it, such as the bare
     # sra-human-scrubber BioContainer.
     if command -v bgzip > /dev/null 2>&1; then
-        compress() { bgzip --threads ${task.cpus} -c; }
+        compress() { bgzip ${args2} --threads ${task.cpus} -c; }
     else
         compress() { gzip -n -c; }
     fi
