@@ -10,7 +10,10 @@
 //   read pairs                   paired-end; other + singleton are orphans
 //   no pairs, one unpaired file  single-end (usually other; singleton when every
 //                                record is flagged paired but no mate is present)
-//   no reads, or no pairs and both unpaired files hold reads   refused
+//   no reads                     single-end and empty, with a warning naming the
+//                                sample and the BAM, so the caller reports it like an
+//                                empty FASTQ instead of the whole run stopping
+//   no pairs, both unpaired files hold reads   refused (layout ambiguous)
 //
 // One module, on purpose. The guideline that a subworkflow chains two or more modules
 // is there so a subworkflow adds something its module does not; what this one adds is
@@ -52,7 +55,10 @@ workflow BAM_TO_FASTQ {
                 reads = unpaired[0][0]
             }
             else if (unpaired.isEmpty()) {
-                error "BAM_TO_FASTQ: '${meta.id}': the BAM ${bam.name} holds no primary reads."
+                // A blank or failed library: an error here, inside an operator, would end the
+                // whole run. `other` is the empty unpaired file SAMTOOLS_COLLATEFASTQ always writes.
+                log.warn "BAM_TO_FASTQ: '${meta.id}': the BAM ${bam.name} holds no primary reads; it continues as an empty single-end run."
+                reads = other
             }
             else {
                 error "BAM_TO_FASTQ: '${meta.id}': the BAM ${bam.name} holds no read pairs but both unflagged reads and reads flagged paired with no mate, so its layout is ambiguous. Convert it to FASTQ by hand."

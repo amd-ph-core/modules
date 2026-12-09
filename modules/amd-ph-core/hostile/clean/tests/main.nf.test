@@ -121,7 +121,7 @@ nextflow_process {
                 """
                 input[0] = [
                     [ id:'long', single_end:true ],
-                    [ file('https://raw.githubusercontent.com/nf-core/test-datasets/5f09ab078a7459db38c1ec86712a98d369cf7863/illumina/amplicon/sample1_R1.fastq.gz', checkIfExists: true) ],
+                    [ file(params.modules_testdata_base_path + '/genomics/sars-cov-2/illumina/amplicon/sample1_R1.fastq.gz', checkIfExists: true) ],
                 ]
                 input[1] = [ 'genome', file(params.modules_testdata_base_path + '/genomics/sars-cov-2/genome/index/minimap2/genome.mmi', checkIfExists: true) ]
                 input[2] = 'minimap2'

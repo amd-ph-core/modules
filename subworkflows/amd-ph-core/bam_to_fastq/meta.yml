@@ -5,8 +5,9 @@ description: |
   aligned, in any sort order. Whether it is paired is read from its records (the 0x1 flag) and
   comes back as meta.single_end; secondary and supplementary records are dropped. Reads of a
   paired BAM whose mate is missing (orphans) come out separately, with their count, for the
-  caller to drop or keep. A BAM with no primary reads, or with no pairs but both unflagged reads
-  and mateless flagged reads, is refused.
+  caller to drop or keep. A BAM with no primary reads comes out as an empty single-end run, with
+  a warning naming it, so the caller can report it like an empty FASTQ. A BAM with no pairs but
+  both unflagged reads and mateless flagged reads has an ambiguous layout and is refused.
 keywords:
   - bam
   - unaligned bam
