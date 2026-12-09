@@ -2,11 +2,7 @@ process SRAHUMANSCRUBBER_BUILDDB {
     tag "${meta.id}"
     label 'process_high'
 
-    // The STAT database tools (build_index_of_each_file, merge_db, subtract_db,
-    // aligns_to) come from ncbi/ngs-tools (tools/tax) and have no conda package or
-    // BioContainer: the bioconda sra-human-scrubber package ships aligns_to only.
-    // The cdc-amd/sra-human-scrubber image carries them alongside the scrubber,
-    // built from the same aligns_to, so one image serves this module and scrub.
+    // The STAT database tools have no BioContainer; the cdc-amd scrubber image carries them.
     container 'us-cdcgov/cdc-amd/sra-human-scrubber:2.2.1_7db269b_v5'
 
     input:
@@ -31,26 +27,14 @@ process SRAHUMANSCRUBBER_BUILDDB {
     def json_out    = shellQuote("${prefix}.builddb.json")
     def protect_in  = protect_set.collect { f -> shellQuote(f) }.join(' ')
     """
-    # A failure anywhere in a pipe fails the task: a truncated compressed FASTA
-    # would otherwise build an incomplete database without a word.
     set -o pipefail
 
-    # A STAT .db is a header (format version, k) and a sorted set of canonical
-    # k-mers. From each consecutive window of a sequence, build_index_of_each_file
-    # keeps the k-mer with the smallest hash: window 1 keeps every k-mer, window 32
-    # one in 32 (NCBI's human_filter.db is consistent with 32). aligns_to tests
-    # every k-mer of a read, so an error-free host read of at least 2 x window +
-    # k - 1 bases always contains a kept k-mer.
+    # build_index_of_each_file keeps the smallest-hash k-mer of each window (window 1 keeps all).
     db_kmers() { echo \$(( (\$(stat -c %s "\$1") - 24) / 8 )); }
 
-    # Every intermediate lives in work/, and only the final database is written
-    # beside it, so no prefix (`host`, `shared`, ...) can collide with one.
     mkdir -p work/plain
 
-    # One plain, uppercase FASTA per input: the tools do not read gzip, and they
-    # silently skip lowercase bases, so a soft-masked genome (repeats in
-    # lowercase, about half of T2T-CHM13) would otherwise lose those k-mers.
-    # Headers are uppercased too, which is harmless: the database holds k-mers only.
+    # Plain uppercase FASTA: the tools don't read gzip and skip lowercase (soft-masked) bases.
     upper() { gzip -cdf "\$1" | tr '[:lower:]' '[:upper:]'; }
     # Named after the full staged name, so ref.fa and ref.fa.gz stay two files.
     for f in host/*; do
@@ -71,11 +55,7 @@ process SRAHUMANSCRUBBER_BUILDDB {
 
     shared_kmers=0
     if ${protect_set ? 'true' : 'false'}; then
-        # Protecting sequences: every host k-mer found in them is dropped, so a read
-        # from them cannot be identified as host through a shared k-mer. aligns_to
-        # streams the protected FASTAs against the host set and prints each host
-        # k-mer it meets; that list is rebuilt into a set at window 1 (which also
-        # puts each k-mer in canonical orientation) and subtracted.
+        # Drop every host k-mer found in the protected sequences.
         : > work/shared.txt
         for f in ${protect_in}; do
             upper "\$f" > work/protect.fa
@@ -114,10 +94,6 @@ process SRAHUMANSCRUBBER_BUILDDB {
     """
 }
 
-//
-// Single-quote a path for the shell, closing and reopening around any embedded
-// quote, so a staged name or prefix containing whitespace stays one argument.
-//
 def shellQuote(path) {
     return "'" + path.toString().replace("'", "'\\''") + "'"
 }

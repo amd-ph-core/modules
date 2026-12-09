@@ -1,16 +1,8 @@
 name: rasusa_reads
 description: |
-  Downsample FASTQ files to an exact number of reads (or read pairs). Paired-end
-  mates are kept or dropped together, so the output stays synchronised.
-
-  An input holding fewer reads than the cap is written out whole, with exit 0 --
-  so routing every sample through this module is correct, and gating on a read
-  count upstream is an optimisation rather than a requirement.
-
-  A sample with no reads (every input file 0 bytes or an empty gzip stream) skips
-  rasusa, which would exit 1 on it, and gets valid, empty gzip outputs under the
-  same names, with a line on stderr. A gzip input that cannot be decompressed
-  still fails the task.
+  Downsample FASTQ files to an exact number of reads (or read pairs), keeping mates
+  together. An input with fewer reads than the cap is written out whole. A sample
+  with no reads skips rasusa and gets empty gzip outputs.
 keywords:
   - downsampling
   - subsampling

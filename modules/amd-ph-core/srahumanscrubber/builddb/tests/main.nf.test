@@ -9,9 +9,7 @@ nextflow_process {
     tag "srahumanscrubber"
     tag "srahumanscrubber/builddb"
 
-    // Stub tests only, on the module's own cdc-amd/sra-human-scrubber image.
-    // real.nf.test.disabled holds the real-path tests (see its header), kept out
-    // of CI.
+    // Stub tests only; real.nf.test.disabled holds the real-path tests.
 
     test("homo_sapiens - fasta - window 32 - stub") {
 

@@ -1,15 +1,8 @@
 name: "deacon_index"
 description: |
-  Build a deacon minimizer index from a FASTA.
-
-  Derived from nf-core/deacon_index. It writes the index with deacon's own
-  `--output` rather than redirecting stdout, and is labelled process_medium
-  because indexing takes 2-4x the memory filtering does.
-
-  Prebuilt indexes are published upstream (panhuman-1, panmouse-1) and are
-  usually the better choice for host depletion; this module is for building an
-  index from a reference that has none, and for tests that would otherwise have
-  to host index binaries.
+  Build a deacon minimizer index from a FASTA. Derived from nf-core/deacon_index.
+  Prebuilt upstream indexes (panhuman-1, panmouse-1) are usually the better choice
+  for host depletion.
 keywords:
   - index
   - minimizer

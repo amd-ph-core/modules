@@ -9,8 +9,7 @@ nextflow_process {
     tag "rasusa"
     tag "rasusa/reads"
 
-    // rasusa is on bioconda and the module pins the BioContainer, so the real
-    // script path runs here rather than being left to the stub. The test inputs hold 100 reads each.
+    // The test inputs hold 100 reads each.
 
     test("sarscov2 - fastq - paired_end - downsample to 10 pairs") {
 
@@ -29,26 +28,18 @@ nextflow_process {
         }
 
         then {
-            // The mate suffix is stripped so the two lists are comparable: the
-            // test inputs name their reads "<template> <run info>/1" and "/2",
-            // and everything before that suffix identifies the template.
+            // Read names without the /1 and /2 mate suffix.
             def names_1 = path(process.out.reads[0][1][0]).linesGzip.findAll { line -> line.startsWith('@') }.collect { name -> name - ~'/[12]$' }
             def names_2 = path(process.out.reads[0][1][1]).linesGzip.findAll { line -> line.startsWith('@') }.collect { name -> name - ~'/[12]$' }
             assertAll(
                 { assert process.success },
                 { assert process.out.reads[0][1].size() == 2 },
-                // Exact, not approximate: rasusa measures the input first, so
-                // --num is a count and not a rate. 10 of the 100 input pairs.
+                // --num is an exact count: 10 of the 100 input pairs.
                 { assert path(process.out.reads[0][1][0]).linesGzip.size() == 40 },
                 { assert path(process.out.reads[0][1][1]).linesGzip.size() == 40 },
-                // The mates have to be the SAME ten pairs, in the same order.
-                // Independently sampling each file would pass a count assertion
-                // and hand the caller a desynchronised pair -- the one failure
-                // here that looks like success.
+                // Both mates hold the same pairs, in the same order.
                 { assert names_1 == names_2 },
-                // Which reads a seed selects is a property of the rasusa
-                // version, so this snapshot is what catches a version bump
-                // changing the selection out from under a reproducible run.
+                // The selection for a seed depends on the rasusa version.
                 { assert snapshot(names_1, process.out.versions_rasusa).match("names_paired_seed42") }
             )
         }
@@ -73,9 +64,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                // 100 pairs in, 100 pairs out, exit 0. This is what lets a
-                // caller route every sample through the module and gate only as
-                // an optimisation, so it is part of the contract.
+                // Fewer reads than --num: all 100 pairs pass through.
                 { assert path(process.out.reads[0][1][0]).linesGzip.size() == 400 },
                 { assert path(process.out.reads[0][1][1]).linesGzip.size() == 400 }
             )
@@ -99,13 +88,7 @@ nextflow_process {
         }
 
         then {
-            // rasusa takes -o positionally against the inputs, so the module
-            // sorts them. What the sort is keyed on matters: simpleName strips
-            // every extension, which collapses `sample.R1.fastq.gz` and
-            // `sample.R2.fastq.gz` to the same key and silently leaves a
-            // reversed pair reversed. The full name keeps the mate designator.
-            // These fixtures are underscore-named, so this case is caught by
-            // either key -- it pins the contract, not the dot-named variant.
+            // rasusa pairs each --output with an input by position, so the module sorts them.
             def names_1 = path(process.out.reads[0][1][0]).linesGzip.findAll { line -> line.startsWith('@') }
             assertAll(
                 { assert process.success },
@@ -146,12 +129,8 @@ nextflow_process {
         }
 
         then {
-            // The input here is named test.downsampled.fastq.gz, which is
-            // exactly what this task writes. Staged in the task directory it
-            // would be the output path: rasusa creates the output before
-            // counting reads, so it truncates through the symlink, destroys the
-            // first task's published file and then fails on the empty input.
-            // Staging under input_reads/ is what keeps the two apart.
+            // The input is named like this task's output; staging under input_reads/ keeps
+            // rasusa from truncating it.
             assertAll(
                 { assert process.success },
                 { assert path(process.out.reads[0][1]).linesGzip.size() == 10 * 4 }
@@ -186,8 +165,7 @@ nextflow_process {
         }
     }
 
-    // rasusa itself exits 1 on a sample with no reads, which stops a whole run;
-    // the module skips it and writes valid, empty gzip outputs instead.
+    // rasusa exits 1 on a sample with no reads; the module writes empty gzip outputs instead.
     test("empty - fastq - single_end - empty gzip output, no rasusa") {
 
         when {
@@ -249,8 +227,7 @@ nextflow_process {
         }
     }
 
-    // A damaged file is not an empty one: a gzip cut off after its header also
-    // decompresses to nothing, and must fail the task rather than pass as empty.
+    // A gzip cut off after its header decompresses to nothing, but must fail, not pass as empty.
     test("truncated gzip - fastq - single_end - fails") {
 
         when {

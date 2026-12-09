@@ -3,10 +3,7 @@ name: "fastq_dehost"
 description: |
   Remove host reads with one of three dehosters (deacon, the SRA Human Read Scrubber
   or hostile) against a prebuilt host index, or pass reads through unchanged with
-  `none`. Nothing here builds an index: production runs against prebuilt, versioned ones. There is one process per dehoster, whatever the
-  input's size: resources that should grow with the input belong in the pipeline's config,
-  as closures over the task's own reads, not in a second copy of the process. hostile
-  runs as `_SHORT` (bowtie2) and `_LONG` (minimap2), which differ in aligner and index.
+  `none`. hostile runs as `_SHORT` (bowtie2) and `_LONG` (minimap2).
 keywords:
   - dehosting
   - host removal

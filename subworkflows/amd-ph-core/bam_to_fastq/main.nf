@@ -1,27 +1,7 @@
 //
-// Convert BAMs to FASTQ without knowing their layout in advance. A BAM may be
-// unaligned or aligned, in any sort order; whether it is paired is read from its
-// records, and comes back as meta.single_end.
-//
-// SAMTOOLS_COLLATEFASTQ writes read 1, read 2, other (no 0x1 flag) and singleton
-// (flagged paired, mate absent) for every BAM and reports the reads in each as
-// values, so the layout is decided on those counts without opening a file:
-//
-//   read pairs                   paired-end; other + singleton are orphans
-//   no pairs, one unpaired file  single-end (usually other; singleton when every
-//                                record is flagged paired but no mate is present)
-//   no reads                     empty, with a warning naming the sample and the BAM, so
-//                                the caller reports it like an empty FASTQ instead of the
-//                                whole run stopping; paired-end when meta.single_end is
-//                                false (the sample's other runs are paired), else single-end
-//   no pairs, both unpaired files hold reads   refused (layout ambiguous)
-//
-// One module, on purpose. The guideline that a subworkflow chains two or more modules
-// is there so a subworkflow adds something its module does not; what this one adds is
-// the layout decision above, which is channel logic on the module's outputs, not
-// another tool. Inlined, that logic would be copied into each pipeline that converts
-// BAMs, and could not be tested on its own; as a subworkflow it is written once and
-// tested here.
+// Convert BAMs to FASTQ, reading whether each is paired from its records
+// (meta.single_end). A BAM with no reads continues as an empty run with a warning;
+// one with no pairs but both kinds of unpaired reads is refused.
 //
 include { SAMTOOLS_COLLATEFASTQ } from '../../../modules/amd-ph-core/samtools/collatefastq/main'
 
@@ -36,8 +16,6 @@ workflow BAM_TO_FASTQ {
         channel.value([ [:], [], [] ])  // no reference: BAM (or SAM) only
     )
 
-    // Every output is emitted for every BAM with the meta it was given, so they
-    // join on meta as they are.
     SAMTOOLS_COLLATEFASTQ.out.read_counts
         .join(SAMTOOLS_COLLATEFASTQ.out.fastq, failOnMismatch: true, failOnDuplicate: true)
         .join(SAMTOOLS_COLLATEFASTQ.out.fastq_other, failOnMismatch: true, failOnDuplicate: true)
@@ -57,12 +35,7 @@ workflow BAM_TO_FASTQ {
                 reads = unpaired[0][0]
             }
             else if (unpaired.isEmpty()) {
-                // A blank or failed library: an error here, inside an operator, would end the
-                // whole run. With no records the BAM cannot say its layout, so the caller's
-                // meta.single_end, when set, decides it: false gives an empty paired-end run
-                // (the empty read-1/read-2 pair SAMTOOLS_COLLATEFASTQ always writes), so that
-                // the run matches a paired-end sample's other runs; true or unset gives an
-                // empty single-end run (`other`, also always written).
+                // No records: an empty run, laid out by the caller's meta.single_end (unset: single-end).
                 empty_paired = meta.single_end == false
                 log.warn "BAM_TO_FASTQ: '${meta.id}': the BAM ${bam.name} holds no primary reads; it continues as an empty ${empty_paired ? 'paired-end' : 'single-end'} run."
                 reads = empty_paired ? pair.sort { f -> f.name } : other

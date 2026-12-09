@@ -9,9 +9,7 @@ nextflow_workflow {
     tag "subworkflows/bam_to_fastq"
     tag "samtools/collatefastq"
 
-    // Each FASTQ in a channel item as [ name, reads, md5 of its sorted read names ], for the
-    // snapshot: it records which reads were kept, whatever order a multithreaded tool wrote
-    // them in. Meta maps and counts pass through unchanged.
+    // Each FASTQ as [ name, reads, md5 of its sorted read names ], whatever the read order.
     def fastqFile = { v ->
         if (!(v instanceof CharSequence || v instanceof java.nio.file.Path) || !(v.toString() =~ /\.f(ast)?q(\.gz)?$/)) {
             return v
@@ -19,17 +17,13 @@ nextflow_workflow {
         def f      = new File(v.toString())
         def stream = v.toString().endsWith('.gz') ? new java.util.zip.GZIPInputStream(f.newInputStream()) : f.newInputStream()
         def names  = stream.newReader().readLines().collate(4).collect { r -> r[0].tokenize(' \t')[0] }.sort()
-        // An empty file has no names to hash, and the md5 of an empty string is refused by
-        // nf-core lint (test_snap_md5sum), so it is recorded as 'no reads' instead.
+        // nf-core lint refuses the md5 of an empty string.
         [ f.name, names.size(), names ? java.security.MessageDigest.getInstance('MD5').digest(names.join('\n').bytes).encodeHex().toString() : 'no reads' ]
     }
     def fastqSummary = { item -> item.collect { v -> v instanceof List ? v.collect { x -> fastqFile(x) } : fastqFile(v) } }
 
-    // Fixtures: data/genomics/eukaryotes/homo_sapiens/bam_input/ on the modules branch of
-    // CDCgov/oamd-bio-test-data (README there): one human library as an unaligned BAM and as a
-    // coordinate-sorted alignment with secondary and supplementary records, and the unaligned
-    // BAM with 100 read 2s removed, and its header alone (no reads). Plus nf-core's sarscov2
-    // single-end BAM.
+    // Fixtures: homo_sapiens/bam_input/ in oamd-bio-test-data (README there), and nf-core's
+    // sarscov2 single-end BAM.
 
     test("layout from the records: unaligned, aligned, single-end, orphans") {
 

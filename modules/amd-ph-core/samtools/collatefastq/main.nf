@@ -14,9 +14,7 @@ process SAMTOOLS_COLLATEFASTQ {
     tuple val(meta2), path(fasta), path(fai)
 
     output:
-    // All four files are always written, holding no reads where there are none, so a
-    // caller never has to test for a file's presence. Which of them hold reads is in
-    // `read_counts`, as values: that is how a caller learns the input's layout.
+    // All four files are always written; read_counts says which hold reads.
     tuple val(meta), path("*_{1,2}.fq.gz"),   emit: fastq
     tuple val(meta), path("*_other.fq.gz"),     emit: fastq_other
     tuple val(meta), path("*_singleton.fq.gz"), emit: fastq_singleton
@@ -34,25 +32,15 @@ process SAMTOOLS_COLLATEFASTQ {
     def args2  = task.ext.args2 ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     def reference = fasta ? "--reference ${shellQuote(fasta)}" : ""
-    // collate's fast mode outputs only records that are paired: on a single-end BAM it
-    // writes nothing and exits 0. Measured on samtools 1.22.1 -- 0 of 2,000 reads.
-    // -f is refused on its own and inside a cluster of short options. getopt reads a
-    // cluster letter by letter until a letter that takes a value (collate: -l -n -r
-    // -T -@), so `-uf` is `-u -f` and `-ufl1` is `-u -f -l 1`, while in `-l1f` the
-    // f belongs to -l's value. So: refuse when f appears in the leading run of
-    // collate's no-value flags (-h -u -O -f).
+    // collate -f writes only paired records, so a single-end input would come out empty.
+    // Refuse f in a leading cluster of collate's no-value flags (-h -u -O -f).
     if (args.tokenize().any { token -> token =~ /^-[huOf]*f/ }) {
         error "SAMTOOLS_COLLATEFASTQ: `samtools collate -f` drops every unpaired read, so a single-end input comes out empty. Remove -f from ext.args."
     }
     """
-    # A failure early in a pipe must fail the task: a collate that dies after the
-    # header would otherwise leave fastq writing a truncated conversion that exits 0.
     set -o pipefail
 
-    # Every input is collated, so mates are adjacent whatever the sort order: a
-    # coordinate-sorted BAM fed straight to `samtools fastq` sends the mates that
-    # are not adjacent to the singleton file. `samtools fastq` drops secondary and
-    # supplementary records by default (-F 0x900); set ext.args2 to change that.
+    # Collate so mates are adjacent whatever the sort order.
     samtools collate \\
         ${args} \\
         --threads ${task.cpus} \\
@@ -69,8 +57,7 @@ process SAMTOOLS_COLLATEFASTQ {
         -0 ${shellQuote("${prefix}_other.fq.gz")} \\
         -s ${shellQuote("${prefix}_singleton.fq.gz")}
 
-    # Count the reads written to each file. `samtools view -c` cannot do it: it
-    # fails on a FASTQ that holds no reads instead of returning 0.
+    # Count lines: `samtools view -c` fails on a FASTQ with no reads.
     mkdir read_counts
     for part in 1 2 other singleton; do
         lines=\$(gzip -cd ${shellQuote(prefix)}"_\${part}.fq.gz" | wc -l)
@@ -89,10 +76,6 @@ process SAMTOOLS_COLLATEFASTQ {
     """
 }
 
-//
-// Single-quote a path for the shell, closing and reopening around any embedded
-// quote, so a staged name or prefix containing whitespace stays one argument.
-//
 def shellQuote(path) {
     return "'" + path.toString().replace("'", "'\\''") + "'"
 }

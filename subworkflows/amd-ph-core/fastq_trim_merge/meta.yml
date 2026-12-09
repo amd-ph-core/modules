@@ -4,10 +4,8 @@ description: |
   Per-run read QC and trimming, then each sample's runs merged into one set of reads. Falco
   (optional) runs on the raw reads of each run; fastp (short reads) or fastplong (long reads)
   trims and filters each run, keeping the reads its filter drops when asked; CAT_FASTQ
-  concatenates a sample's runs in run order, and a single-run sample passes through. A run
-  carries its sample's id, its place in it, and the sample's run count, which sizes the
-  groupKey so each sample merges as soon as its own runs are done. A sample mixing paired-end
-  and single-end runs, or short and long, is refused.
+  concatenates a sample's runs in run order, and a single-run sample passes through. A sample
+  mixing paired-end and single-end runs, or short and long, is refused.
 keywords:
   - fastq
   - trimming

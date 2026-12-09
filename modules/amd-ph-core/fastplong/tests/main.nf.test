@@ -9,9 +9,7 @@ nextflow_process {
     tag "modules_amdphcore"
     tag "fastplong"
 
-    // nf-core's 100 SARS-CoV-2 Nanopore reads. With the default filters a few
-    // fail; with quality and length filtering off none do, which is when
-    // fastplong leaves a zero-byte --failed_out that this module repairs.
+    // nf-core's 100 SARS-CoV-2 Nanopore reads; a few fail the default filters.
 
     test("nanopore - default filters - failed reads saved") {
         when {
@@ -71,10 +69,7 @@ nextflow_process {
         }
     }
 
-    // The adapter FASTA input. The test reads still carry the ONT ligation adapter
-    // (top strand, AATGTACTTCGTTCAGTTACGTATTGCT), which fastplong does not find on
-    // its own (0 reads trimmed without a FASTA), so a trim count above zero shows the
-    // file reached fastplong and was used.
+    // The reads carry the ONT ligation adapter, which fastplong finds only with the FASTA.
     test("nanopore - adapter FASTA - ONT ligation adapter trimmed") {
         when {
             def dir = new File("${outputDir}/adapters")
@@ -108,8 +103,7 @@ nextflow_process {
         }
     }
 
-    // discard_trimmed_pass: no passing-reads file is written, so `reads` is empty,
-    // while the failed reads are still saved.
+    // discard_trimmed_pass: `reads` is empty; the failed reads are still saved.
     test("nanopore - discard_trimmed_pass - only failed reads written") {
         when {
             params {
