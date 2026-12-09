@@ -186,6 +186,97 @@ nextflow_process {
         }
     }
 
+    // rasusa itself exits 1 on a sample with no reads, which stops a whole run;
+    // the module skips it and writes valid, empty gzip outputs instead.
+    test("empty - fastq - single_end - empty gzip output, no rasusa") {
+
+        when {
+            def dir = new File("${outputDir}/empty_se")
+            dir.mkdirs()
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(new File(dir, 'empty.fq.gz'))).close()
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'empty', single_end:true ],
+                    [ file('${dir}/empty.fq.gz', checkIfExists: true) ]
+                ])
+                input[1] = 10
+                input[2] = 42
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.reads[0][1] ==~ ".*/empty.downsampled.fastq.gz" },
+                { assert path(process.out.reads[0][1]).exists() },
+                { assert path(process.out.reads[0][1]).linesGzip.size() == 0 }
+            )
+        }
+    }
+
+    // Mate 1 is an empty gzip stream and mate 2 a 0-byte file: both count as no reads.
+    test("empty - fastq - paired_end - empty gzip outputs, no rasusa") {
+
+        when {
+            def dir = new File("${outputDir}/empty_pe")
+            dir.mkdirs()
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(new File(dir, 'empty_1.fq.gz'))).close()
+            new File(dir, 'empty_2.fq.gz').bytes = new byte[0]
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'empty', single_end:false ],
+                    [ file('${dir}/empty_1.fq.gz', checkIfExists: true),
+                      file('${dir}/empty_2.fq.gz', checkIfExists: true) ]
+                ])
+                input[1] = 10
+                input[2] = 42
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.reads[0][1].size() == 2 },
+                { assert process.out.reads[0][1][0] ==~ ".*/empty_1.downsampled.fastq.gz" },
+                { assert process.out.reads[0][1][1] ==~ ".*/empty_2.downsampled.fastq.gz" },
+                { assert path(process.out.reads[0][1][0]).linesGzip.size() == 0 },
+                { assert path(process.out.reads[0][1][1]).linesGzip.size() == 0 }
+            )
+        }
+    }
+
+    // A damaged file is not an empty one: a gzip cut off after its header also
+    // decompresses to nothing, and must fail the task rather than pass as empty.
+    test("truncated gzip - fastq - single_end - fails") {
+
+        when {
+            def dir = new File("${outputDir}/truncated_se")
+            dir.mkdirs()
+            new File(dir, 'truncated.fq.gz').bytes = [0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3] as byte[]
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'truncated', single_end:true ],
+                    [ file('${dir}/truncated.fq.gz', checkIfExists: true) ]
+                ])
+                input[1] = 10
+                input[2] = 42
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.stdout.any { it.contains('not a readable gzip FASTQ') } || process.errorReport.contains('not a readable gzip FASTQ') }
+            )
+        }
+    }
+
     test("sarscov2 - fastq - paired_end - stub") {
 
         options "-stub"
