@@ -141,8 +141,11 @@ We use the `nf-core/tools` package with a custom `--git-remote` to manage module
 
 ## Available subworkflows
 
+- `bam_to_fastq` - Convert BAMs to FASTQ, reading paired- or single-end layout from the records; orphan reads come out separately with their count
 - `binman_bin_reads` - Sort metagenomic reads into taxonomic bins at a chosen rank: kraken2 binning, then optional tiers that recruit the residual into the right bin
 - `fastq_clockwork_decontaminate` - Read decontamination using Clockwork
+- `fastq_dehost` - Remove host reads with deacon, hostile (bowtie2 for short reads, minimap2 for long) or the SRA Human Read Scrubber
+- `fastq_trim_merge` - Trim each run (fastp for short reads, fastplong for long), with optional falco QC, then merge each sample's runs
 - `genotype` - Type assembled sequences against a reference database with BLAST, one call per query
 - `ouroboros` - The complete recruit, refine, polish and call core for a set of samples
 - `ouroboros_gather` - Recruit reads into bins and refine a reference for each, per sample
@@ -152,7 +155,7 @@ We use the `nf-core/tools` package with a custom `--git-remote` to manage module
 - `varpipe_processbam` - BAM processing for varpipe (sort, index, mark duplicates)
 - `varpipe_variantanalysis` - Variant calling, filtering, and annotation
 
-> **Note:** Some subworkflows also use standard modules from [nf-core/modules](https://github.com/nf-core/modules): `genotype` uses `blast/makeblastdb` and `blast/blastn`, `binman_bin_reads` uses `mmseqs/easysearch` and `minimap2/align`, and the tbvarpipe pipeline uses e.g. `bwa/index`, `samtools/*`, `gatk4/*`, `snpeff/snpeff`, `trimmomatic`, `cat/fastq` and `multiqc`. Those are installed separately via `nf-core modules install`.
+> **Note:** Some subworkflows also use standard modules from [nf-core/modules](https://github.com/nf-core/modules): `genotype` uses `blast/makeblastdb` and `blast/blastn`, `binman_bin_reads` uses `mmseqs/easysearch` and `minimap2/align`, `fastq_trim_merge` uses `fastp` and `cat/fastq`, and the tbvarpipe pipeline uses e.g. `bwa/index`, `samtools/*`, `gatk4/*`, `snpeff/snpeff`, `trimmomatic`, `cat/fastq` and `multiqc`. Those are installed separately via `nf-core modules install`.
 
 ## Help
 
