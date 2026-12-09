@@ -7,7 +7,7 @@ process FALCO {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container 'cdc-amd/falco:2.0.4_f274d04_v0'
+    container 'us-cdcgov/cdc-amd/falco:2.0.4_f274d04_v0'
 
     input:
     tuple val(meta), path(reads)

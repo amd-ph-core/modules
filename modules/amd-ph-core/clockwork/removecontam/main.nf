@@ -2,7 +2,7 @@ process CLOCKWORK_REMOVECONTAM {
     tag "$meta.id"
     label 'process_low'
 
-    container 'cdc-amd/crc:0.12.5_ed2e676_v10'
+    container 'us-cdcgov/cdc-amd/crc:0.12.5_ed2e676_v10'
 
     input:
     tuple val(meta), path(contam_sam)

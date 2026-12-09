@@ -2,7 +2,7 @@ process VARPIPE_BWAMEM {
     tag "$meta.id"
     label 'process_high'
 
-    container 'cdc-amd/bwa:0.7.19_639f31d_v9'
+    container 'us-cdcgov/cdc-amd/bwa:0.7.19_639f31d_v9'
 
     input:
     tuple val(meta) , path(reads)

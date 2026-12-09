@@ -3,7 +3,7 @@ process DEACON_FILTER {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container 'cdc-amd/deacon:0.20.0_45a7291_v0'
+    container 'us-cdcgov/cdc-amd/deacon:0.20.0_45a7291_v0'
 
     input:
     tuple val(meta), path(reads, stageAs: "input_reads/")
