@@ -1,13 +1,13 @@
 nextflow_process {
 
-    name "Test Process BBMAP_BBDUK"
+    name "Test Process BBMAP_BBDUKSPLIT"
     script "../main.nf"
-    process "BBMAP_BBDUK"
+    process "BBMAP_BBDUKSPLIT"
 
     tag "modules"
     tag "modules_amdphcore"
     tag "bbmap"
-    tag "bbmap/bbduk"
+    tag "bbmap/bbduksplit"
 
     // The module pins the public BioContainer, so the real script path runs here
     // and is not left to the stub.
