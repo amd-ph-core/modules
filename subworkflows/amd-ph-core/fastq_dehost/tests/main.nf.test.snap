@@ -69,17 +69,17 @@
                         "single_end": true
                     },
                     [
-                        "sample1_R1.clean.fastq.gz",
+                        "long.clean.fastq.gz",
                         178,
                         "7c8cbd7bf353927af7df8749fd91d171"
                     ]
                 ]
             ]
         ],
-        "timestamp": "2026-11-27T09:16:06.801399711",
+        "timestamp": "2026-12-09T04:36:01.599049016",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.04.4"
         }
     },
     "hostile - short reads, prebuilt bowtie2 index - mixed paired-end": {
@@ -92,12 +92,12 @@
                     },
                     [
                         [
-                            "mixed_1.clean_1.fastq.gz",
+                            "mixed.clean_1.fastq.gz",
                             50,
                             "e5a0e78753de61b23e38f1ebfc714e09"
                         ],
                         [
-                            "mixed_2.clean_2.fastq.gz",
+                            "mixed.clean_2.fastq.gz",
                             50,
                             "d444df908f8f5f61918d7580fe92ee85"
                         ]
@@ -105,10 +105,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-27T09:16:00.799910187",
+        "timestamp": "2026-12-09T04:35:52.56026819",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.04.4"
         }
     }
 }
