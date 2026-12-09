@@ -44,15 +44,7 @@ process CLOCKWORK_REMOVECONTAM {
     def contaminants_1   = "${meta.id}.contaminants.1.fastq.gz"
     def contaminants_2   = "${meta.id}.contaminants.2.fastq.gz"
 
-    // The four FASTQs must be real gzip streams, not touched empty files. A
-    // zero-byte `.gz` is not a valid member, so anything that opens it as one
-    // throws -- nf-test's own md5 helper raises
-    // `java.io.EOFException ... GZIPInputStream.readHeader` the moment a test
-    // snapshots these outputs. Only `counts` is plain text and may be touched.
-    //
-    // `test_stub_gzip_syntax` did not catch this: it only inspects lines whose
-    // last characters are a literal `.gz`, and the old `touch` line ended in a
-    // Groovy variable, so the rule skipped it entirely.
+    // The FASTQs must be valid gzip: nf-test fails on a zero-byte .gz.
     """
     touch $counts
     echo "" | gzip > $decontaminated_1

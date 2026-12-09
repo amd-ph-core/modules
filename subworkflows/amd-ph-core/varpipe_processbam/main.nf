@@ -18,11 +18,7 @@ workflow VARPIPE_PROCESSBAM {
     ch_ref_fasta // channel (mandatory): [ val(meta), path(ref_fasta) ]
 
     main:
-    // Only modules that still write a versions.yml feed this channel. The
-    // amd-ph-core modules report through the `versions` TOPIC instead, which the
-    // consuming pipeline collects globally via `channel.topic('versions')`, so
-    // their versions do not travel through here and must not be mixed in -- the
-    // `emit: versions` output they used to expose no longer exists.
+    // Only modules that still write versions.yml feed this channel; the rest use the versions topic.
     ch_versions = channel.empty()
     ch_multiqc_inputs = channel.empty()
 
