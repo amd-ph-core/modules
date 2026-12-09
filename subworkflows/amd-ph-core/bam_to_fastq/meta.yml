@@ -5,9 +5,11 @@ description: |
   aligned, in any sort order. Whether it is paired is read from its records (the 0x1 flag) and
   comes back as meta.single_end; secondary and supplementary records are dropped. Reads of a
   paired BAM whose mate is missing (orphans) come out separately, with their count, for the
-  caller to drop or keep. A BAM with no primary reads comes out as an empty single-end run, with
-  a warning naming it, so the caller can report it like an empty FASTQ. A BAM with no pairs but
-  both unflagged reads and mateless flagged reads has an ambiguous layout and is refused.
+  caller to drop or keep. A BAM with no primary reads comes out as an empty run, with a warning
+  naming it, so the caller can report it like an empty FASTQ: paired-end when the caller sets
+  meta.single_end to false (the sample's other runs are paired), single-end otherwise. A BAM
+  with no pairs but both unflagged reads and mateless flagged reads has an ambiguous layout
+  and is refused.
   One module on purpose (an exception to the two-module guideline): what this subworkflow
   adds is the layout decision on the module's read counts, which is channel logic rather
   than another tool. Kept as a subworkflow so that logic is written and tested once instead
@@ -23,7 +25,8 @@ input:
   - ch_bam:
       type: file
       description: |
-        BAMs to convert. meta.single_end is not read; it is set from the records.
+        BAMs to convert. meta.single_end is set from the records; the incoming value is read
+        only for a BAM with no reads, as its layout (false: paired-end; true or unset: single-end).
         Structure: [ val(meta), path(bam) ]
       pattern: "*.{bam,sam}"
 output:

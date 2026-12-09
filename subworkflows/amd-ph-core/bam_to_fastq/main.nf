@@ -10,9 +10,10 @@
 //   read pairs                   paired-end; other + singleton are orphans
 //   no pairs, one unpaired file  single-end (usually other; singleton when every
 //                                record is flagged paired but no mate is present)
-//   no reads                     single-end and empty, with a warning naming the
-//                                sample and the BAM, so the caller reports it like an
-//                                empty FASTQ instead of the whole run stopping
+//   no reads                     empty, with a warning naming the sample and the BAM, so
+//                                the caller reports it like an empty FASTQ instead of the
+//                                whole run stopping; paired-end when meta.single_end is
+//                                false (the sample's other runs are paired), else single-end
 //   no pairs, both unpaired files hold reads   refused (layout ambiguous)
 //
 // One module, on purpose. The guideline that a subworkflow chains two or more modules
@@ -27,7 +28,7 @@ include { SAMTOOLS_COLLATEFASTQ } from '../../../modules/amd-ph-core/samtools/co
 workflow BAM_TO_FASTQ {
 
     take:
-    ch_bam // channel: [ val(meta), path(bam) ]; meta.single_end is not read
+    ch_bam // channel: [ val(meta), path(bam) ]; meta.single_end is read only for a BAM with no reads, as its layout (unset: single-end)
 
     main:
     SAMTOOLS_COLLATEFASTQ (
@@ -47,6 +48,7 @@ workflow BAM_TO_FASTQ {
             def unpaired = [ [ other, n_other as long ], [ singleton, n_singleton as long ] ].findAll { _f, n -> n > 0 }
             def reads
             def orphans  = []
+            def empty_paired = false
             if (paired) {
                 reads   = pair.sort { f -> f.name }
                 orphans = unpaired
@@ -56,14 +58,19 @@ workflow BAM_TO_FASTQ {
             }
             else if (unpaired.isEmpty()) {
                 // A blank or failed library: an error here, inside an operator, would end the
-                // whole run. `other` is the empty unpaired file SAMTOOLS_COLLATEFASTQ always writes.
-                log.warn "BAM_TO_FASTQ: '${meta.id}': the BAM ${bam.name} holds no primary reads; it continues as an empty single-end run."
-                reads = other
+                // whole run. With no records the BAM cannot say its layout, so the caller's
+                // meta.single_end, when set, decides it: false gives an empty paired-end run
+                // (the empty read-1/read-2 pair SAMTOOLS_COLLATEFASTQ always writes), so that
+                // the run matches a paired-end sample's other runs; true or unset gives an
+                // empty single-end run (`other`, also always written).
+                empty_paired = meta.single_end == false
+                log.warn "BAM_TO_FASTQ: '${meta.id}': the BAM ${bam.name} holds no primary reads; it continues as an empty ${empty_paired ? 'paired-end' : 'single-end'} run."
+                reads = empty_paired ? pair.sort { f -> f.name } : other
             }
             else {
                 error "BAM_TO_FASTQ: '${meta.id}': the BAM ${bam.name} holds no read pairs but both unflagged reads and reads flagged paired with no mate, so its layout is ambiguous. Convert it to FASTQ by hand."
             }
-            def out_meta = meta + [ single_end: !paired ]
+            def out_meta = meta + [ single_end: !(paired || empty_paired) ]
             reads:   [ out_meta, reads ]
             orphans: [ out_meta, orphans.collect { f, _n -> f }, orphans.sum(0L) { _f, n -> n } ]
         }
