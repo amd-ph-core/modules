@@ -71,6 +71,49 @@
             "nextflow": "26.04.6"
         }
     },
+    "homo_sapiens - CRAM with reference gives the same reads as the BAM": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "bam"
+                    },
+                    "2821",
+                    "2821",
+                    "0",
+                    "0"
+                ],
+                [
+                    {
+                        "id": "cram"
+                    },
+                    "2821",
+                    "2821",
+                    "0",
+                    "0"
+                ]
+            ],
+            {
+                "versions_samtools": [
+                    [
+                        "SAMTOOLS_COLLATEFASTQ",
+                        "samtools",
+                        "1.25"
+                    ],
+                    [
+                        "SAMTOOLS_COLLATEFASTQ",
+                        "samtools",
+                        "1.25"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T10:42:09.419214892",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
     "homo_sapiens - aligned with secondary and supplementary records, and orphans": {
         "content": [
             [

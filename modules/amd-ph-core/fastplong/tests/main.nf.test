@@ -71,6 +71,76 @@ nextflow_process {
         }
     }
 
+    // The adapter FASTA input. The test reads still carry the ONT ligation adapter
+    // (top strand, AATGTACTTCGTTCAGTTACGTATTGCT), which fastplong does not find on
+    // its own (0 reads trimmed without a FASTA), so a trim count above zero shows the
+    // file reached fastplong and was used.
+    test("nanopore - adapter FASTA - ONT ligation adapter trimmed") {
+        when {
+            def dir = new File("${outputDir}/adapters")
+            dir.mkdirs()
+            new File(dir, 'ont_ligation_adapter.fasta').text = '>ONT_LA_top\nAATGTACTTCGTTCAGTTACGTATTGCT\n'
+            params {
+                module_args = ""
+            }
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/nanopore/fastq/test.fastq.gz', checkIfExists: true) ]
+                input[1] = file('${dir}/ont_ligation_adapter.fasta', checkIfExists: true)
+                input[2] = false
+                input[3] = false
+                """
+            }
+        }
+        then {
+            def report = path(process.out.json[0][1]).json
+            assertAll(
+                { assert process.success },
+                { assert report.command.contains('--adapter_fasta ont_ligation_adapter.fasta') },
+                { assert report.adapter_cutting.adapter_trimmed_reads > 0 },
+                { assert snapshot(
+                    report.adapter_cutting.subMap(['adapter_trimmed_reads', 'adapter_trimmed_bases']),
+                    process.out.reads,
+                    process.out.findAll { key, _val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
+    // discard_trimmed_pass: no passing-reads file is written, so `reads` is empty,
+    // while the failed reads are still saved.
+    test("nanopore - discard_trimmed_pass - only failed reads written") {
+        when {
+            params {
+                module_args = ""
+            }
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/nanopore/fastq/test.fastq.gz', checkIfExists: true) ]
+                input[1] = []
+                input[2] = true
+                input[3] = true
+                """
+            }
+        }
+        then {
+            def report = path(process.out.json[0][1]).json
+            def failed = path(process.out.reads_fail[0][1]).linesGzip.size().intdiv(4)
+            assertAll(
+                { assert process.success },
+                { assert !report.command.contains('--out ') },
+                { assert process.out.reads.size() == 0 },
+                { assert failed > 0 && failed + report.filtering_result.passed_filter_reads == 100 },
+                { assert snapshot(
+                    process.out.reads_fail,
+                    process.out.findAll { key, _val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
     test("nanopore - stub") {
         options "-stub"
         when {

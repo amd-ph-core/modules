@@ -1,4 +1,31 @@
 {
+    "nanopore - discard_trimmed_pass - only failed reads written": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test.fail.fastq.gz:md5,a8ee7a43729f8f2d093e93fcafae7ae3"
+                ]
+            ],
+            {
+                "versions_fastplong": [
+                    [
+                        "FASTPLONG",
+                        "fastplong",
+                        "0.7.1"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T10:41:05.688544869",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
     "nanopore - default filters - failed reads saved": {
         "content": [
             [
@@ -145,6 +172,37 @@
             }
         ],
         "timestamp": "2026-11-27T11:01:22.849759638",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "nanopore - adapter FASTA - ONT ligation adapter trimmed": {
+        "content": [
+            {
+                "adapter_trimmed_reads": 93,
+                "adapter_trimmed_bases": 3511
+            },
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test.fastplong.fastq.gz:md5,38d63a4417d9548e645038fbdbdd8cf3"
+                ]
+            ],
+            {
+                "versions_fastplong": [
+                    [
+                        "FASTPLONG",
+                        "fastplong",
+                        "0.7.1"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T10:41:01.827748365",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

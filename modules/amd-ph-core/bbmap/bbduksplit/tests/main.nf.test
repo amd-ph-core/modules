@@ -66,6 +66,45 @@ nextflow_process {
         }
     }
 
+    // Single-end runs the real script with in= alone and the unnumbered output names.
+    test("sarscov2 - fastq - single_end - deplete against the genome the reads came from") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    [ file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ])
+                input[1] = file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def stats = path(process.out.stats[0][1]).text
+            // Counted from the emitted files, for the reason the paired-end test gives.
+            def depleted_n = path(process.out.reads[0][1]).linesGzip.size().intdiv(4)
+            def matched_n  = path(process.out.matched[0][1]).linesGzip.size().intdiv(4)
+            def log_count = { label ->
+                Long.parseLong(path(process.out.log[0][1]).text.readLines()
+                    .find { line -> line.startsWith(label) }.split('\t')[1].trim().tokenize(' ')[0])
+            }
+            assertAll(
+                { assert process.success },
+                { assert process.out.reads[0][1] ==~ ".*/test.depleted.fastq.gz" },
+                { assert process.out.matched[0][1] ==~ ".*/test.matched.fastq.gz" },
+                // The reads are from this genome, so most of them match.
+                { assert matched_n > depleted_n },
+                // 100 reads in; single-end, so the log counts each read once.
+                { assert matched_n + depleted_n == 100 },
+                { assert log_count('Result:') == depleted_n },
+                { assert log_count('Total Removed:') == matched_n },
+                { assert snapshot(stats, process.out.findAll { key, val -> key.startsWith('versions') }).match() }
+            )
+        }
+    }
+
     test("sarscov2 - fastq - paired_end - dot-named mates arriving reversed are not swapped") {
 
         when {

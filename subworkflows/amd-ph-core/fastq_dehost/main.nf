@@ -38,10 +38,10 @@ workflow FASTQ_DEHOST {
         error "FASTQ_DEHOST: dehoster '${val_dehoster}' needs a prebuilt host index"
     }
 
-    ch_dehosted   = channel.empty()
-    ch_json       = channel.empty()
-    ch_host_reads = channel.empty()
-    ch_fastq      = ch_reads.map { meta, _read_type, reads -> [ meta, reads ] }
+    def ch_dehosted   = channel.empty()
+    def ch_json       = channel.empty()
+    def ch_host_reads = channel.empty()
+    def ch_fastq      = ch_reads.map { meta, _read_type, reads -> [ meta, reads ] }
 
     if (val_dehoster == 'none') {
         ch_dehosted = ch_fastq
@@ -58,7 +58,7 @@ workflow FASTQ_DEHOST {
         ch_host_reads = SRAHUMANSCRUBBER_SCRUB.out.removed
     }
     else {
-        ch_by_type = ch_reads.branch { _meta, read_type, _reads ->
+        def ch_by_type = ch_reads.branch { _meta, read_type, _reads ->
             short_reads: read_type == 'short'
             long_reads:  read_type == 'long'
             other:       true
@@ -66,8 +66,8 @@ workflow FASTQ_DEHOST {
         ch_by_type.other.subscribe { meta, read_type, _reads ->
             error "FASTQ_DEHOST: sample '${meta.id}' has read_type '${read_type}'; expected short or long"
         }
-        ch_short = ch_by_type.short_reads.map { meta, _read_type, reads -> [ meta, reads ] }
-        ch_long  = ch_by_type.long_reads.map  { meta, _read_type, reads -> [ meta, reads ] }
+        def ch_short = ch_by_type.short_reads.map { meta, _read_type, reads -> [ meta, reads ] }
+        def ch_long  = ch_by_type.long_reads.map  { meta, _read_type, reads -> [ meta, reads ] }
 
         // bowtie2 reads <name>.*.bt2 and minimap2 <name>.mmi. Given the index files
         // rather than their directory, each alias gets only its own aligner's, so a
@@ -75,9 +75,9 @@ workflow FASTQ_DEHOST {
         // one) and a long-read task never stages the bowtie2 one. A directory is
         // handed to both as it is.
         def index_files = val_host_index instanceof List ? val_host_index : null
-        ch_ref_short = channel.value([ val_host_index_name,
+        def ch_ref_short = channel.value([ val_host_index_name,
             index_files ? index_files.findAll { f -> f.name.endsWith('.bt2') } : val_host_index ])
-        ch_ref_long  = channel.value([ val_host_index_name,
+        def ch_ref_long  = channel.value([ val_host_index_name,
             index_files ? index_files.find { f -> f.name.endsWith('.mmi') } : val_host_index ])
 
         HOSTILE_CLEAN_SHORT( ch_short, ch_ref_short, 'bowtie2' )

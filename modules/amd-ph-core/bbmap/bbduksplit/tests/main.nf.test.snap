@@ -160,6 +160,25 @@
             "nextflow": "26.04.6"
         }
     },
+    "sarscov2 - fastq - single_end - deplete against the genome the reads came from": {
+        "content": [
+            "#File\tinput_reads/test_1.fastq.gz\n#Total\t100\n#Matched\t100\t100.00000%\n#Name\tReads\tReadsPct\nMT192765.1 Severe acute respiratory syndrome coronavirus 2 isolate SARS-CoV-2/human/USA/PC00101P/2020, complete genome\t100\t100.00000%\n",
+            {
+                "versions_bbduk": [
+                    [
+                        "BBMAP_BBDUKSPLIT",
+                        "bbduk",
+                        "40.05"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T10:40:37.44432731",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
     "sarscov2 - fastq - paired_end - stub": {
         "content": [
             {

@@ -82,7 +82,7 @@ nextflow_process {
                 { assert report.reads_removed == 0 },
                 { assert r1.size() == 400 && r2.size() == 400 },
                 { assert (0..<100).every { i -> r1[4 * i].split()[0] == r2[4 * i].split()[0] } },
-                { assert snapshot(process.out.fastq, process.out.json).match() }
+                { assert snapshot(process.out.fastq, process.out.json, process.out.findAll { key, val -> key.startsWith('versions') }).match() }
             )
         }
     }
@@ -116,7 +116,7 @@ nextflow_process {
                 { assert report.reads_removed == 100 },
                 { assert r1.size() == 50 && r1 == r2 },
                 { assert r1.every { n -> !n.contains('chr22_sim') } },
-                { assert snapshot(process.out.fastq, process.out.json).match() }
+                { assert snapshot(process.out.fastq, process.out.json, process.out.findAll { key, val -> key.startsWith('versions') }).match() }
             )
         }
     }
@@ -149,7 +149,7 @@ nextflow_process {
                 { assert gone1.size() == 50 && gone1 == gone2 },
                 { assert gone1.every { n -> n.contains('chr22_sim') } },
                 { assert kept1.size() == 50 && kept1.intersect(gone1).isEmpty() },
-                { assert snapshot(process.out.fastq, process.out.removed, process.out.json).match() }
+                { assert snapshot(process.out.fastq, process.out.removed, process.out.json, process.out.findAll { key, val -> key.startsWith('versions') }).match() }
             )
         }
     }
@@ -182,7 +182,7 @@ nextflow_process {
                 { assert report.reads_masked == 100 },
                 { assert r1.findAll { rec -> rec[0].contains('chr22_sim') }.every { rec -> rec[1] ==~ /N+/ } },
                 { assert r1.findAll { rec -> !rec[0].contains('chr22_sim') }.every { rec -> !(rec[1] ==~ /N+/) } },
-                { assert snapshot(process.out.fastq, process.out.json).match() }
+                { assert snapshot(process.out.fastq, process.out.json, process.out.findAll { key, val -> key.startsWith('versions') }).match() }
             )
         }
     }
@@ -215,7 +215,7 @@ nextflow_process {
                 { assert report.reads_removed == 0 },
                 { assert report.reads_masked == 50 },
                 { assert seqs.every { s -> s ==~ /N+/ } },
-                { assert snapshot(process.out.fastq, process.out.json).match() }
+                { assert snapshot(process.out.fastq, process.out.json, process.out.findAll { key, val -> key.startsWith('versions') }).match() }
             )
         }
     }

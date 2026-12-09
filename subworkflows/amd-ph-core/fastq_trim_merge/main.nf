@@ -27,21 +27,21 @@ workflow FASTQ_TRIM_MERGE {
     val_save_failed // value:   true to keep the reads fastp/fastplong's filter removes
 
     main:
-    ch_falco_txt      = channel.empty()
-    ch_fastp_json     = channel.empty()
-    ch_fastplong_json = channel.empty()
-    ch_fastp_fail     = channel.empty()
-    ch_fastplong_fail = channel.empty()
-    ch_trimmed        = channel.empty()
+    def ch_falco_txt      = channel.empty()
+    def ch_fastp_json     = channel.empty()
+    def ch_fastplong_json = channel.empty()
+    def ch_fastp_fail     = channel.empty()
+    def ch_fastplong_fail = channel.empty()
+    def ch_trimmed        = channel.empty()
 
     if (val_run_falco) {
         FALCO( ch_runs.map { meta, _sample, _read_type, reads -> [ meta, reads ] } )
         ch_falco_txt = FALCO.out.txt
     }
 
-    ch_processed = ch_runs
+    def ch_processed = ch_runs
     if (!val_skip_trim) {
-        ch_by_type = ch_runs.branch { _meta, _sample, read_type, _reads ->
+        def ch_by_type = ch_runs.branch { _meta, _sample, read_type, _reads ->
             short_reads: read_type == 'short'
             long_reads:  read_type == 'long'
             other:       true
@@ -99,7 +99,7 @@ workflow FASTQ_TRIM_MERGE {
 
     CAT_FASTQ( ch_grouped.multiple.map { meta, _read_type, runs -> [ meta, runs.flatten() ] } )
 
-    ch_merged = CAT_FASTQ.out.reads
+    def ch_merged = CAT_FASTQ.out.reads
         .join(ch_grouped.multiple.map { meta, read_type, _runs -> [ meta, read_type ] }, failOnMismatch: true, failOnDuplicate: true)
         .map { meta, reads, read_type -> [ meta, read_type, reads ] }
         .mix(ch_grouped.single.map { meta, read_type, runs -> [ meta, read_type, runs[0] ] })
