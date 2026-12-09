@@ -1,6 +1,8 @@
 process RASUSA_READS {
     tag "${meta.id}"
-    label 'process_low'
+    // rasusa has no threading option, and its own gzip writer is faster than piping to a
+    // separate gzip (measured, SMA-252): a second CPU would sit idle (QQQ-36).
+    label 'process_single'
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
