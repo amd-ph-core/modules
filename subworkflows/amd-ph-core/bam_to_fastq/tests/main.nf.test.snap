@@ -33,6 +33,24 @@
                 ],
                 [
                     {
+                        "id": "empty_pe",
+                        "single_end": false
+                    },
+                    [
+                        [
+                            "empty_pe_1.fq.gz",
+                            0,
+                            "no reads"
+                        ],
+                        [
+                            "empty_pe_2.fq.gz",
+                            0,
+                            "no reads"
+                        ]
+                    ]
+                ],
+                [
+                    {
                         "id": "orphans",
                         "single_end": false
                     },
@@ -102,6 +120,16 @@
                 ],
                 [
                     {
+                        "id": "empty_pe",
+                        "single_end": false
+                    },
+                    [
+                        
+                    ],
+                    0
+                ],
+                [
+                    {
                         "id": "orphans",
                         "single_end": false
                     },
@@ -136,10 +164,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-08T18:58:39.17777647",
+        "timestamp": "2026-12-09T04:59:36.954154859",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.04.4"
         }
     }
 }

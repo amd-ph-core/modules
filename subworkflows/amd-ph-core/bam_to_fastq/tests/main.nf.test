@@ -42,7 +42,9 @@ nextflow_workflow {
                     [ [ id:'aligned' ],   file(base + '/aligned_pe.sorted.bam', checkIfExists: true) ],
                     [ [ id:'orphans' ],   file(base + '/ubam_pe_orphans.bam', checkIfExists: true) ],
                     [ [ id:'single' ],    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/bam/test.single_end.bam', checkIfExists: true) ],
-                    [ [ id:'empty' ],     file(base + '/ubam_pe.header_only.bam', checkIfExists: true) ]
+                    [ [ id:'empty' ],     file(base + '/ubam_pe.header_only.bam', checkIfExists: true) ],
+                    // The same empty BAM, from a caller that knows the sample is paired-end.
+                    [ [ id:'empty_pe', single_end:false ], file(base + '/ubam_pe.header_only.bam', checkIfExists: true) ]
                 )
                 """
             }
@@ -55,11 +57,12 @@ nextflow_workflow {
                 { assert workflow.success },
                 // [ single_end, reads per file ]
                 // A BAM with no reads goes on as an empty single-end run instead of stopping the run.
-                { assert reads == [ unaligned: [false, [2000, 2000]], aligned: [false, [2000, 2000]], orphans: [false, [1900, 1900]], single: [true, [100]], empty: [true, [0]] ] },
+                { assert reads == [ unaligned: [false, [2000, 2000]], aligned: [false, [2000, 2000]], orphans: [false, [1900, 1900]], single: [true, [100]], empty: [true, [0]], empty_pe: [false, [0, 0]] ] },
                 // [ orphan files, orphan reads ]
-                { assert orphans == [ unaligned: [0, 0], aligned: [0, 0], orphans: [1, 100], single: [0, 0], empty: [0, 0] ] },
+                { assert orphans == [ unaligned: [0, 0], aligned: [0, 0], orphans: [1, 100], single: [0, 0], empty: [0, 0], empty_pe: [0, 0] ] },
                 // nf-test runs Nextflow with -quiet, so the warning is only in the run's log.
                 { assert new File("${outputDir}/../meta/nextflow.log").text.contains("BAM_TO_FASTQ: 'empty': the BAM ubam_pe.header_only.bam holds no primary reads; it continues as an empty single-end run.") },
+                { assert new File("${outputDir}/../meta/nextflow.log").text.contains("BAM_TO_FASTQ: 'empty_pe': the BAM ubam_pe.header_only.bam holds no primary reads; it continues as an empty paired-end run.") },
                 { assert snapshot(
                     workflow.out.reads.collect { item -> fastqSummary(item) }.sort { item -> item[0].id },
                     workflow.out.orphans.collect { item -> fastqSummary(item) }.sort { item -> item[0].id }
