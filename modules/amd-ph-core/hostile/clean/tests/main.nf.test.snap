@@ -21,10 +21,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-09T04:32:32.902786583",
+        "timestamp": "2026-12-09T10:38:52.771755097",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.4"
+            "nextflow": "26.04.6"
         }
     },
     "bowtie2 - fastq - single-end": {
@@ -46,10 +46,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-09T04:32:47.218315486",
+        "timestamp": "2026-12-09T10:39:02.171928676",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.4"
+            "nextflow": "26.04.6"
         }
     },
     "bowtie2 - fastq - paired-end - stub": {
@@ -113,7 +113,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-26T15:19:49.599937838",
+        "timestamp": "2026-12-09T10:39:27.46948207",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
