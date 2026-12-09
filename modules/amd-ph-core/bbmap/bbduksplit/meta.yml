@@ -1,11 +1,11 @@
-name: "bbmap_bbduk"
+name: "bbmap_bbduksplit"
 description: |
   Split reads into those that share a k-mer with a reference and those that do not.
 
-  Not a drop-in for nf-core/bbmap/bbduk despite sharing its process name. That
-  module is a trimmer: one output stream, a `.log`, and no way to keep what
-  matched. This one keeps both streams and writes `stats=`, which is the only
-  bbduk output MultiQC parses.
+  Not a drop-in for nf-core/bbmap/bbduk, which runs the same tool; it is named
+  bbduksplit so the two never collide. That module is a trimmer: one output
+  stream, a `.log`, and no way to keep what matched. This one keeps both streams
+  and writes `stats=`, which is the only bbduk output MultiQC parses.
 
   In this pipeline the reference is a ribosomal RNA panel and the product is the
   depleted stream, but nothing in the module is rRNA-specific: it is `bbduk.sh`

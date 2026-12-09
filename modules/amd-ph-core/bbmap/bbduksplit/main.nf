@@ -1,14 +1,14 @@
-process BBMAP_BBDUK {
+process BBMAP_BBDUKSPLIT {
     tag "${meta.id}"
     label 'process_medium'
 
-    // This is NOT a drop-in for nf-core/bbmap/bbduk, which has the same process
-    // name. That one is a trimmer: one output stream, a `.log`, no `ref=`-matched
-    // output and no `stats=`. This one splits the reads in two and keeps both,
+    // This is NOT a drop-in for nf-core/bbmap/bbduk, and is named bbduksplit
+    // (BBMAP_BBDUKSPLIT) so the two never collide. That one is a trimmer: one
+    // output stream, a `.log`, no `ref=`-matched output and no `stats=`. This one splits the reads in two and keeps both,
     // because the matched stream is the product of a depletion step as much as
     // the depleted one is -- and it writes the stats file, which is the only
-    // bbduk output MultiQC can actually parse. Installing both into one pipeline
-    // would collide on the process name; install this one.
+    // bbduk output MultiQC can actually parse. The distinct name lets both be
+    // installed in one pipeline.
     conda "${moduleDir}/environment.yml"
     // 40.05, and not an earlier 39.x build. 39.76 and 39.91 both carry a race in
     // the paired read streamer that aborts a run on two FASTQs:

@@ -67,7 +67,7 @@
                 ],
                 "7": [
                     [
-                        "BBMAP_BBDUK",
+                        "BBMAP_BBDUKSPLIT",
                         "bbduk",
                         "40.05"
                     ]
@@ -137,14 +137,14 @@
                 ],
                 "versions_bbduk": [
                     [
-                        "BBMAP_BBDUK",
+                        "BBMAP_BBDUKSPLIT",
                         "bbduk",
                         "40.05"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-11-18T12:38:13.101097378",
+        "timestamp": "2026-12-08T23:34:40.698225895",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -234,7 +234,7 @@
                 ],
                 "7": [
                     [
-                        "BBMAP_BBDUK",
+                        "BBMAP_BBDUKSPLIT",
                         "bbduk",
                         "40.05"
                     ]
@@ -310,14 +310,14 @@
                 ],
                 "versions_bbduk": [
                     [
-                        "BBMAP_BBDUK",
+                        "BBMAP_BBDUKSPLIT",
                         "bbduk",
                         "40.05"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-11-18T12:38:09.252191619",
+        "timestamp": "2026-12-08T23:34:37.159803148",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

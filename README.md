@@ -76,7 +76,7 @@ We use the `nf-core/tools` package with a custom `--git-remote` to manage module
 
 ### Host and rRNA removal
 
-- `bbmap/bbduk` - Split reads into those that share a k-mer with a reference and those that do not, keeping both streams and the match stats (not a drop-in for nf-core's trimmer of the same name)
+- `bbmap/bbduksplit` - Split reads into those that share a k-mer with a reference and those that do not, keeping both streams and the match stats (not a drop-in for nf-core's trimmer of the same name)
 - `deacon/filter` - Deplete host reads by minimizer matching against a deacon index
 - `deacon/index` - Build a deacon minimizer index from a FASTA
 - `hostess` - Remove host reads in a single alignment pass, optionally keeping the removed reads as a coordinate-sorted BAM
