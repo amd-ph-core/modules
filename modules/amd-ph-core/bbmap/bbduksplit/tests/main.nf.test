@@ -155,8 +155,8 @@ nextflow_process {
             def command = args_file.parent.resolve('.command.sh').readLines().findAll { line -> !line.trim().startsWith('printf') }.join('\n')
             assertAll(
                 { assert process.success },
-                { assert args_file.readLines() == ['bbduk\tk=25 hdist=1 mink=11'] },
-                { assert command =~ /k=25 \\\n\s*hdist=1\tmink=11 / }
+                { assert args_file.readLines() == ['bbduk\tk=25 hdist=1 mm=f'] },
+                { assert command =~ /k=25 \\\n\s*hdist=1\tmm=f / }
             )
         }
     }
