@@ -119,7 +119,8 @@ def main():
         heur = 0.0
         for f in read_table(a.alleles):
             # ref_name, pos, allele, count, total, freq, avg_q, conf, paired_ub, quality_ub, allele_type
-            if len(f) >= 11 and f[10] not in ("Consensus", "Majority", "Plurality") and f[2] != "-":
+            # An N-consensus row carries Frequency 'NA' (IRMA 1.4.0, SMA-276); it is not a minority.
+            if len(f) >= 11 and f[10] not in ("Consensus", "Majority", "Plurality") and f[2] != "-" and f[5] != "NA":
                 conf = float(f[7]) if f[7] not in ("", "NA") else 0.0
                 freq = float(f[5])
                 if conf == 0.0 and freq > heur:
@@ -155,6 +156,10 @@ def main():
             continue
         allele = f[2]
         if allele == "-" or allele == "N":
+            continue
+        # No SNV against an N consensus (SMA-276). call.py writes those rows with Frequency 'NA'; the N REF
+        # base below would also skip them, but say so explicitly rather than rely on it.
+        if f[5] == "NA":
             continue
         count, total = int(float(f[3])), int(float(f[4]))
         if count < min_count:
