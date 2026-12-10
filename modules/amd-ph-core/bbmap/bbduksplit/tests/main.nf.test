@@ -93,7 +93,10 @@ nextflow_process {
         }
     }
 
+    // Also checks that a non-default ext.args is recorded as run.
     test("sarscov2 - fastq - paired_end - dot-named mates arriving reversed are not swapped") {
+
+        config "./args.config"
 
         when {
             process {
@@ -115,12 +118,17 @@ nextflow_process {
             // A reversed pair would put mate 2's read names in the _1 outputs.
             def names_1 = path(process.out.matched[0][1][0]).linesGzip.findAll { line -> line.startsWith('@') }
             def names_2 = path(process.out.matched[0][1][1]).linesGzip.findAll { line -> line.startsWith('@') }
+            def args_file = path(process.out.args[0][1])
+            // The script minus the line that writes the args file.
+            def command = args_file.parent.resolve('.command.sh').readLines().findAll { line -> !line.trim().startsWith('printf') }.join('\n')
             assertAll(
                 { assert process.success },
                 { assert names_1.size() > 0 },
                 { assert names_2.size() > 0 },
                 { assert names_1.every { name -> name.endsWith('/1') } },
-                { assert names_2.every { name -> name.endsWith('/2') } }
+                { assert names_2.every { name -> name.endsWith('/2') } },
+                { assert args_file.readLines() == ['bbduk\tk=25 hdist=1'] },
+                { assert command =~ /(?m)^\s+k=25 hdist=1 \\$/ }
             )
         }
     }

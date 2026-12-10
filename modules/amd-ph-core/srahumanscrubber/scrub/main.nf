@@ -13,6 +13,7 @@ process SRAHUMANSCRUBBER_SCRUB {
     tuple val(meta), path("*.clean*.fq.gz")         , emit: fastq
     tuple val(meta), path("*.srahumanscrubber.json"), emit: json
     tuple val(meta), path("*.srahumanscrubber.log") , emit: log
+    tuple val(meta), path("*.args.txt")             , emit: args
     // With -r: the identified reads as they were before masking or removal.
     tuple val(meta), path("*.removed*.fq.gz")       , emit: removed, optional: true
     // scrub.sh has no --version. The bioconda wrapper names its install directory
@@ -55,6 +56,7 @@ process SRAHUMANSCRUBBER_SCRUB {
     def in_2     = meta.single_end ? '' : shellQuote(sorted_reads[1])
     def log_out  = shellQuote("${prefix}.srahumanscrubber.log")
     def json_out = shellQuote("${prefix}.srahumanscrubber.json")
+    def args_out = shellQuote("${prefix}.args.txt")
     def prepare_input
     def write_output
     if (meta.single_end) {
@@ -82,11 +84,15 @@ write_reads() {
     # input would otherwise be hidden by the paste after it.
     set -o pipefail
 
+    # ext.args as given: they are scrub.sh's options, which this module translates.
+    printf '%s\\t%s\\n' sra-human-scrubber ${shellQuote(args.trim())} > ${args_out}
+
     # BGZF when bgzip is present (as deacon/filter does), plain gzip otherwise.
     # The module's cdc-amd image and its conda environment both carry bgzip; the
     # gzip fallback is for a substituted image without it, such as the bare
     # sra-human-scrubber BioContainer.
     if command -v bgzip > /dev/null 2>&1; then
+        printf '%s\\t%s\\n' bgzip ${shellQuote(args2.trim())} >> ${args_out}
         compress() { bgzip ${args2} --threads ${task.cpus} -c; }
     else
         compress() { gzip -n -c; }
@@ -140,11 +146,17 @@ write_reads() {
 
     stub:
     def args    = task.ext.args ?: ''
+    def args2   = task.ext.args2 ?: ''
     def prefix  = task.ext.prefix ?: "${meta.id}"
     def mode    = args.tokenize().contains('-x') ? 'remove' : 'mask'
     def kinds   = args.tokenize().contains('-r') ? ['clean', 'removed'] : ['clean']
     def outputs = kinds.collectMany { kind -> meta.single_end ? ["${prefix}.${kind}.fq.gz"] : ["${prefix}.${kind}_1.fq.gz", "${prefix}.${kind}_2.fq.gz"] }
+    def args_out = shellQuote("${prefix}.args.txt")
     """
+    printf '%s\\t%s\\n' sra-human-scrubber ${shellQuote(args.trim())} > ${args_out}
+    if command -v bgzip > /dev/null 2>&1; then
+        printf '%s\\t%s\\n' bgzip ${shellQuote(args2.trim())} >> ${args_out}
+    fi
     for f in ${outputs.collect { o -> shellQuote(o) }.join(' ')}; do
         echo "" | gzip > "\$f"
     done

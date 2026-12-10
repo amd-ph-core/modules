@@ -83,10 +83,11 @@ nextflow_process {
     // Mates named s.R1/s.R2 and given in reverse order. Both names have the same
     // simpleName (`s`), so a sort on simpleName leaves them reversed and hostile
     // would read mate 2 as mate 1; sorting on the full name puts R1 first.
+    // Also checks that a non-default ext.args (bowtie2's default -N) is recorded as run.
     test("bowtie2 - fastq - paired-end - mates given in reverse order") {
         when {
             params {
-                module_args = ""
+                module_args = "--aligner-args '-N 0'"
             }
             process {
                 """
@@ -102,8 +103,16 @@ nextflow_process {
 
         then {
             def report = path(process.out.json[0][1]).json[0]
+            def args_file = path(process.out.args[0][1])
+            // The script minus the line that writes the args file.
+            def command = args_file.parent.resolve('.command.sh').readLines().findAll { line -> !line.trim().startsWith('printf') }.join('\n')
             assertAll(
                 { assert process.success },
+                { assert args_file.readLines() == ["hostile\t--aligner-args '-N 0' --aligner bowtie2 --reorder --airplane"] },
+                { assert command =~ /(?m)^\s+--aligner-args '-N 0' \\$/ },
+                { assert command =~ /(?m)^\s+--aligner bowtie2 \\$/ },
+                { assert command =~ /(?m)^\s+--reorder \\$/ },
+                { assert command =~ /(?m)^\s+--airplane \\$/ },
                 { assert report.fastq1_in_name == 's.R1.fastq.gz' },
                 { assert report.fastq2_in_name == 's.R2.fastq.gz' },
                 // The report names the renamed files the task emits (QQQ-34).
