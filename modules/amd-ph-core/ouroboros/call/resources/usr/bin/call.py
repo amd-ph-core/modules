@@ -114,8 +114,7 @@ sor_max = max(a.sor, 0.0)
 refchg_min_sf = max(a.refchg_min_sf, 0.0)
 
 
-# FIXME legacy perl logic: the whole numeric format (15 sig-figs, integers bare, 'NA' sentinel) only
-# exists to byte-match perl's default stringification. Drop for normal rounded output once parity ends.
+# FIXME (perl parity): this numeric format exists only to byte-match perl's stringification.
 # --- number formatting: integers bare, doubles to 15 significant digits ---
 def g(x):
     """Integers bare, doubles via %.15g; pass 'NA' through."""
@@ -373,9 +372,7 @@ def alla_row(p, base, count, total, freq, quality, confidence, paired_ub, qualit
     )
 
 
-# empirical-Bayes prior, fit once from this sample's whole minority-allele frequency spectrum (the
-# spectrum is dominated by error, so the prior self-calibrates near the error rate). Capped so a
-# junk-dominated spectrum can't teach a permissive prior. Only needed for --caller eb.
+# Empirical-Bayes prior, fit from this sample's minority-allele spectrum and capped. --caller eb only.
 eb_a0 = eb_b0 = None
 if caller == "eb":
     minor_freqs = []
@@ -395,15 +392,8 @@ if caller == "eb":
 
 
 for p in range(ref_len):
-    # FIXME legacy perl logic: plurality pick uses strict > so the first max-count base in iteration
-    # order wins ties (nondeterministic in perl), and the con_count=-1 sentinel yields degenerate
-    # arithmetic (e.g. con_quality=-33) at empty columns. Replace with an explicit deterministic tie
-    # rule and real "no coverage" handling once parity ends.
-    #
-    # No-coverage masking: a column with no reads emits 'N' (unknown base, full length preserved) rather
-    # than the legacy '.' sentinel. '-' is reserved for a genuine all-gap (deletion) column. amend_consensus
-    # strips '-' (a deletion shortens the consensus) but keeps 'N', so the amended consensus stays
-    # full-length and coordinate-anchored, with uncovered positions honestly marked unknown.
+    # FIXME (perl parity): strict > breaks plurality ties by iteration order; con_count=-1 is a sentinel.
+    # A column with no reads emits 'N' (length preserved); '-' is reserved for a real deletion.
     consensus = "N"
     con_count = -1
     total = 0
@@ -423,12 +413,7 @@ for p in range(ref_len):
     total -= cTable[p].get("N", 0)
     totals[p] = total
 
-    # Consensus reference-change guard: mutating the (consensus) reference base is tantamount to calling
-    # the variant, so a reference-CHANGING plurality base must clear the variant-calling strand bar.
-    # If the plurality differs from the reference and its allele is essentially single-stranded (a
-    # one-strand amplicon/primer artifact you wouldn't CALL), keep the reference base — the artifact
-    # then falls through to the minority-variant table below. No-op where plurality == ref, no strand
-    # data, or the gate is off. Real both-strand WGS variants pass (minor-strand frac ~0.5) -> parity.
+    # Keep the reference base when a reference-changing plurality allele is essentially one-stranded.
     if refchg_min_sf > 0 and con_count > 0 and p < len(ref_seq_u):
         rb = ref_seq_u[p]
         if consensus != rb and rb in "ACGT":
@@ -438,11 +423,7 @@ for p in range(ref_len):
                 consensus = rb  # decline the consensus mutation; keep the reference base
                 con_count = cTable[p].get(rb, 0)  # re-anchor freq/quality/classification on the ref base
 
-    # Depth floor on the CONSENSUS. min_total has always gated variant and indel calls, but never
-    # the plurality base, so a column with a single aligned read produced a called base. Exhaustive
-    # aligners place spurious reads in uncovered regions, and at depth 1-3 those became consensus:
-    # measured as 12 wrong bases in a 60 bp window that Sanger, viralrecon and three independent
-    # de novo contigs all agree on. 'N' here is the documented "unknown" marker and preserves length.
+    # Depth floor on the consensus base itself: below it, 'N'.
     if min_cons_depth > 0 and total < min_cons_depth and consensus != "-":
         consensus = "N"
 
@@ -581,11 +562,7 @@ for p in range(ref_len):
                     paired_ub = UB(PE, total)
                     quality_ub = UB(ee, total)
 
-                # FIXME legacy perl logic / open design concern: hFreq is AUTO_F's reporting floor —
-                # the highest minority freq within its per-base error estimate. It is a single GLOBAL,
-                # depth-blind scalar, so one shallow/noisy position can raise it for the whole segment.
-                # Flagged for revisit; resolution undecided (fixed -F, or a depth-aware/per-position
-                # floor). See lab-notebook 2026-06-16-auto-f-hfreq-global-floor-concern.
+                # FIXME: hFreq is a single depth-blind floor for the whole segment.
                 if base != "-" and freq <= ee and freq > hFreq:
                     hFreq = freq
                 if print_all:
@@ -638,9 +615,7 @@ for p in range(ref_len):
                     + "\n"
                 )
 
-            # FIXME legacy perl logic: this "any variant" branch re-derives ee/confidence/UBs already
-            # computed above purely to print sub-threshold alleles to allAlleles. Once allAlleles is
-            # produced by a single uniform per-allele pass, this duplicate path collapses.
+            # FIXME (perl parity): repeats the calculations above to print sub-threshold alleles.
             # any variant (only emitted to allAlleles when -P)
             elif print_all:
                 if base == "-":
@@ -663,10 +638,7 @@ covg.close()
 
 consensus_seq = "".join(consensus_seq_parts)
 
-# FIXME legacy perl logic: with -A this drops every called variant at or below the data-derived hFreq
-# floor (see the hFreq design-concern note above). Without -A the floor is just min_freq (-F). If
-# AUTO_F is dropped this loop reduces to "write every valid variant in sorted order". The sort key
-# (the rendered line text) is also a perl artifact — a real key would be (position, allele).
+# FIXME (perl parity): with -A this drops variants at or below hFreq; the sort key is the rendered line.
 for p in sorted(var_line):
     for base in sorted(var_line[p], key=lambda b: var_line[p][b]):
         # AUTO_F's depth-blind hFreq floor applies only to --caller fixed; the depth-adaptive
@@ -683,15 +655,10 @@ if alla is not None:
     alla.close()
 
 
-# FIXME legacy perl logic: insertion/deletion depth is computed by turning each read's full-length
-# alignment string into "start,stop" covered-range strings, bucketing them, then summing ranges that
-# span the indel. A plain interval/coverage structure (or a CIGAR-derived depth array) would replace
-# this string-encoding round-trip entirely once parity ends.
+# FIXME (perl parity): indel depth via "start,stop" range strings; an interval structure would do.
 # --- alignment coordinate support, for insertion/deletion depth ---
 def decode_aln(key):
-    # Inflate a compact "<start>:<body>" coordinate key (from var_call_stats) back to the full
-    # ref_len-padded string the legacy logic expects. Done one pattern at a time, so the persistent
-    # {pattern: count} table stays compact while this transient string is O(ref_len) and freed.
+    # Inflate a compact "<start>:<body>" key (from var_call_stats) to the full ref_len-padded string.
     s, _, body = key.partition(":")
     start = int(s)
     return "." * start + body + "." * (ref_len - start - len(body))
@@ -831,9 +798,7 @@ with open(prefix + "-deletions.txt", "w") as delv:
             )
 
 # --- phasing inputs (msgpack, read by phase.py) ---
-# FIXME legacy perl logic: phasing patterns are extracted by slicing each read's full-length alignment
-# string at the variant positions; phase.py then re-slices these by position index. A column matrix of
-# allele calls per read (positions x reads) would drop both string round-trips once parity ends.
+# FIXME (perl parity): patterns are sliced from full-length alignment strings.
 variant_count = sum(len(v) for v in variants.values())
 if variant_count > 1:
     with open(prefix + "-vars.msgpack", "wb") as fh:

@@ -1,20 +1,8 @@
 name: genotype_call
 description: |
-  Turn tabular BLAST hits into one genotype call per query.
-
-  Knows nothing about any pathogen. Whether a call is a "lineage", a "clade" or a "serotype" is
-  decided by the naming in the database that was searched, which is an input. The only judgement
-  this module makes is how much better the best subject is than the next-best DIFFERENT subject,
-  and whether that margin is large enough to commit to.
-
-  A typing database is dense on purpose, so the top two subjects are frequently close and a bare
-  argmax turns a coin-flip into a confident-looking answer. Every row therefore carries the
-  runner-up and the margin, and anything inside `tie_margin` is labelled `ambiguous`.
-
-  Multi-HSP hits are aggregated per (query, subject): bitscores are summed and aligned length is
-  summed over the UNION of query intervals so overlapping HSPs are not double-counted. Scoring only
-  the best HSP would under-report coverage and support for exactly the subjects that match best over
-  their full length.
+  Turn tabular BLAST hits into one genotype call per query. Each row carries the runner-up
+  subject and the margin; anything inside `tie_margin` is labelled `ambiguous`. Multi-HSP hits
+  are aggregated per (query, subject) over the union of query intervals.
 keywords:
   - genotype
   - typing

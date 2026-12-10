@@ -74,11 +74,7 @@ with open(a.sam) as fh:
         qint = [ord(c) for c in qual]  # raw Phred+33 ASCII value of each quality byte
         rpos = int(pos) - 1
         qpos = 0
-        # Each read's reference-coordinate alignment is the covered body ('.' for spliced/N, base/'-'
-        # for covered) bracketed by uncovered '.' before/after. We store only the COMPACT body keyed
-        # "<start>:<body>" (start = leading-uncovered count, body = leading/trailing dots stripped) — a
-        # lossless encoding of the old full ref_len-padded string, ~read-length not genome-length, so
-        # the {pattern: count} table no longer costs O(ref_len) per distinct read (the full-depth OOM).
+        # Store each read's alignment in the compact "<start>:<body>" form, not the ref_len-padded string.
         start = rpos
         body = []
         for m in CIGAR.finditer(cigar):

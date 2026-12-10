@@ -88,9 +88,7 @@ with open(a.blast) as fh:
         sstrand, bits = f[8], float(f[9])
         if length < a.min_len or pid < a.min_pid:
             continue
-        # BIN for this hit target, looked up from the reference FASTA's `bin=` deflines. The
-        # target is a record id (an accession in round 1, a bin-named refined ref later); deriving
-        # the bin by string surgery is the mistake that made nine bugs silent.
+        # The target's bin, from the reference FASTA's bin= deflines.
         tgt = bin_of(tgt, BINMAP)
         strands[rid][tgt].add(sstrand)
         nhsp[rid] += 1

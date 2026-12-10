@@ -1,14 +1,8 @@
 name: ouroboros_ampliconcall
 description: |
-  Reference-anchored, coverage-masked output for amplicon and patchy-coverage samples.
-  The iterative assembler force-extends a contiguous consensus across thin coverage and splices out
-  true-zero gaps, which loses genome coordinates — misleading for amplicon and RACE libraries with
-  uneven coverage and dropout. This maps the recruited reads to the gene's FULL panel record instead
-  and emits genome-anchored outputs: the island BAM at true depth, a full-length consensus that is a
-  real base where depth clears the threshold and N elsewhere, and a BED of the covered islands.
-  Honest by construction: it never bridges a gap it has no reads for, and never collapses one.
-  Reads are inflated first, because a pattern count understates depth and every threshold here is a
-  per-read depth.
+  Reference-anchored, coverage-masked output for amplicon and patchy-coverage samples. Maps the
+  recruited reads to the gene's full panel record and emits the BAM, a full-length consensus with N
+  where depth is below the threshold, and a BED of the covered islands.
 keywords:
   - amplicon
   - coverage

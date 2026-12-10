@@ -149,12 +149,7 @@ def identity_to_ref(sam_path, by_record, bin_name):
         return None, 0.0, set(), "", 0
     stats = {rid: {"called": 0, "matches": 0, "covered": set(), "cpos": set()} for rid in cands}
     save = pysam.set_verbosity(0)
-    # check_sq=False, and tolerate an unopenable SAM. A target whose consensus-vs-reference
-    # alignment produced nothing leaves a SAM with no @SQ lines, and pysam raises rather than
-    # yielding zero reads: "file has no sequences defined". This was latent until the panel lookup
-    # was keyed by bin instead of record id — before that `refseq` was always empty and the guard
-    # above returned first, so the SAM was never opened on ANY row. Fixing the lookup turned a
-    # silently-empty column into a crash that failed the whole GENOMEREPORT task for the sample.
+    # A consensus that aligned to nothing leaves a SAM with no @SQ lines, which pysam refuses.
     try:
         sf = pysam.AlignmentFile(sam_path, "r", check_sq=False)
     except (ValueError, OSError):
@@ -226,14 +221,8 @@ def main():
         # length of the variant the assembly actually matched; the bin's first record only as a
         # fallback when nothing aligned, so pct_called still has a denominator
         reflen = matched_len or len(refs.get(bin_name, ""))
-        # % called is how much of the REFERENCE carries a called base, taken THROUGH THE ALIGNMENT.
-        # Two ways to get this wrong, and we shipped both. Dividing by the consensus length reports
-        # every trimmed assembly as 100% complete — polish trims back to covered columns, so 16,552
-        # reads yielding 72 bp of a 4,458 bp M segment read as "100.0% called". Dividing by the
-        # reference length instead fixes that but is not bounded by it, because insertions add
-        # consensus bases belonging to no reference position: a 6,966-called consensus over a 6,882
-        # bp reference reported 101.2%. Only the alignment answers the actual question. Fall back to
-        # the naive fraction when there is no SAM or no reference to align against.
+        # % called: reference positions with a called base, through the alignment. Fall back to the
+        # naive fraction without a SAM or a reference.
         if reflen and called_ref_pos:
             pct_called = 100.0 * len(called_ref_pos) / reflen
         else:

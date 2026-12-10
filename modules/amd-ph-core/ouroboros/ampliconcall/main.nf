@@ -1,18 +1,6 @@
-// OUROBOROS_AMPLICONCALL — reference-anchored, coverage-masked output for amplicon and patchy-coverage
-// samples.
-//
-// The iterative assembler force-extends a contiguous consensus across thin (1-4x) amplicon coverage and
-// splices out true-zero gaps, which loses genome coordinates. For amplicon and RACE libraries — uneven
-// coverage, dropout regions — that is misleading. This instead maps the recruited reads to the gene's
-// FULL panel reference and emits, anchored to genome coordinates:
-//   <gene>.amplicon.bam(.bai)      reads vs the full reference: the island view, at true depth
-//   <gene>.amplicon.consensus.fa   full-length consensus: a base where depth >= min_depth, else N
-//   <gene>.amplicon.islands.bed    intervals with depth >= min_depth (the covered islands)
-//
-// Honest by construction: it never bridges a gap it has no reads for, and never collapses one.
-//
-// The reads are INFLATED here rather than used as patterns, because a pattern count understates depth
-// and every threshold below is a per-read depth.
+// OUROBOROS_AMPLICONCALL: reference-anchored, coverage-masked output for amplicon and
+// patchy-coverage samples. Maps the recruited reads to the gene's full panel reference and emits
+// the BAM, a consensus with N below min_depth, and the covered islands as BED.
 
 process OUROBOROS_AMPLICONCALL {
     tag "${meta.id}_${gene}"
@@ -42,13 +30,7 @@ process OUROBOROS_AMPLICONCALL {
     cat ${reads} > ${gene}_all.fa
     irma-core xflate --inflate ${deflation_index} ${gene}_all.fa > ${gene}.fastq
 
-    # The FULL-length panel record for this gene: the genome-coordinate anchor. The record ID is the
-    # gene/bin label, which is what makes reference-framed reporting possible downstream (ADR-0014).
-    # Match on the BIN, read from the defline's `bin=` tag. Record ids are accessions, so comparing
-    # an id against a gene name never matches; a record with no `bin=` tag is its own bin, which is
-    # what the refined per-gene references the gather loop writes need. This previously compared a
-    # `{Sxx}`-suffixed id against the gene, emitted an EMPTY .ref and still exited 0 — the failure
-    # only surfaced downstream in STITCH.
+    # The gene's full-length panel record, matched on the defline's bin= tag (no tag: its own bin).
     awk -v g="${gene}" '/^>/{ n=split(substr(\$0,2),a," "); b=a[1];
                               for(i=2;i<=n;i++) if(a[i] ~ /^bin=/) b=substr(a[i],5);
                               p=(b==g) } p' ${refs} > ${gene}.ref

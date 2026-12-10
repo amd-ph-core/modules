@@ -161,9 +161,7 @@ def main():
 
     families = {v.lower(): k for k, v in read_bin_manifest(a.bin_manifest).items()}
     if not families:
-        # An empty manifest means tier 1 opened no bins at all. That is a real possibility on a
-        # library with no viral content, and it is not an error -- but enrichment has nowhere to
-        # put anything, so say so rather than emit silence.
+        # No tier-1 bins (e.g. no viral content): not an error, but say so.
         print("no tier-1 bins in manifest; all residual reads stay residual", file=sys.stderr)
 
     mm, controls = load_mmseqs(a.mmseqs_hits, set(families))
@@ -214,14 +212,11 @@ def main():
             write_fastq(recs, outdir / f"taxid_{taxid}_{fam}_enriched_R{mate}.fastq.gz")
         write_fastq(leftover, f"{a.prefix}.residual_{mate}.fastq.gz")
 
-    # `_cross_mapped` is a breakdown OF `_residual`, not a sibling of it, so it must not be
-    # summed into the total -- doing so reported 10 mates for an 8-mate input.
+    # `_cross_mapped` is a breakdown of `_residual`, so it is not summed.
     enriched_total = sum(v for k, v in counts.items() if not k.startswith("_"))
     with open(f"{a.prefix}.assignment_report.tsv", "w") as fh:
         fh.write("metric\\tvalue\\n")
-        # Every count here is MATES, not fragments. The loop walks each mate file, so a paired
-        # sample reports twice its fragment count; naming the unit in the metric avoids the
-        # reader having to know that. Fragment-level counts live in kraken2's own bins.tsv.
+        # Counts are mates, not fragments.
         fh.write(f"residual_mates_in\\t{enriched_total + counts['_residual']}\\n")
         fh.write(f"enriched_mates_into_bins\\t{enriched_total}\\n")
         fh.write(f"held_cross_mapped_mates\\t{counts['_cross_mapped']}\\n")
@@ -241,16 +236,8 @@ def main():
 
 
 # ---------------------------------------------------------------------------------------------
-# Nextflow `template` entry point.
-#
-# This file is used two ways on purpose. Nextflow interpolates the placeholder references below
-# and runs it with no arguments; a developer or a test can run the very same file with real
-# CLI flags. The injection fires only when argv is empty, so the standalone path is unaffected
-# and the policy code above has exactly one copy.
-#
-# Only PROCESS-level references may appear here. Variables declared with `def` in the process
-# script block are not part of a template's binding, so everything the script needs is either
-# a process input, something off `task`, or derived here in Python.
+# Nextflow `template` entry point: with no arguments, argv is built from the process inputs;
+# with arguments, the script runs standalone. Only process-level references are bound here.
 if __name__ == "__main__":
     import shlex
 
@@ -258,11 +245,7 @@ if __name__ == "__main__":
         prefix = "${task.ext.prefix}" if "${task.ext.prefix}" != "null" else "${meta.id}"
         single_end = "${meta.single_end}" == "true"
 
-        # The residual mates are globbed rather than interpolated from the `residual` input,
-        # because interpolating a Groovy List yields its toString -- `[a.gz, b.gz]` -- and
-        # parsing that back is worse than globbing. Globbing is safe here in a way it was not
-        # in BINMAN_RESIDUAL: the producer is BINMAN_RESIDUAL itself and its names are fixed,
-        # and the count is asserted against meta.single_end below rather than assumed.
+        # Globbed: interpolating a Groovy List gives its toString. The count is checked below.
         res = sorted(pathlib.Path(".").glob("*.residual_pool_*.fastq.gz"))
         want = 1 if single_end else 2
         if len(res) != want:
@@ -275,9 +258,7 @@ if __name__ == "__main__":
         if not single_end:
             argv += ["--residual-2", str(res[1])]
 
-        # An absent optional input interpolates to an empty string. Omitting the flag entirely
-        # is not the same as passing an empty path: a disabled tier must not look like a tier
-        # that ran and found nothing.
+        # An absent optional input interpolates to "": omit its flag, so the tier reads as disabled.
         for flag, value in (
             ("--mmseqs-hits", "${mmseqs_hits}"),
             ("--rammap-paf", "${rammap_paf}"),
@@ -288,20 +269,14 @@ if __name__ == "__main__":
 
         argv += ["--prefix", prefix, "--outdir", "enriched"]
 
-        # Thresholds and the cross-mapping policy arrive through ext.args rather than `params`.
-        # A module in a shared repo cannot read pipeline params -- a consumer that has never
-        # heard of `params.rammap_min_identity` would fail at script evaluation time.
+        # Thresholds and the cross-mapping policy arrive through ext.args.
         extra = "${task.ext.args}"
         if extra and extra != "null":
             argv += shlex.split(extra)
 
         sys.argv += argv
 
-    # `eval` outputs are rejected on a non-Bash interpreter -- "Process output of type 'eval'
-    # is only allowed with Bash process scripts" -- so a template module reports its versions
-    # by writing the file and declaring it on the topic line. It is written BEFORE main() runs:
-    # a declared output that is missing because the tool exited non-zero turns one failure into
-    # two, and the second one hides the first.
+    # Written before main() runs, so a failure is not hidden behind a missing versions.yml.
     import platform
 
     with open("versions.yml", "w", encoding="utf-8") as fh:

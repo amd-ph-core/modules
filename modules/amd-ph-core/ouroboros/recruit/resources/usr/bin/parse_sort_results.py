@@ -175,9 +175,7 @@ ap.add_argument(
 )
 a = ap.parse_args()
 
-# per-target reference length (first record per gene id), for the coverage-based secondary keep
-# per-target reference length, keyed by BIN. The bin comes from the defline's `bin=` tag via
-# load_bin_map, never from parsing the record id — see that function for why.
+# Per-target reference length, keyed by bin (from the defline's bin= tag).
 BINMAP = load_bin_map(a.ref_fasta) if a.ref_fasta else {}
 reflen = {}
 if a.ref_fasta:
@@ -200,9 +198,7 @@ min_rc = a.min_read_count if a.min_read_count and a.min_read_count >= 1 else 1
 min_rp = a.min_read_patterns if a.min_read_patterns and a.min_read_patterns >= 1 else 1
 
 ANNO = re.compile(r"^([^{]+)\{[^}]*\}$")
-# Deflated pattern IDs are "C<id>%<reads>" (e.g. C1%2). The trailing "%" the old pattern required
-# never appears, so this never matched and every read count silently fell back to the PATTERN count
-# -- understating recruited reads ~2x, and with it the --secondary-min-depth coverage estimate.
+# Deflated pattern IDs are "C<id>%<reads>" (e.g. C1%2).
 CPCT = re.compile(r"C\d+%(\d+)")
 
 
@@ -262,11 +258,8 @@ if a.pattern_list:
     pl = a.pattern_list.replace(" ", "").replace(";", ",").replace("/", "|")
     patterns = pl.split(",")
     if len(patterns) == 1 and patterns[0] == "__ALL__":
-        # all genes one group -> keep the single best (genes[0]), plus any secondary that is "real" so a
-        # co-infecting / contaminating panel target gets its own assembly instead of being discarded.
-        # Preferred test: COVERAGE of the secondary's OWN reference (invariant to primary depth) — keep it
-        # when reads*read_len/ref_len >= --secondary-min-depth. Falls back to the fraction-of-primary gate
-        # (--secondary-frac) when depth inputs are absent; else single-best only.
+        # One group: keep the best gene plus any real secondary target, judged by coverage of its own
+        # reference (--secondary-min-depth), else by fraction of the primary (--secondary-frac).
         depth_gate = a.secondary_min_depth > 0 and a.read_len > 0
         for g in genes[1:]:
             if depth_gate:
@@ -327,10 +320,7 @@ def measure_targets(path, fmt, min_len, min_pid, lengths):
             continue
         if 100.0 * matches / block < min_pid:
             continue
-        # Hit targets are RECORD ids (accessions in round 1, bin-named refined refs later);
-        # `lengths` is keyed by BIN. Round 1 previously missed every lookup here, so nothing was
-        # measured and --collapse-group silently found fewer than two candidates — collapsing only
-        # ever pooled the round-2 carry residual. The map makes that a hard error instead.
+        # Hit targets are record ids; lengths is keyed by bin.
         target = bin_of(target, BINMAP)
         ref_len = lengths.get(target)
         if not ref_len:
@@ -371,10 +361,7 @@ if a.collapse_group:
         breadth = {g: measured[g][0] for g in cands}
         depth = {g: measured[g][1] for g in cands}
         ident = {g: measured[g][2] for g in cands}
-        # Highest IDENTITY wins, among candidates that cover enough of themselves to be judged.
-        # Breadth is the eligibility floor, not the ranking key — see measure_targets. The floor
-        # stops a short, highly conserved fragment out-scoring a reference the reads genuinely
-        # span; it is relative to the best-covered candidate so it adapts to shallow samples.
+        # Highest identity wins among candidates whose breadth clears a floor relative to the best.
         floor = max(breadth.values()) * a.collapse_min_breadth_frac
         eligible = [g for g in cands if breadth[g] >= floor] or list(cands)
         winner = max(eligible, key=lambda g: (ident[g], breadth[g], depth[g], g))
@@ -396,12 +383,7 @@ if a.collapse_group:
         # organism's reads into whichever bin survives.
         hold = bool(suspects) and a.collapse_on_suspect == "skip"
         if not hold:
-            # POOL FIRST, THEN GATE. Collapsing hands the group's whole read pool to the winner, so
-            # the winner must be judged on that pooled total — not waved through. Setting
-            # valid[winner] = 1 unconditionally resurrected bins the secondary depth gate had
-            # already, correctly, rejected: 10G_S7 reported a "lacrosseense_S genome" built from
-            # FOUR reads beside a complete Jamestown Canyon genome at 1.1M reads per segment,
-            # because the collapse block runs after the gate and overrode it.
+            # Pool first, then gate: the winner is judged on the group's pooled reads.
             pooled = sum(rcounts.get(g, 0) for g in cands)
             rl = reflen.get(winner)
             if a.secondary_min_depth > 0 and a.read_len > 0 and rl:

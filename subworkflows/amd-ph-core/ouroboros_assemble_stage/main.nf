@@ -3,15 +3,8 @@
 //
 // OUROBOROS_ASSEMBLE_STAGE — the polish-and-call half of the pipeline, as a self-contained stage.
 //
-// Consumes the gather -> assemble boundary (per gene: sorted reads, refined reference, deflation index)
-// plus the panel reference set, and runs OUROBOROS_ASSEMBLE followed by the two-way stitch gate.
-// This is the per-bin unit: one invocation is one bin's independent recursion.
-//
-// The stitch gate exists so the reference-anchored read mapping runs ONLY where it can change the
-// output. A gene needs the full reads-on-reference path when amplicon mode is on or when assembly
-// folded an indel; otherwise the amended consensus already IS the stitch result and is relabelled
-// rather than recomputed. That is the difference between mapping every gene's reads a second time and
-// mapping almost none of them.
+// Runs OUROBOROS_ASSEMBLE for one bin, then the stitch gate: the reads-on-reference path runs only
+// in amplicon mode or when assembly folded an indel; otherwise the amended consensus is relabelled.
 //
 
 include { OUROBOROS_ASSEMBLE     } from '../ouroboros_assemble/main'
@@ -73,9 +66,7 @@ workflow OUROBOROS_ASSEMBLE_STAGE {
             OUROBOROS_STITCH( ch_stitch_in, amplicon_min_depth )
             ch_stitched = OUROBOROS_STITCH.out.stitched
 
-            // A full-length clean gene's stitched output is byte-identical to its amended consensus, so
-            // it is relabelled rather than recomputed. Emitted as its own channel for the caller to
-            // publish — a subworkflow should not reach for params.outdir to publish on its own.
+            // A full-length clean gene's stitched output equals its amended consensus, so it is relabelled.
             ch_relabelled = OUROBOROS_ASSEMBLE.out.amended.join( ch_relabel_genes, by: [0, 1] )
 
             // Reference-pinned consensus per gene = stitched (routed genes) + amended (relabelled genes).

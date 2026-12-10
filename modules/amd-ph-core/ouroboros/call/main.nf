@@ -1,13 +1,6 @@
-// OUROBOROS_CALL — terminal variant calling and consensus from the converged reference and its SAM.
-//
-// The non-iterated back half of assembly: BAM; on the paired path irma-core merge-sam, then
-// var_call_stats and call; phasing when there are more than two variants; amended consensus; VCF.
-// One process per gene, so segments call in parallel.
-//
-// NOTE (ADR-0014): the VCF produced here is in the ASSEMBLED CONSENSUS frame, so it reports only
-// within-sample (minority / subclonal) variation. Fixed differences from the panel record are absent
-// by construction, because reference refinement moved the reference onto them before calling.
-// Reference-framed reporting is a separate, additive step.
+// OUROBOROS_CALL: variant calling and consensus from the converged reference and its SAM, one
+// gene per task. The VCF is in the assembled-consensus frame, so it holds only within-sample
+// (minority) variation.
 
 process OUROBOROS_CALL {
     tag "${meta.id}_${gene}"
@@ -60,19 +53,8 @@ process OUROBOROS_CALL {
     def seg_opt   = seg_numbers ? "--seg ${seg_numbers}" : ''
     // Header numbering applies only when the panel is NOT sort-grouped, i.e. non-segmented.
     def h_opt     = sort_groups ? '' : '--fa-header-suffix'
-    // Opt-in indel folding: fold called indels into the amended consensus so it reflects real length
-    // changes (N still means missing). Off by default, because IRMA routes indels to the VCF and keeps
-    // the amended consensus length-locked; folding here would diverge the NM=0 parity baseline.
-    // Extra flags for call.py ONLY -- deliberately NOT folded into CALL_OPTS, which is shared
-    // with generate_vcf.py, whose argparse rejects them. This is where
-    // `--min-consensus-depth N` now goes.
-    //
-    // Carried in `ext.args` rather than a bespoke `ext.min_consensus_depth`, which nf-core lint
-    // rejects: `main_nf_ext_key` permits only args/args<N>/prefix/prefix2/use_gpu, and a
-    // module-repo rule cannot be waived. Nothing in this repo or in the ouroboros pipeline ever
-    // set the old key, so it always fell back to 0 and the flag was never emitted -- the rename
-    // changes no current behaviour. Callers wanting the floor now pass
-    // `ext.args = '--min-consensus-depth 1'`.
+    // ext.args: extra flags for call.py only, such as --min-consensus-depth.
+    // amend_indels folds called indels into the amended consensus (off by default, as in IRMA).
     def args = task.ext.args ? "${task.ext.args} " : ''
     def indel_opt = amend_indels ? "--deletion-file ${gene}-deletions.txt --insertion-file ${gene}-insertions.txt" : ''
     """
@@ -117,8 +99,7 @@ process OUROBOROS_CALL {
         generate_vcf.py \$CALL_OPTS ${gene}.fasta ${gene}-allAlleles.txt ${gene}-insertions.txt ${gene}-deletions.txt --out ${gene}.vcf
     fi
 
-    # Amended sequence length (0 if none). The stitch gate downstream relabels amended -> stitched only
-    # when the amended consensus already spans the full panel reference, so it needs this as a value.
+    # Amended length (0 if none), which the stitch gate downstream needs as a value.
     if ls amended_consensus/*.fa >/dev/null 2>&1; then
         AMENDED_LEN=\$(grep -hv '^>' amended_consensus/*.fa | tr -d '\\n\\r' | wc -c)
     else

@@ -9,14 +9,6 @@
 //   OUROBOROS_ASSEMBLE_STAGE  per BIN    — polishes and calls each bin independently
 //   OUROBOROS_GENOMEREPORT    per SAMPLE — compares every genome of a sample against every other
 //
-// The middle stage is a plain scatter: OUROBOROS_GATHER emits one row per bin, and each becomes its own
-// task that converges on its own schedule. The genomes screen has to come back to per-sample because it
-// is inherently cross-bin — a contaminant is only identifiable relative to the sample's other genomes —
-// so it waits on all of a sample's bins via groupTuple.
-//
-// Both loops turn inside their tasks. Nothing here iterates, and no state is written to disk between
-// stages: the gather → assemble boundary travels as a channel.
-//
 
 include { OUROBOROS_GATHER         } from '../ouroboros_gather/main'
 include { OUROBOROS_ASSEMBLE_STAGE } from '../ouroboros_assemble_stage/main'
@@ -59,7 +51,6 @@ workflow OUROBOROS {
 
     // ── genomes / contamination screen, back to one task per sample ──
     // Cross-bin by nature, so it gathers every bin's ref-pinned consensus for a sample before running.
-    // groupTuple is safe here: these channels close normally, unlike inside a loop.
     ch_genome_report_in = OUROBOROS_ASSEMBLE_STAGE.out.refpinned
         .map { meta, _gene, fa -> [ meta, fa ] }
         .groupTuple()

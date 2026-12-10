@@ -1,13 +1,9 @@
 name: ouroboros_call
 description: |
-  Terminal variant calling and consensus from a converged reference and its SAM.
+  Terminal variant calling and consensus from a converged reference and its SAM, one gene per task.
   Produces the sorted BAM, the pileup and variant tables, phasing matrices when there are more than two
-  variants, the amended consensus, and a VCF. On paired data the mate pairs are merged before the
-  pileup, while the BAM stays on the raw SAM. One process per gene, so segments call in parallel.
-  Note that the VCF is written in the ASSEMBLED CONSENSUS frame, so it reports within-sample (minority
-  and subclonal) variation only. Fixed differences from the panel reference are absent by construction,
-  because reference refinement moved the reference onto them before calling; reporting those is a
-  separate, additive step.
+  variants, the amended consensus, and a VCF. The VCF is in the assembled-consensus frame, so it
+  reports within-sample (minority) variation only.
 keywords:
   - variant-calling
   - consensus

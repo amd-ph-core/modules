@@ -2,19 +2,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
 name: "ouroboros_assemble"
 description: |
-  Polish and call every bin, one task per bin.
-  The polish loop turns inside OUROBOROS_POLISH, so this subworkflow holds no loop mechanics: no
-  .recurse(), no bundled per-sample state, no bounded groupTuple re-aggregation, and no
-  nextflow.preview.recursion. Each input row is one bin, and bins are an ordinary scatter that run
-  concurrently and converge independently.
-  What that removes was all workaround. .recurse() is value-channel only, so the previous design
-  bundled every gene of a sample into ONE recursion state, fanned out per gene each round, and
-  re-aggregated under a bounded groupKey — which forced a round barrier where every bin waited on the
-  slowest bin at every iteration. A skip-converged filter was then added so a converged bin would stop
-  re-aligning against an identical reference, a workaround for a barrier that only existed because of
-  the bundling. With one task per bin none of it is needed.
-  Settings arrive as Maps rather than roughly twenty-six positional values, and required keys are
-  validated on entry so a typo fails loudly here instead of surfacing as a null inside a task script.
+  Polish and call every bin, one task per bin. Settings arrive as Maps whose required keys are
+  validated on entry.
 keywords:
   - assembly
   - polishing

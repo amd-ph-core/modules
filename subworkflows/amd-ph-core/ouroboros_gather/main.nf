@@ -3,23 +3,9 @@
 //
 // OUROBOROS_GATHER — the recruit/refine half of the pipeline, and the boundary it hands to assembly.
 //
-// The recruit loop turns INSIDE OUROBOROS_RECRUIT, one task per sample, so this subworkflow contains no
-// loop mechanics at all: no topic, no `until`, no `.recurse()`. Samples are an ordinary scatter and
-// converge independently.
-//
-// That is a correctness requirement, not a simplification. `until` closes the channel rather than
-// dropping the matching item, so a topic feedback loop truncates every other sample the moment the
-// first one converges — silently, because truncated recruitment merely yields a short reference.
-// `filter` deadlocks instead, and `.recurse()` is value-channel only. See the notebook finding
-// "until truncates per-bin scatter" and ADR-0013.
-//
-// What remains here is channel shaping: collect the loop's per-round artifacts into the gather ->
-// assemble BOUNDARY — per gene, the sorted reads across all rounds, the HIGHEST-round refined
-// reference, and the deflation index. That is the contract one assemble unit consumes, which is what
-// lets assembly scatter per bin.
-//
-// (pirma split this across gather_recurse and gather_stage. The latter called no modules of its own —
-// it only reshaped channels — so the two are merged rather than preserved as an indirection.)
+// The recruit loop turns inside OUROBOROS_RECRUIT, one task per sample. This subworkflow shapes its
+// per-round output into one row per bin: the sorted reads across all rounds, the highest-round
+// reference, and the deflation index.
 //
 
 include { OUROBOROS_RECRUIT } from '../../../modules/amd-ph-core/ouroboros/recruit/main'

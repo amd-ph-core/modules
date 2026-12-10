@@ -1,45 +1,10 @@
-// Build the residual pool that tiers 2 and 3 search.
-//
-// The residual is two streams because kraken2-hunter emits it as two, and that split is a
-// property of the patch rather than a choice: its bin writer sits inside `if (call)`, so a read
-// kraken2 could not classify never reaches the writer and leaves via --unclassified-out, while
-// a read whose LCA sits above the bin rank does reach it and lands in the unresolved bin. Both
-// are "classified into no family bin", which is what the enrichment tiers operate on.
-//
-// Measured proportions on an rRNA-depleted wastewater library: the unclassified stream is 72.4%
-// of the depleted library and the unresolved bin is 0.19%. The LCA bin being nearly empty is
-// itself the finding that made "kraken2 family bin plus LCA bin" indistinguishable from "kraken2
-// family bin" -- but those reads are still placeable, so they are kept.
-//
-// This module does NOT glob for its inputs, and that is a correction rather than a style
-// preference. An earlier version assembled each mate with a shell glob, and the two producers
-// do not share a naming convention: the bin writer emits `unresolved_family_R1.fastq.gz` for
-// paired input but `unresolved_family.fastq.gz` for single, while kraken2 substitutes `#` with
-// `_1`/`_2` rather than `1`/`2`. Two of the four combinations missed, so the pool was built from
-// one stream instead of two and still looked plausible -- 182 reads for a sample whose
-// unresolved bin held exactly 182. Using the staged inputs directly removes the guesswork, and
-// the read-count assertion below turns any remaining mismatch into a failure instead of a
-// quietly truncated pool.
-// A note on the comment inside the declared-outputs section below, because it has now cost two
-// rounds of debugging: nf-core's linter parses COMMENT lines in that section as if they were
-// declarations, so a comment there must not contain any of the block keywords. Writing the
-// channel-topic keyword in backticks registered a phantom topic named `versions`` -- trailing
-// backtick included -- which failed correct_meta_topics, and `--fix` then wrote that broken name
-// into meta.yml as a real key rather than reporting it. Replacing it with prose that happened to
-// mention the outputs keyword was worse: the parser took it as the start of a new section and
-// found zero topics and one output. Explanations therefore live out here, where nothing parses
-// them, and the comment in there says nothing.
-//
-// The version is reported on the versions channel topic, which is what nf-core 4.x collects. A
-// legacy versions.yml emit alongside it would trip main_nf_version_topic, which compares counts.
+// Build the residual pool that tiers 2 and 3 search: kraken2's unclassified reads plus the
+// unresolved bin (reads classified above the bin rank).
 process BINMAN_RESIDUAL {
 
     tag "${meta.id}"
     label 'process_low'
 
-    // Public, and deliberately not the `cdc-amd/ubuntu` mirror this module used while it lived
-    // in the binman pipeline. All it needs is cat, gzip and wc, so a module offered to other
-    // pipelines has no reason to require access to our registry.
     container 'quay.io/nf-core/ubuntu:24.04'
 
     input:
@@ -47,7 +12,6 @@ process BINMAN_RESIDUAL {
 
     output:
     tuple val(meta), path("${meta.id}.residual_pool_*.fastq.gz"), emit: residual
-    // See the note above the process about what may be written here.
     tuple val("${task.process}"), val('gzip'), eval("gzip --version | sed -n '1s/.* //p'"), emit: versions_gzip, topic: versions
 
     when:
@@ -56,10 +20,7 @@ process BINMAN_RESIDUAL {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
     def n_mates = meta.single_end ? 1 : 2
-    // Each group arrives as [] when absent, a bare Path when it staged one file, or a List when
-    // it staged several. Normalising through [x].flatten() is required, not defensive: a bare
-    // java.nio.file.Path is Iterable over its own name SEGMENTS, so calling .sort{} on one
-    // returns the path components rather than a one-element list.
+    // [x].flatten(): a bare Path is Iterable over its name segments.
     def unres = [unresolved].flatten().findAll { it }.sort { it.name }
     def unc = [unclassified].flatten().findAll { it }.sort { it.name }
     // A group may legitimately be absent -- a library with an empty unresolved bin is normal.
@@ -91,15 +52,12 @@ process BINMAN_RESIDUAL {
 
     ${parts}
 
-    # Concatenated gzip members form a valid gzip stream, so no recompression is needed. Verify
-    # that rather than assume it.
+    # Concatenated gzip members are a valid gzip stream; verify it.
     for f in ${prefix}.residual_pool_*.fastq.gz; do
         gzip -t "\$f"
     done
 
-    # Account for every input read. A glob or a name mismatch that silently contributes nothing
-    # is the failure mode this module already had once, and it produced numbers that looked
-    # entirely reasonable. Comparing mate-1 line counts makes that unmissable.
+    # Account for every input read.
     want=\$(zcat ${inputs_m1} | wc -l)
     got=\$(zcat ${prefix}.residual_pool_1.fastq.gz | wc -l)
     if [ "\$want" -ne "\$got" ]; then

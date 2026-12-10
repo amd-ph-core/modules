@@ -1,15 +1,6 @@
-// OUROBOROS_STITCH — place the deep assembled consensus into the full reference coordinate frame.
-//
-// Iterative assembly produces high-quality calls but TRIMS uncovered columns, so its consensus is
-// shorter than the reference and carries no genome coordinates. This projects those calls back onto the
-// full panel record, distinguishing three cases that a naive projection would conflate:
-//   base   where the assembly aligned one
-//   N      where the assembly never spanned, OR an assembly gap whose read depth is below min_depth
-//          (a dropout: we do not know what is there)
-//   '-'    where an assembly gap IS covered (a real deletion: we know something is missing)
-//
-// That N-versus-dash distinction is the point. Reuses the reads-on-full-reference BAM and record that
-// OUROBOROS_AMPLICONCALL already built rather than remapping.
+// OUROBOROS_STITCH: place the assembled consensus into the full reference frame: a base where the
+// assembly aligned; N where it never spanned or a gap is below min_depth; '-' where a gap is
+// covered (a real deletion). Reuses OUROBOROS_AMPLICONCALL's BAM and reference.
 
 process OUROBOROS_STITCH {
     tag "${meta.id}_${gene}"

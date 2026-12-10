@@ -1,14 +1,8 @@
 name: ouroboros_stitch
 description: |
-  Place the deep assembled consensus into the full reference coordinate frame.
-  Iterative assembly produces high-quality calls but trims uncovered columns, so its consensus is
-  shorter than the reference and carries no genome coordinates. This projects those calls back onto the
-  full panel record while keeping three cases distinct that a naive projection would conflate: a real
-  base where the assembly aligned one; N where the assembly never spanned, or where an assembly gap has
-  read depth below the threshold (a dropout — we do not know what is there); and a dash where an
-  assembly gap IS covered (a real deletion — we know something is missing). That N-versus-dash
-  distinction is the reason this module exists. Reuses the reads-on-reference BAM and record that
-  OUROBOROS_AMPLICONCALL already built rather than remapping.
+  Place the assembled consensus into the full reference coordinate frame: a base where the assembly
+  aligned one; N where it never spanned or a gap's depth is below the threshold; and a dash where a
+  gap is covered (a real deletion). Reuses OUROBOROS_AMPLICONCALL's BAM and record.
 keywords:
   - consensus
   - coordinates

@@ -1,32 +1,7 @@
-// OUROBOROS_RECRUIT — the whole recruit/refine loop for ONE sample, in ONE task.
-//
-// Each round is MATCH -> SORT -> per-gene ALIGN+REFINE -> convergence close, and the loop turns inside
-// the task until the reference stops moving, nothing is left to recruit, or max_rounds is reached.
-//
-// Why the loop is in here rather than in the workflow
-// ---------------------------------------------------
-// Nextflow's in-workflow iteration options all fail once more than one item is in flight:
-//
-//   * topic feedback + `until` — `until` CLOSES the channel rather than dropping the matching item, so
-//     the first sample to converge truncates the loop of every other sample still running. Silently:
-//     truncated recruitment yields a short reference, then a bad assembly, with no error anywhere.
-//   * topic feedback + `filter` — drops items individually, but the topic never closes, so it deadlocks.
-//   * `.recurse()` — value-channel only, which forces every bin of a sample into one bundled state.
-//
-// The remaining alternative was to serialise each bin's boundary to a directory and dispatch a separate
-// `nextflow run` per bundle. That works, but it makes the filesystem the channel and writes the read
-// data twice.
-//
-// Looping in-task avoids all of it: per-sample independence (and, downstream, per-bin) becomes an
-// ordinary Nextflow scatter of one task each, and no state touches disk between rounds.
-//
-// It also lands ADR-0013 from the other direction: across 34 traced samples R1 was 97.3% of gather
-// compute, while all 43 tail tasks combined did 25.5 s of work and waited 8-34x longer than they
-// worked. Those task boundaries bought nothing.
-//
-// Observability: per-round recruitment counts and timings are emitted as DATA (sorted_read_stats.txt,
-// round_timings.tsv) rather than being recovered from execution_trace rows. That survives any task
-// granularity and is analysable across a cohort, which trace rows are not.
+// OUROBOROS_RECRUIT: the recruit/refine loop for one sample, in one task. Each round is
+// MATCH -> SORT -> per-gene ALIGN+REFINE, until the reference stops moving, nothing is left to
+// recruit, or max_rounds. The loop runs inside the task because Nextflow's in-workflow iteration
+// does not handle many samples in flight.
 
 process OUROBOROS_RECRUIT {
     tag "${meta.id}"
@@ -54,9 +29,7 @@ process OUROBOROS_RECRUIT {
     task.ext.when == null || task.ext.when
 
     script:
-    // Settings arrive as one Map rather than twenty-one positional val inputs, which would mis-bind
-    // silently on any reorder. Validate here so a missing key fails with a name instead of
-    // interpolating "null" into a shell command.
+    // Settings arrive as one Map; a missing key fails here by name.
     def required = ['match_aligner', 'gather_aligner', 'blast_task', 'blast_dust', 'blast_evalue',
                     'blast_min_hsp_len', 'blast_min_hsp_pid', 'blast_incl_chim', 'min_recruit_count',
                     'min_recruit_patterns', 'sort_groups', 'ban_groups', 'secondary_min_depth',
@@ -71,23 +44,19 @@ process OUROBOROS_RECRUIT {
     def incl      = o.blast_incl_chim ? '--incl-chim' : ''
     def sg        = o.sort_groups ? "-P '${o.sort_groups}'" : ''
     def bg        = o.ban_groups  ? "-B '${o.ban_groups}'"  : ''
-    // Secondary-target keep (co-infection / contamination): prefer a COVERAGE floor on the secondary's
-    // own reference, which is invariant to how deep the primary is, over the fraction-of-primary gate,
-    // which moves with the primary's depth. \$REFS and \$RL resolve in the script body.
+    // Secondary-target keep: prefer a coverage floor on the secondary's own reference over the
+    // fraction-of-primary gate. \$REFS and \$RL resolve in the script body.
     def sec       = (o.secondary_min_depth && (o.secondary_min_depth as float) > 0)
                         ? "--ref-fasta \$REFS --read-len \$RL --secondary-min-depth ${o.secondary_min_depth}"
                         : ((o.secondary_min_frac && (o.secondary_min_frac as float) > 0)
                             ? "--secondary-frac ${o.secondary_min_frac} --secondary-floor ${o.min_ca}"
                             : '')
-    // Ambiguity deferral is OPTIONAL and defaults off, so it is read with .get() rather than added to
-    // the required-key list — existing callers keep byte-identical behaviour without being edited.
-    // Only the rammap MATCH path has it; the BLAST path is untouched.
+    // Optional, off by default; rammap MATCH path only.
     def defer     = o.get('defer_ambiguous', false)
                         ? "--defer-ambiguous --margin-matches ${o.get('margin_matches', 2)} " +
                           "--margin-frac ${o.get('margin_frac', 0.02)} --defer-report R\${round}.defer.tsv"
                         : ''
-    // Optional, defaults off, read with .get() like defer_ambiguous so existing callers are
-    // unchanged. \$REFS and the round's hit file resolve in the script body.
+    // Optional, off by default. \$REFS and the round's hit file resolve in the script body.
     def cgroups   = o.get('collapse_groups', null)
     def collapse  = ''
     if (cgroups) {
@@ -116,13 +85,10 @@ process OUROBOROS_RECRUIT {
                         ? "--min-ref-depth ${o.min_column_coverage}" : ''
     """
     set -e
-    # Round/iteration state is rewritten in place on every pass, so clobbering is intended here; the
-    # nf-core template runs tasks under `bash -C` (noclobber), which would fail the second pass.
+    # Files are rewritten every round; tasks run under noclobber.
     set +C
 
-    # Round state lives in this task's own working directory. There is no instate/outstate handoff,
-    # because there is no task boundary between rounds: REFS and READS advance each iteration, and the
-    # cumulative per-gene JSONs accumulate as R*-<gene>.json without being copied anywhere.
+    # Round state lives in the task directory: REFS and READS advance each round.
     REFS=${refs}
     READS=${reads}
     LAST_ROUND=1
@@ -143,9 +109,7 @@ process OUROBOROS_RECRUIT {
         fi
 
         # ── MATCH ───────────────────────────────────────────────────────────────────────────────────
-        # A round can inherit no carry reads (a shallow run where round 1 recruited everything). rammap
-        # spins indefinitely on a zero-byte query rather than returning empty, so the aligner must never
-        # see one: skip MATCH and let the empty-class branch below close the loop.
+        # rammap hangs on an empty query, so a round with no reads skips MATCH.
         if [ ! -s "\$READS" ]; then
             :
         elif [ "${o.match_aligner}" = "BLAST" ]; then
@@ -182,23 +146,13 @@ process OUROBOROS_RECRUIT {
             for fa in R\${round}-*.fa; do
                 [ -e "\$fa" ] || continue
                 gene=\$(basename "\$fa" .fa); gene=\${gene#R\${round}-}
-                # This gene's own reference from the prior round when it has one; in round 1 there is no
-                # prior, so select this gene's record OUT of the panel rather than passing the panel.
-                # Passing the whole panel meant sam_align_stats.py took ref_len from whichever record
-                # sorted first — so reordering a panel of byte-identical sequences moved pct_called by
-                # 12 points — and let a bin's reads align to a neighbour's coordinates (~0.2%).
+                # The gene's prior-round reference; in round 1, its own record from the panel.
                 gref="\$REFS"
                 prev=\$(( round - 1 ))
                 if [ -e "R\${prev}-\${gene}.ref" ]; then
                     gref="R\${prev}-\${gene}.ref"
                 else
-                    # --subtype-counts: choose WHICH record in the bin on this sample's own read
-                    # evidence, not on file order. rammap_partition.py wrote the tally in this same
-                    # directory. Without it the bin always aligned against its first record, which
-                    # build_panel emits RefSeq-first — canonical, but not necessarily the closest
-                    # variant to this sample. On the arbovirus cohort that cost 77% of multi-record
-                    # bins their best reference, and one JCV M segment went 41.5% -> 100% breadth
-                    # once the right sibling was picked.
+                    # --subtype-counts picks the bin's record from this sample's read tally, not file order.
                     select_reference.py --fasta "\$REFS" --name "\${gene}" \\
                         --subtype-counts "R\${round}.subtypes.tsv" \\
                         -o "R\${round}-\${gene}.gref"
@@ -216,9 +170,7 @@ process OUROBOROS_RECRUIT {
                         | samtools view -F 4 -h - \\
                         | sam_align_stats.py --ref "\$gref" -o R\${round}-\${gene}.json ${elo} --term-window ${tw}
                 fi
-                # CUMULATIVE JSON history: this round's first, then every prior round's for this gene.
-                # Cumulative is required, not an optimisation — a reference built from a single round's
-                # JSON collapses on a round that recruits few reads, and that propagates into assembly.
+                # Cumulative JSON history, this round first: a single round's JSON collapses on a thin round.
                 priors=\$( { ls R*-\${gene}.json 2>/dev/null | grep -v "^R\${round}-" | sort; } || true )
                 keep=""
                 [ "${o.gather_del_type}" = "REF" ] && keep="--keep-deleted \$gref"
@@ -247,10 +199,7 @@ process OUROBOROS_RECRUIT {
         [ "\$DONE" -eq 1 ] && break
     done
 
-    # Terminal reporting files, named here rather than in a downstream process. This task is the only
-    # place that knows the round order, so it is the only place that can concatenate the per-round stats
-    # correctly: a downstream `R*.sort_stats.txt` glob sorts lexically and would put R10 before R2,
-    # which bites at max_rounds >= 10 (flu/sensitive sets exactly that).
+    # Concatenated here, in round order (a glob would put R10 before R2).
     cp R\${LAST_ROUND}.nomatch nomatch.fa
     cp R1.chim chimeric.fa
     printf 'Gene\\tRead Patterns\\tRead Count\\n' > sorted_read_stats.txt
