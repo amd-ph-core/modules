@@ -59,24 +59,25 @@ process SRAHUMANSCRUBBER_SCRUB {
     def args_out = shellQuote("${prefix}.args.txt")
     def prepare_input
     def write_output
+    // Records are joined on tabs, so header tabs (samtools fastq -T tags) are held as \001 meanwhile.
     if (meta.single_end) {
         prepare_input = "gzip -cdf ${in_1} > input.fastq"
         write_output  = "write_reads() { compress < \$1.fastq > ${shellQuote(prefix)}.\$1.fq.gz; }"
     } else {
         prepare_input = """\
-gzip -cdf ${in_1} | paste - - - - > r1.tsv
-    gzip -cdf ${in_2} | paste - - - - > r2.tsv
+gzip -cdf ${in_1} | tr '\\t' '\\001' | paste - - - - > r1.tsv
+    gzip -cdf ${in_2} | tr '\\t' '\\001' | paste - - - - > r2.tsv
     if [ "\$(wc -l < r1.tsv)" -ne "\$(wc -l < r2.tsv)" ]; then
         printf 'ERROR: %s and %s hold different numbers of records\\n' ${in_1} ${in_2} >&2
         exit 1
     fi
-    paste r1.tsv r2.tsv | tr '\\t' '\\n' > input.fastq
+    paste r1.tsv r2.tsv | tr '\\t\\001' '\\n\\t' > input.fastq
     rm r1.tsv r2.tsv"""
         // One pass per mate, so no second uncompressed copy is written to disk.
         write_output  = """\
 write_reads() {
-        paste - - - - - - - - < \$1.fastq | cut -f 1-4 | tr '\\t' '\\n' | compress > ${shellQuote(prefix)}.\$1_1.fq.gz
-        paste - - - - - - - - < \$1.fastq | cut -f 5-8 | tr '\\t' '\\n' | compress > ${shellQuote(prefix)}.\$1_2.fq.gz
+        tr '\\t' '\\001' < \$1.fastq | paste - - - - - - - - | cut -f 1-4 | tr '\\t\\001' '\\n\\t' | compress > ${shellQuote(prefix)}.\$1_1.fq.gz
+        tr '\\t' '\\001' < \$1.fastq | paste - - - - - - - - | cut -f 5-8 | tr '\\t\\001' '\\n\\t' | compress > ${shellQuote(prefix)}.\$1_2.fq.gz
     }"""
     }
     """
@@ -97,10 +98,11 @@ write_reads() {
     else
         compress() { gzip -n -c; }
     fi
-    count_records() { echo \$(( \$(wc -l < "\$1") / 4 )); }
+    # grep -c '' also counts a last line with no newline, which wc -l misses.
+    count_records() { echo \$(( \$({ grep -c '' "\$1" || true; }) / 4 )); }
     # A masked record keeps its length, with every base N: count the sequence lines
     # (the second of each four) that are one or more Ns and nothing else.
-    count_masked() { paste - - - - < "\$1" | cut -f 2 | { grep -c -E '^[Nn]+\$' || true; }; }
+    count_masked() { tr '\\t' '\\001' < "\$1" | paste - - - - | cut -f 2 | { grep -c -E '^[Nn]+\$' || true; }; }
 
     ${prepare_input}
     reads_in=\$(count_records input.fastq)
