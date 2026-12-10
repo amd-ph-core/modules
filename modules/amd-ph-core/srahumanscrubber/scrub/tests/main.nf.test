@@ -256,6 +256,79 @@ nextflow_process {
         }
     }
 
+    // Headers with tab-separated tags (samtools fastq -T) keep pairs in step and keep their tabs.
+    // Pair 1 is a human read pair (from human_chr22_1/2), pair 2 a SARS-CoV-2 one (from test_1/2).
+    test("mixed - fastq - paired_end - mask - tabs in headers") {
+
+        config "./mask.config"
+
+        when {
+            def qual = 'I' * 60
+            def human = ['GCTAAGCTAAAGTGTTTCACATGCCCTACTTTGCTTATTCTATAAAATAACTGCGTGAAA', 'AATCCCTTTTAGCAATTAATTTCAAGACACATATTACTAAATTAGCTGAATACAGCAATA']
+            def virus = ['TCATAAACCAAAGCACTCACAGTGTCAACAATTTCAGCAGGACAACGCCGACAAGTTCCG', 'ATGTGTACATTGGCGACCCTGCTCAATTACCTGCACCACGCACATTGCTAACTAAGGGCA']
+            def dir = new File("${outputDir}/tab_headers")
+            dir.mkdirs()
+            [0, 1].each { m ->
+                new File(dir, "tabs_${m + 1}.fastq").text =
+                    "@h1\tRG:Z:g1\tBC:Z:AC\n${human[m]}\n+\n${qual}\n@v1\tRG:Z:g1\n${virus[m]}\n+\n${qual}\n"
+            }
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id:'tabs', single_end:false ],
+                    [ file('${dir}/tabs_1.fastq', checkIfExists: true), file('${dir}/tabs_2.fastq', checkIfExists: true) ]
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/srahumanscrubber/chr22_test.w32.db', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def report = new groovy.json.JsonSlurper().parse(file(process.out.json[0][1]))
+            def qual = 'I' * 60
+            def virus = ['TCATAAACCAAAGCACTCACAGTGTCAACAATTTCAGCAGGACAACGCCGACAAGTTCCG', 'ATGTGTACATTGGCGACCCTGCTCAATTACCTGCACCACGCACATTGCTAACTAAGGGCA']
+            assertAll(
+                { assert process.success },
+                { assert report.reads_in == 4 && report.reads_out == 4 },
+                { assert report.reads_masked == 2 },
+                { assert [0, 1].every { m ->
+                    path(process.out.fastq[0][1][m]).linesGzip == ["@h1\tRG:Z:g1\tBC:Z:AC", 'N' * 60, '+', qual, "@v1\tRG:Z:g1", virus[m], '+', qual]
+                } }
+            )
+        }
+    }
+
+    // A last line with no newline is still counted, so a one-read sample keeps its read.
+    test("homo_sapiens - fastq - single_end - mask - no final newline") {
+
+        config "./mask.config"
+
+        when {
+            def dir = new File("${outputDir}/no_final_newline")
+            dir.mkdirs()
+            new File(dir, 'one_read.fastq').text = "@h1\nGCTAAGCTAAAGTGTTTCACATGCCCTACTTTGCTTATTCTATAAAATAACTGCGTGAAA\n+\n${'I' * 60}"
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id:'one_read', single_end:true ],
+                    file('${dir}/one_read.fastq', checkIfExists: true)
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/srahumanscrubber/chr22_test.w32.db', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def report = new groovy.json.JsonSlurper().parse(file(process.out.json[0][1]))
+            assertAll(
+                { assert process.success },
+                { assert report.reads_in == 1 && report.reads_out == 1 && report.reads_masked == 1 },
+                // cut_spots_fastq.py reads the unterminated quality line whole.
+                { assert path(process.out.fastq[0][1]).linesGzip == ['@h1', 'N' * 60, '+', 'I' * 60] }
+            )
+        }
+    }
+
     test("sarscov2 - fastq - paired_end - stub") {
 
         config "./mask.config"

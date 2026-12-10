@@ -7,7 +7,8 @@ process FALCO {
     container 'us-cdcgov/cdc-amd/falco:2.0.4_f274d04_v0'
 
     input:
-    tuple val(meta), path(reads)
+    // A subdirectory, so an input already named like its link cannot collide with it.
+    tuple val(meta), path(reads, stageAs: "input_reads/*")
 
     // falco 2.x fails on an empty file, so a mate with no reads gets no report.
     output:
@@ -23,7 +24,7 @@ process FALCO {
     def args   = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     // Mates are named by position (<prefix>_R1, <prefix>_R2), not by filename.
-    def files   = reads.toList()
+    def files   = [reads].flatten()
     def links   = []
     def runs    = []
     def renames = []
@@ -74,7 +75,7 @@ process FALCO {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    if (reads.toList().size() == 1) {
+    if ([reads].flatten().size() == 1) {
         """
         touch ${shellQuote("${prefix}_fastqc_data.txt")}
         touch ${shellQuote("${prefix}_summary.txt")}
