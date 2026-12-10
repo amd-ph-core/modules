@@ -372,6 +372,34 @@ def alla_row(p, base, count, total, freq, quality, confidence, paired_ub, qualit
     )
 
 
+# IRMA's allele visiting order for the plurality pick (call.pl, IRMA >= 1.4.0); anything else sorts
+# after it, by string (SMA-275).
+BASE_ORDER = {b: i for i, b in enumerate("AaCcGgTtUuRrYySsWwKkMmBbDdHhVvNn-.")}
+
+
+def plurality(counts, quals):
+    """Plurality base of one column: most reads, then a base over N, then highest summed quality,
+    then BASE_ORDER.
+
+    Deliberate deviation from IRMA call.pl (owner decision, SMA-275). IRMA lets an N with equal reads
+    and a higher summed quality beat a base; here a real base beats N on any count tie, because a base
+    is more useful than N when the evidence is equal. N still wins with strictly more reads.
+    '-' wins only when no other allele is present (IRMA: a base always replaces a '-' pick).
+    """
+    alleles = sorted(counts, key=lambda b: (BASE_ORDER.get(b, len(BASE_ORDER)), b))
+    best = alleles[0]
+    for b in alleles[1:]:
+        if b == "-":
+            continue
+        if best == "-" or counts[b] > counts[best]:
+            best = b
+        elif counts[b] == counts[best] and (b == "N") == (best == "N") and quals.get(b, 0) > quals.get(best, 0):
+            best = b
+        elif counts[b] == counts[best] and best == "N" and b != "N":
+            best = b
+    return best, counts[best]
+
+
 # Empirical-Bayes prior, fit from this sample's minority-allele spectrum and capped. --caller eb only.
 eb_a0 = eb_b0 = None
 if caller == "eb":
@@ -392,7 +420,7 @@ if caller == "eb":
 
 
 for p in range(ref_len):
-    # FIXME (perl parity): strict > breaks plurality ties by iteration order; con_count=-1 is a sentinel.
+    # FIXME (perl parity): con_count=-1 is a sentinel at empty columns.
     # A column with no reads emits 'N' (length preserved); '-' is reserved for a real deletion.
     consensus = "N"
     con_count = -1
@@ -403,12 +431,12 @@ for p in range(ref_len):
     if n_alleles == 1:
         consensus = bases[0]
         total = con_count = cTable[p][consensus]
-    else:
-        for base in bases:
-            if cTable[p][base] > con_count and base != "-":
-                con_count = cTable[p][base]
-                consensus = base
-            total += cTable[p][base]
+    elif n_alleles > 1:
+        # Plurality tie rule after IRMA >= 1.4.0 (call.pl): more reads, then a base over N (our deviation),
+        # then higher summed quality, then IRMA's fixed base order. '-' never replaces a base. The pick
+        # does not depend on pileup dict order (SMA-275).
+        consensus, con_count = plurality(cTable[p], qTable[p])
+        total = sum(cTable[p].values())
 
     total -= cTable[p].get("N", 0)
     totals[p] = total
