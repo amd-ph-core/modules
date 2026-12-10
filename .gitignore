@@ -16,18 +16,23 @@ test_output/
 tests/data/
 work/
 .github/CODEOWNERS-tmp
-# Symlink created by nft-utils nfcoreLink() during test runs
 # nf-core modules are installed by the consuming pipeline, not vendored here -- with one
 # exception. A subworkflow's `include` is resolved by Nextflow at PARSE time, so a subworkflow
-# that composes an nf-core module cannot be tested at all unless that module is present, and the
-# nf-test job does not install it. That is why the varpipe_core and varpipe_variantanalysis
-# subworkflow tests print "Dependency ... not found" on every run and have never actually
-# executed. minimap2/align is checked in so binman_bin_reads does not join them. The lint matrix
-# filters on `modules/amd-ph-core/**`, so a vendored nf-core module is never linted as if it
-# were ours.
+# that composes an nf-core module cannot be tested unless that module is present, and the
+# nf-test job does not install it. The lint matrix filters on `modules/amd-ph-core/**`, so a
+# vendored nf-core module is never linted as if it were ours.
 modules/nf-core/*
 !modules/nf-core/minimap2/
 !modules/nf-core/mmseqs/
+# Composed by the varpipe subworkflows; main.nf, environment.yml and meta.yml copied from
+# nf-core/modules e9d938d (untar is for the snpEff cache in their tests).
+!modules/nf-core/bwa/
+!modules/nf-core/gatk4/
+!modules/nf-core/picard/
+!modules/nf-core/samtools/
+!modules/nf-core/snpeff/
+!modules/nf-core/trimmomatic/
+!modules/nf-core/untar/
 # Composed by fastq_trim_merge and fastq_dehost (qqq's read preparation). Copied, untracked, at
 # the nf-core/modules commits the qqq pipeline pins; nothing flags it when those pins move, so check
 # qqq's modules.json by hand when updating:

@@ -4,6 +4,7 @@ nextflow_workflow {
     script "../main.nf"
     config "./nextflow.config"
     workflow "VARPIPE_PROCESSBAM"
+    topics "versions"
 
     tag "subworkflows"
     tag "subworkflows_amdphcore"
@@ -18,22 +19,6 @@ nextflow_workflow {
     tag "picard/buildbamindex"
     tag "subworkflows/../../modules/nf-core/samtools/view"
     tag "subworkflows/../../modules/nf-core/samtools/depth"
-
-    setup {
-        nfcoreInitialise("${launchDir}/library/")
-        nfcoreInstall(
-            "${launchDir}/library/",
-            [
-                [name: "bwa/index",                       sha: "d090922b1a4b80ba283186459ababf8e308abcbb"],
-                [name: "picard/createsequencedictionary", sha: "d090922b1a4b80ba283186459ababf8e308abcbb"],
-                [name: "samtools/faidx",                  sha: "d090922b1a4b80ba283186459ababf8e308abcbb"],
-                [name: "picard/markduplicates",           sha: "d090922b1a4b80ba283186459ababf8e308abcbb"],
-                [name: "samtools/view",                   sha: "d090922b1a4b80ba283186459ababf8e308abcbb"],
-                [name: "samtools/depth",                  sha: "d090922b1a4b80ba283186459ababf8e308abcbb"]
-            ]
-        )
-        nfcoreLink("${launchDir}/library/", "${baseDir}/modules/")
-    }
 
     test("varpipe-processbam subworkflow test [paired-end]") {
 
@@ -69,13 +54,9 @@ nextflow_workflow {
                     workflow.out.fai,
                     workflow.out.unmapped,
                     workflow.out.mapped,
-                    workflow.out.versions
+                    topics.versions.collect { v -> v instanceof String ? path(v).yaml : v }.unique().sort { v -> v.toString() }
                 ).match() }
             )
-        }
-
-        cleanup {
-            nfcoreUnlink("${launchDir}/library/", "${baseDir}/modules/nf-core")
         }
     }
 }
