@@ -536,16 +536,24 @@ for p in range(ref_len):
                 )
         continue
 
+    # IRMA 1.4.0 parity (SMA-276): "IRMA v1.4.0 does not allow minor variants with ambiguous consensus"
+    # (call.pl `$consensus ne 'N'`). A column is 'N' when N is the plurality allele, or when the
+    # min_cons_depth floor above masked it while con_count/total kept their real values. Either way there
+    # is no called base to be a minority against, so no allele here is tested or called. Its rows stay in
+    # allAlleles for transparency but, as in IRMA, carry no frequency/confidence/UB statistics ('NA'),
+    # and they do not feed the AUTO_F hFreq floor.
+    cons_unknown = consensus == "N"
     for base in sorted(bases):
         if base == consensus:
             if print_all:
                 if base == "N":
-                    ee = 1 / (10 ** (con_quality / 10))
-                    confidence = calc_prob(con_freq, ee)
-                    quality = con_quality
-                    paired_ub = UB(PE, con_count)
-                    quality_ub = UB(ee, con_count)
-                    t = con_count
+                    # IRMA 1.4.0 row for an N consensus (SMA-276): count and mean quality of the N allele
+                    # itself, the column total, and no statistics. (Was: stats computed from con_count,
+                    # which at a depth-masked column is the plurality base's count.)
+                    n_count = cTable[p]["N"]
+                    n_quality = (qTable[p].get("N", 0) - n_count * 33) / n_count if n_count else "NA"
+                    alla_row(p, base, n_count, total, "NA", n_quality, "NA", "NA", "NA", "Consensus")
+                    continue
                 elif base == "-":
                     quality = confidence = "NA"
                     paired_ub = UB(DE, total)
@@ -562,6 +570,12 @@ for p in range(ref_len):
         else:
             count = cTable[p][base]
             if count == 0 or base == "N":
+                continue
+            if cons_unknown:
+                # Never a variant against an N consensus; row kept, stats 'NA', as IRMA does (SMA-276).
+                if print_all:
+                    q = (qTable[p].get(base, 0) - count * 33) / count if base != "-" else "NA"
+                    alla_row(p, base, count, total, "NA", q, "NA", "NA", "NA", "Minority")
                 continue
             freq = count / total
             if base != "-" and base != "N":
