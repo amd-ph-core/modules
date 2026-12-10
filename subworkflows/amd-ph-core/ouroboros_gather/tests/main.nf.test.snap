@@ -1,0 +1,143 @@
+{
+    "sarscov2 - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        [
+                            "R1-TARGET.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ],
+                        "R1-TARGET.ref:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "/nf-core/test-datasets/modules/data/genomics/sarscov2/genome/genome.fasta.fai"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "/nf-core/test-datasets/modules/data/genomics/sarscov2/genome/genome.fasta"
+                    ]
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "chimeric.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "3": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "nomatch.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "4": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "sorted_read_stats.txt:md5,ca69ef09b872c937051683604e32921d"
+                    ]
+                ],
+                "5": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "round_timings.tsv:md5,84f73ed3009628d5b76c4876b34a5cc8"
+                    ]
+                ],
+                "6": [
+                    
+                ],
+                "7": [
+                    
+                ],
+                "chimeric": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "chimeric.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "collapse": [
+                    
+                ],
+                "nomatch": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "nomatch.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "per_gene": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        [
+                            "R1-TARGET.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ],
+                        "R1-TARGET.ref:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "/nf-core/test-datasets/modules/data/genomics/sarscov2/genome/genome.fasta.fai"
+                    ]
+                ],
+                "ref_set": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "/nf-core/test-datasets/modules/data/genomics/sarscov2/genome/genome.fasta"
+                    ]
+                ],
+                "sort_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "sorted_read_stats.txt:md5,ca69ef09b872c937051683604e32921d"
+                    ]
+                ],
+                "timings": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "round_timings.tsv:md5,84f73ed3009628d5b76c4876b34a5cc8"
+                    ]
+                ],
+                "versions": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T17:07:48.693718278",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

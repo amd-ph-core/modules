@@ -1,0 +1,45 @@
+{
+    "sarscov2 - build db - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.genotype.tsv:md5,57e735c5daac4a18f2b127dd02409a48"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "calls": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.genotype.tsv:md5,57e735c5daac4a18f2b127dd02409a48"
+                    ]
+                ],
+                "hits": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T17:07:24.133333933",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

@@ -1,0 +1,197 @@
+{
+    "sarscov2 - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET.fasta:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET-variants.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "10": [
+                    
+                ],
+                "11": [
+                    
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET-allAlleles.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "3": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET-coverage.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "4": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "5": [
+                    
+                ],
+                "6": [
+                    
+                ],
+                "7": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "0"
+                    ]
+                ],
+                "8": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "0"
+                    ]
+                ],
+                "9": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "iter_timings.tsv:md5,b3d2682386408f105142606ecf1543dc"
+                    ]
+                ],
+                "alleles": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET-allAlleles.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "amended": [
+                    
+                ],
+                "amended_len": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "0"
+                    ]
+                ],
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "consensus": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET.fasta:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "coverage": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET-coverage.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "indels_folded": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "0"
+                    ]
+                ],
+                "timings": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "iter_timings.tsv:md5,b3d2682386408f105142606ecf1543dc"
+                    ]
+                ],
+                "unalignable": [
+                    
+                ],
+                "variants": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET-variants.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "vcf": [
+                    
+                ],
+                "versions": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T17:07:37.003316599",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}
