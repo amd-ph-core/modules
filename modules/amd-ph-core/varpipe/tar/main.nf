@@ -35,12 +35,7 @@ process VARPIPE_TAR {
 
     stub:
     def prefix = task.ext.prefix ?: "varpipe_outputs_${date}"
-    // `echo "" | gzip >` rather than `touch`. A touched `.tar.gz` is a zero-byte
-    // file, not a valid gzip stream, so anything that opens it as one -- nf-test's
-    // gzip parser included -- fails on a file that merely looks present. The
-    // linter accepts this exact form only: its regex is
-    // `echo\s+""\s*\|\s*gzip\s*>\s*.*\.gz$`, so `gzip -n` is rejected even though
-    // it is the more reproducible flag.
+    // Not `touch`: a zero-byte .tar.gz is not valid gzip. Lint accepts only this exact form.
     """
     echo "" | gzip > ${prefix}.tar.gz
     """

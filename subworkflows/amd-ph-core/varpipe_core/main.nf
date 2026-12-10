@@ -34,16 +34,11 @@ workflow VARPIPE_CORE {
     snpeff_cache     // path (mandatory): Path to SnpEff cache directory containing annotation databases
 
     main:
-    // VARPIPE_TAR is absent from this channel on purpose: it is an inline-bash module, so it
-    // reports through the `versions` TOPIC, which a pipeline collects globally with
-    // `channel.topic('versions')`. The VARPIPE_* processes that DO appear below are
-    // template-script modules -- Nextflow forbids an `eval` output on a non-Bash interpreter,
-    // so those keep writing a real versions.yml and keep feeding this channel.
+    // VARPIPE_TAR reports through the versions topic; the template modules below feed this channel.
     ch_versions = channel.empty()
     ch_multiqc_inputs = channel.empty()
 
-    // Varpipe-specific pipeline version for stats file output and report generation
-    // Maintained at subworkflow level for consistency across different workflow contexts
+    // The varpipe version written into the stats file and report.
     def pipeline_version = '1.2.2'
 
     // QC TRIMMOMATIC

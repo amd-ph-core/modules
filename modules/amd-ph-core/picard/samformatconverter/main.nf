@@ -18,20 +18,6 @@ process PICARD_SAMFORMATCONVERTER {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    // The output name comes from `ext.prefix` alone. It used to take a second
-    // key, `ext.output_suffix`, which nf-core lint rejects outright:
-    // `main_nf_ext_key` permits only args/args<N>/prefix/prefix2/use_gpu, and a
-    // module-repo lint rule cannot be waived, so the key had to go rather than
-    // be silenced.
-    //
-    // Folding it into `ext.prefix` also fixes the name it produced. The one
-    // caller that set it passed `_GATK.bam` into `OUTPUT=${prefix}.${suffix}`,
-    // so the file came out as `<id>._GATK.bam` -- a stray dot ahead of the
-    // underscore. Carrying the discriminator in `ext.prefix` gives
-    // `<id>_GATK.bam`, which is the intended name and matches what every other
-    // process in that same config already does (`ext.prefix = {
-    // "${meta.id}_GATK_sdr" }`). Downstream consumers glob `*.bam`, so the
-    // rename does not change what they match.
     """
     picard SamFormatConverter \\
         INPUT=${alnSam} \\

@@ -15,16 +15,7 @@ workflow FASTQ_CLOCKWORK_DECONTAMINATE {
     ch_ref_metadata  // path (mandatory): Path to reference metadata for decontamination
 
     main:
-    // Intentionally empty, and kept only for interface compatibility. Both
-    // modules in this subworkflow report through the `versions` TOPIC, which the
-    // consuming pipeline collects globally via `channel.topic('versions')` --
-    // topics are not scoped to a subworkflow, so nothing is lost by this channel
-    // carrying nothing. Mixing them in here is not an option: the `emit: versions`
-    // output they used to expose no longer exists.
-    //
-    // The emit stays because removing it would break any pipeline that reads
-    // `FASTQ_CLOCKWORK_DECONTAMINATE.out.versions`. It can go once that is
-    // confirmed unused.
+    // Empty: both modules report through the versions topic. Kept for callers that read the emit.
     ch_versions = channel.empty()
 
     CLOCKWORK_MINIMAP2 (
