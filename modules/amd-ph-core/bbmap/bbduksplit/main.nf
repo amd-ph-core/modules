@@ -53,7 +53,7 @@ process BBMAP_BBDUKSPLIT {
     // The log has the exact counts of reads removed and kept (#Matched in stats= undercounts
     // paired-end removal). It is replayed to stderr, on failure too.
     """
-    printf '%s\\t%s\\n' bbduk ${shellQuote(args.trim())} > ${prefix}.args.txt
+    printf '%s\\t%s\\n' bbduk ${shellQuote(oneLine(args))} > ${prefix}.args.txt
 
     bbduk.sh \\
         ${mem} \\
@@ -81,7 +81,7 @@ process BBMAP_BBDUKSPLIT {
         : ["${prefix}.depleted_1.fastq.gz", "${prefix}.depleted_2.fastq.gz",
            "${prefix}.matched_1.fastq.gz", "${prefix}.matched_2.fastq.gz"]
     """
-    printf '%s\\t%s\\n' bbduk ${shellQuote(args.trim())} > ${prefix}.args.txt
+    printf '%s\\t%s\\n' bbduk ${shellQuote(oneLine(args))} > ${prefix}.args.txt
 
     for f in ${outputs.join(' ')}; do
         echo "" | gzip > \$f
@@ -119,4 +119,9 @@ process BBMAP_BBDUKSPLIT {
 // Single-quote a string for the shell, so it is written out literally.
 def shellQuote(text) {
     return "'" + text.toString().replace("'", "'\\''") + "'"
+}
+
+// The options as the shell reads them, on one line: continuations joined, whitespace collapsed.
+def oneLine(text) {
+    return text.toString().replaceAll(/\\\r?\n/, '').replaceAll(/[\t\r\n ]+/, ' ').trim()
 }

@@ -129,6 +129,8 @@ output:
             Tab-separated, one line per tool the task ran: the tool's name (as in the
             versions topic), a tab, then the options it ran with, as written on its
             command line (empty if none). Paths, thread counts and memory are left out.
+            The options are kept on one line: shell continuations (backslash-newline)
+            are joined and runs of whitespace become one space.
             `sra-human-scrubber<TAB>options`: `ext.args` as given, in scrub.sh's terms
             (`-x`, `-r`). The module runs scrub.sh's helpers itself, so their flags are
             not recorded: pairs are always scrubbed as spots (scrub.sh `-s`), and reads

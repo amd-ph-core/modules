@@ -133,6 +133,34 @@ nextflow_process {
         }
     }
 
+    // A continuation and a tab in ext.args still give one line, as the shell reads it.
+    test("sarscov2 - fastq - single_end - multi-line ext.args is recorded on one line") {
+
+        config "./args_multiline.config"
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    [ file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ])
+                input[1] = file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def args_file = path(process.out.args[0][1])
+            def command = args_file.parent.resolve('.command.sh').readLines().findAll { line -> !line.trim().startsWith('printf') }.join('\n')
+            assertAll(
+                { assert process.success },
+                { assert args_file.readLines() == ['bbduk\tk=25 hdist=1 mink=11'] },
+                { assert command =~ /k=25 \\\n\s*hdist=1\tmink=11 / }
+            )
+        }
+    }
+
     test("sarscov2 - fastq - paired_end - stub") {
 
         options "-stub"

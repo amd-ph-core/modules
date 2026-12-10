@@ -70,7 +70,7 @@ process HOSTILE_CLEAN {
     // <stem>.clean_1/_2.fastq.gz for a pair. They are renamed to ${prefix} below.
     def suffixes     = meta.single_end ? 'clean.fastq.gz' : 'clean_1.fastq.gz clean_2.fastq.gz'
     // Options only, not paths or threads.
-    def hostile_opts = [args.trim(), "--aligner ${aligner}", '--reorder', '--airplane'].findAll { opt -> opt }.join(' ')
+    def hostile_opts = [oneLine(args), "--aligner ${aligner}", '--reorder', '--airplane'].findAll { opt -> opt }.join(' ')
     """
     export HOSTILE_CACHE_DIR=${cache_dir}
     printf '%s\\t%s\\n' hostile ${shellQuote(hostile_opts)} > ${prefix}.args.txt
@@ -130,7 +130,7 @@ END_PYTHON
     stub:
     def args         = task.ext.args ?: ''
     def prefix       = task.ext.prefix ?: "${meta.id}"
-    def hostile_opts = [args.trim(), "--aligner ${aligner}", '--reorder', '--airplane'].findAll { opt -> opt }.join(' ')
+    def hostile_opts = [oneLine(args), "--aligner ${aligner}", '--reorder', '--airplane'].findAll { opt -> opt }.join(' ')
     def cache_dir  = aligner == 'minimap2' || reference_dir instanceof List ? '.' : reference_dir.toString()
     def stub_reads   = meta.single_end
         ? "echo '' | gzip > ${prefix}.clean.fastq.gz"
@@ -147,4 +147,9 @@ END_PYTHON
 // Single-quote a string for the shell, so it is written out literally.
 def shellQuote(text) {
     return "'" + text.toString().replace("'", "'\\''") + "'"
+}
+
+// The options as the shell reads them, on one line: continuations joined, whitespace collapsed.
+def oneLine(text) {
+    return text.toString().replaceAll(/\\\r?\n/, '').replaceAll(/[\t\r\n ]+/, ' ').trim()
 }

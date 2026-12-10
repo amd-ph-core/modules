@@ -85,14 +85,14 @@ write_reads() {
     set -o pipefail
 
     # ext.args as given: they are scrub.sh's options, which this module translates.
-    printf '%s\\t%s\\n' sra-human-scrubber ${shellQuote(args.trim())} > ${args_out}
+    printf '%s\\t%s\\n' sra-human-scrubber ${shellQuote(oneLine(args))} > ${args_out}
 
     # BGZF when bgzip is present (as deacon/filter does), plain gzip otherwise.
     # The module's cdc-amd image and its conda environment both carry bgzip; the
     # gzip fallback is for a substituted image without it, such as the bare
     # sra-human-scrubber BioContainer.
     if command -v bgzip > /dev/null 2>&1; then
-        printf '%s\\t%s\\n' bgzip ${shellQuote(args2.trim())} >> ${args_out}
+        printf '%s\\t%s\\n' bgzip ${shellQuote(oneLine(args2))} >> ${args_out}
         compress() { bgzip ${args2} --threads ${task.cpus} -c; }
     else
         compress() { gzip -n -c; }
@@ -153,9 +153,9 @@ write_reads() {
     def outputs = kinds.collectMany { kind -> meta.single_end ? ["${prefix}.${kind}.fq.gz"] : ["${prefix}.${kind}_1.fq.gz", "${prefix}.${kind}_2.fq.gz"] }
     def args_out = shellQuote("${prefix}.args.txt")
     """
-    printf '%s\\t%s\\n' sra-human-scrubber ${shellQuote(args.trim())} > ${args_out}
+    printf '%s\\t%s\\n' sra-human-scrubber ${shellQuote(oneLine(args))} > ${args_out}
     if command -v bgzip > /dev/null 2>&1; then
-        printf '%s\\t%s\\n' bgzip ${shellQuote(args2.trim())} >> ${args_out}
+        printf '%s\\t%s\\n' bgzip ${shellQuote(oneLine(args2))} >> ${args_out}
     fi
     for f in ${outputs.collect { o -> shellQuote(o) }.join(' ')}; do
         echo "" | gzip > "\$f"
@@ -172,4 +172,9 @@ write_reads() {
 //
 def shellQuote(path) {
     return "'" + path.toString().replace("'", "'\\''") + "'"
+}
+
+// The options as the shell reads them, on one line: continuations joined, whitespace collapsed.
+def oneLine(text) {
+    return text.toString().replaceAll(/\\\r?\n/, '').replaceAll(/[\t\r\n ]+/, ' ').trim()
 }

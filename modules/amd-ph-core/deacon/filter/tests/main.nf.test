@@ -159,6 +159,35 @@ nextflow_process {
         }
     }
 
+    // A continuation and a tab in ext.args and ext.args2 still give one line per tool.
+    test("sarscov2 - fastq - single_end - multi-line ext.args is recorded on one line") {
+
+        config "./args_multiline.config"
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    [ file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/sars-cov-2/genome/index/deacon/genome.k31w15.idx', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def args_file = path(process.out.args[0][1])
+            def command = args_file.parent.resolve('.command.sh').readLines().findAll { line -> !line.trim().startsWith('printf') }.join('\n')
+            assertAll(
+                { assert process.success },
+                { assert args_file.readLines() == ['deacon\t--abs-threshold 3 --ordered --quiet --deplete', 'bgzip\t--compress-level 6'] },
+                { assert command =~ /--abs-threshold 3 \\\n\s*--ordered\t--quiet / },
+                { assert command =~ /bgzip --compress-level\t\\\n\s*6 --threads/ }
+            )
+        }
+    }
+
     test("sarscov2 - fastq - paired_end - stub") {
 
         options "-stub"

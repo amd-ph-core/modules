@@ -57,7 +57,7 @@ process DEACON_FILTER {
     }.join('\n        ')
     def waits        = (0..<outputs.size()).collect { i -> "wait \$bgzip_pid_${i}" }.join('\n        ')
     // Options only, not paths or threads; bgzip gets a line only when it runs.
-    def deacon_opts  = [args.trim(), '--deplete'].findAll { opt -> opt }.join(' ')
+    def deacon_opts  = [oneLine(args), '--deplete'].findAll { opt -> opt }.join(' ')
     """
     printf '%s\\t%s\\n' deacon ${shellQuote(deacon_opts)} > ${prefix}.args.txt
 
@@ -87,7 +87,7 @@ process DEACON_FILTER {
     }
 
     if command -v bgzip > /dev/null 2>&1; then
-        printf '%s\\t%s\\n' bgzip ${shellQuote(args2.trim())} >> ${prefix}.args.txt
+        printf '%s\\t%s\\n' bgzip ${shellQuote(oneLine(args2))} >> ${prefix}.args.txt
         # On any exit path, not just the happy one. Under `set -e` a deacon that
         # fails skips the waits and the rm below, leaving the FIFOs behind and
         # the bgzip consumers blocked on them.
@@ -106,11 +106,11 @@ process DEACON_FILTER {
     def args2       = task.ext.args2 ?: ''
     def prefix      = task.ext.prefix ?: "${meta.id}"
     def outputs     = meta.single_end ? ["${prefix}.clean.fq.gz"] : ["${prefix}.clean_1.fq.gz", "${prefix}.clean_2.fq.gz"]
-    def deacon_opts = [args.trim(), '--deplete'].findAll { opt -> opt }.join(' ')
+    def deacon_opts = [oneLine(args), '--deplete'].findAll { opt -> opt }.join(' ')
     """
     printf '%s\\t%s\\n' deacon ${shellQuote(deacon_opts)} > ${prefix}.args.txt
     if command -v bgzip > /dev/null 2>&1; then
-        printf '%s\\t%s\\n' bgzip ${shellQuote(args2.trim())} >> ${prefix}.args.txt
+        printf '%s\\t%s\\n' bgzip ${shellQuote(oneLine(args2))} >> ${prefix}.args.txt
     fi
 
     for f in ${outputs.join(' ')}; do
@@ -139,4 +139,9 @@ process DEACON_FILTER {
 // Single-quote a string for the shell, so it is written out literally.
 def shellQuote(text) {
     return "'" + text.toString().replace("'", "'\\''") + "'"
+}
+
+// The options as the shell reads them, on one line: continuations joined, whitespace collapsed.
+def oneLine(text) {
+    return text.toString().replaceAll(/\\\r?\n/, '').replaceAll(/[\t\r\n ]+/, ' ').trim()
 }
