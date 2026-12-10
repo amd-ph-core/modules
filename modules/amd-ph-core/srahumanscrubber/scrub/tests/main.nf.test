@@ -143,8 +143,14 @@ nextflow_process {
             def kept1 = names(process.out.fastq[0][1][0])
             def gone1 = names(process.out.removed[0][1][0])
             def gone2 = names(process.out.removed[0][1][1])
+            def args_file = path(process.out.args[0][1])
+            def command = args_file.parent.resolve('.command.sh').text
             assertAll(
                 { assert process.success },
+                // ext.args is recorded as given; on the command line -x drops the mask
+                // flag (-n) and -r saves the identified reads.
+                { assert args_file.readLines() == ['sra-human-scrubber\t-x -r', 'bgzip\t'] },
+                { assert command =~ /cut_spots_fastq\.py input\.fastq\s+-I -r removed\.fastq / },
                 // The saved reads are exactly the 50 human pairs, in step, and disjoint from the kept ones.
                 { assert gone1.size() == 50 && gone1 == gone2 },
                 { assert gone1.every { n -> n.contains('chr22_sim') } },

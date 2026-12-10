@@ -50,6 +50,7 @@ nextflow_workflow {
                 { assert workflow.success },
                 { assert reads == [50, 50] },
                 { assert workflow.out.json.size() == 1 },
+                { assert workflow.out.args.size() == 1 && path(workflow.out.args[0][1]).readLines() == ['deacon\t--deplete', 'bgzip\t'] },
                 { assert workflow.out.host_reads.size() == 0 },
                 { assert snapshot(
                     workflow.out.reads.collect { item -> fastqSummary(item) }.sort { item -> item[0].id }
@@ -84,6 +85,7 @@ nextflow_workflow {
                 { assert workflow.success },
                 { assert reads == [50, 50] },
                 { assert workflow.out.json.size() == 1 },
+                { assert workflow.out.args.size() == 1 && path(workflow.out.args[0][1]).readLines() == ['sra-human-scrubber\t-x', 'bgzip\t'] },
                 { assert snapshot(
                     workflow.out.reads.collect { item -> fastqSummary(item) }.sort { item -> item[0].id },
                     workflow.out.host_reads.collect { item -> fastqSummary(item) }.sort { item -> item[0].id }
@@ -115,6 +117,7 @@ nextflow_workflow {
                 { assert workflow.success },
                 { assert reads == [50, 50] },
                 { assert workflow.out.json.size() == 1 },
+                { assert workflow.out.args.size() == 1 && path(workflow.out.args[0][1]).readLines() == ['hostile\t--aligner bowtie2 --reorder --airplane'] },
                 { assert snapshot(
                     workflow.out.reads.collect { item -> fastqSummary(item) }.sort { item -> item[0].id }
                 ).match() },
@@ -149,6 +152,7 @@ nextflow_workflow {
                 { assert report.reads_in == 27721 },
                 { assert report.reads_out == kept && kept < report.reads_in / 10 },
                 { assert workflow.out.json.size() == 1 },
+                { assert workflow.out.args.size() == 1 && path(workflow.out.args[0][1]).readLines() == ['hostile\t--aligner minimap2 --reorder --airplane'] },
                 { assert snapshot(
                     workflow.out.reads.collect { item -> fastqSummary(item) }.sort { item -> item[0].id }
                 ).match() },
@@ -177,6 +181,7 @@ nextflow_workflow {
                 { assert workflow.success },
                 { assert file(workflow.out.reads[0][1]).name == 'test_1.fastq.gz' },
                 { assert workflow.out.json.size() == 0 },
+                { assert workflow.out.args.size() == 0 },
                 { assert workflow.trace.tasks().size() == 0 },
             )
         }

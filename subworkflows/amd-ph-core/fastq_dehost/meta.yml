@@ -47,6 +47,14 @@ output:
         The dehoster's own report (reads in, out and removed). Empty for none.
         Structure: [ val(meta), path(json) ]
       pattern: "*.json"
+  - args:
+      type: file
+      description: |
+        The options the dehoster ran, from the module's `args` output: one `tool<TAB>options`
+        line per tool (the dehoster, plus bgzip for deacon and sra_scrubber when it ran).
+        See the deacon/filter, srahumanscrubber/scrub and hostile/clean meta.yml. Empty for none.
+        Structure: [ val(meta), path(args.txt) ]
+      pattern: "*.args.txt"
   - host_reads:
       type: file
       description: |

@@ -24,6 +24,7 @@ process BBMAP_BBDUKSPLIT {
     tuple val(meta), path("*.bbduk.rpkm.txt")    , emit: rpkm
     tuple val(meta), path("*.bbduk.refstats.txt"), emit: refstats
     tuple val(meta), path("*.bbduk.log")         , emit: log
+    tuple val(meta), path("*.args.txt")          , emit: args
     tuple val("${task.process}"), val('bbduk'), eval("bbduk.sh --version 2>&1 | sed -n 's/^BBTools version //p' | head -n 1"), topic: versions, emit: versions_bbduk
 
     when:
@@ -52,6 +53,8 @@ process BBMAP_BBDUKSPLIT {
     // The log has the exact counts of reads removed and kept (#Matched in stats= undercounts
     // paired-end removal). It is replayed to stderr, on failure too.
     """
+    printf '%s\\t%s\\n' bbduk ${shellQuote(oneLine(args))} > ${prefix}.args.txt
+
     bbduk.sh \\
         ${mem} \\
         ${in_cmd} \\
@@ -71,12 +74,15 @@ process BBMAP_BBDUKSPLIT {
     """
 
     stub:
+    def args    = task.ext.args ?: ''
     def prefix  = task.ext.prefix ?: "${meta.id}"
     def outputs = meta.single_end
         ? ["${prefix}.depleted.fastq.gz", "${prefix}.matched.fastq.gz"]
         : ["${prefix}.depleted_1.fastq.gz", "${prefix}.depleted_2.fastq.gz",
            "${prefix}.matched_1.fastq.gz", "${prefix}.matched_2.fastq.gz"]
     """
+    printf '%s\\t%s\\n' bbduk ${shellQuote(oneLine(args))} > ${prefix}.args.txt
+
     for f in ${outputs.join(' ')}; do
         echo "" | gzip > \$f
     done
@@ -108,4 +114,14 @@ process BBMAP_BBDUKSPLIT {
         'Total Removed:          \t0 reads (0.00%) \t0 bases (0.00%)' \\
         'Result:                 \t0 reads (0.00%) \t0 bases (0.00%)' > ${prefix}.bbduk.log
     """
+}
+
+// Single-quote a string for the shell, so it is written out literally.
+def shellQuote(text) {
+    return "'" + text.toString().replace("'", "'\\''") + "'"
+}
+
+// The options as the shell reads them, on one line: continuations joined, whitespace collapsed.
+def oneLine(text) {
+    return text.toString().replaceAll(/\\\r?\n/, '').replaceAll(/[\t\r\n ]+/, ' ').trim()
 }

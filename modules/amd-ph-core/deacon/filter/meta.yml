@@ -100,6 +100,28 @@ output:
           pattern: "*.deacon.json"
           ontologies:
             - edam: "http://edamontology.org/format_3464" # JSON
+  args:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.args.txt":
+          type: file
+          description: |
+            The options the task ran, for a run report.
+            Tab-separated, one line per tool the task ran: the tool's name (as in the
+            versions topic), a tab, then the options it ran with, as written on its
+            command line (empty if none). Paths, thread counts and memory are left out.
+            The options are kept on one line: shell continuations (backslash-newline)
+            are joined and runs of whitespace become one space.
+            `deacon<TAB>options`: `ext.args` followed by `--deplete`, which the module
+            always passes. When bgzip writes the output (the image has it), a second
+            line, `bgzip<TAB>options`: `ext.args2` as given (the module adds only `-c`
+            and `--threads`). Without bgzip there is no bgzip line.
+          pattern: "*.args.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
   versions_deacon:
     - - ${task.process}:
           type: string

@@ -22,16 +22,34 @@
                 ],
                 "2": [
                     [
-                        "DEACON_FILTER",
-                        "deacon",
-                        "0.20.0"
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.args.txt:md5,9ddaa010353b3dbe6b868215b8b4d08f"
                     ]
                 ],
                 "3": [
                     [
                         "DEACON_FILTER",
+                        "deacon",
+                        "0.20.0"
+                    ]
+                ],
+                "4": [
+                    [
+                        "DEACON_FILTER",
                         "bgzip",
                         "1.23.1"
+                    ]
+                ],
+                "args": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.args.txt:md5,9ddaa010353b3dbe6b868215b8b4d08f"
                     ]
                 ],
                 "fastq": [
@@ -68,7 +86,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-09T16:20:07.875587565",
+        "timestamp": "2026-12-09T22:32:59.588935564",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -181,16 +199,34 @@
                 ],
                 "2": [
                     [
-                        "DEACON_FILTER",
-                        "deacon",
-                        "0.20.0"
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.args.txt:md5,9ddaa010353b3dbe6b868215b8b4d08f"
                     ]
                 ],
                 "3": [
                     [
                         "DEACON_FILTER",
+                        "deacon",
+                        "0.20.0"
+                    ]
+                ],
+                "4": [
+                    [
+                        "DEACON_FILTER",
                         "bgzip",
                         "1.23.1"
+                    ]
+                ],
+                "args": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.args.txt:md5,9ddaa010353b3dbe6b868215b8b4d08f"
                     ]
                 ],
                 "fastq": [
@@ -230,7 +266,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-09T16:20:02.705211947",
+        "timestamp": "2026-12-09T22:32:56.000095842",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

@@ -116,6 +116,24 @@ output:
             record counts removed and written.
           pattern: "*.bbduk.log"
           ontologies: []
+  args:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*.args.txt":
+          type: file
+          description: |
+            The options the task ran, for a run report.
+            Tab-separated, one line per tool the task ran: the tool's name (as in the
+            versions topic), a tab, then the options it ran with, as written on its
+            command line (empty if none). Paths, thread counts and memory are left out.
+            The options are kept on one line: shell continuations (backslash-newline)
+            are joined and runs of whitespace become one space.
+            One line, `bbduk<TAB>options`: `ext.args` as given. The module adds no
+            other options, only paths (in, out, ref, stats files), threads and the heap.
+          pattern: "*.args.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
   versions_bbduk:
     - - ${task.process}:
           type: string

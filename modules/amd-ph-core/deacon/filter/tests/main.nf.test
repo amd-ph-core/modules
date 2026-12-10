@@ -115,7 +115,10 @@ nextflow_process {
         }
     }
 
+    // Also checks that a non-default ext.args and ext.args2 are recorded as run.
     test("sarscov2 - fastq - paired_end - output is BGZF when bgzip is present") {
+
+        config "./args.config"
 
         when {
             process {
@@ -141,10 +144,46 @@ nextflow_process {
             // BGZF sets FEXTRA in the gzip FLG byte, but other flags may be set
             // alongside it, so this is a bitmask test rather than an equality one.
             def is_bgzf = header[0] == (byte) 0x1f && header[1] == (byte) 0x8b && (header[3] & 0x04) != 0
+            def args_file = path(process.out.args[0][1])
+            // The script minus the lines that write the args file.
+            def command = args_file.parent.resolve('.command.sh').readLines().findAll { line -> !line.trim().startsWith('printf') }.join('\n')
             assertAll(
                 { assert process.success },
                 { assert header[0] == (byte) 0x1f && header[1] == (byte) 0x8b },
+                { assert args_file.readLines() == ['deacon\t--abs-threshold 3 --ordered --deplete'] + (is_bgzf ? ['bgzip\t--compress-level 6'] : []) },
+                { assert command =~ /(?m)^\s+--abs-threshold 3 --ordered \\$/ },
+                { assert command =~ /(?m)^\s+--deplete \\$/ },
+                { assert command.contains('bgzip --compress-level 6 --threads') },
                 { assert snapshot(is_bgzf).match("compression_is_bgzf") }
+            )
+        }
+    }
+
+    // A continuation and a tab in ext.args and ext.args2 still give one line per tool.
+    test("sarscov2 - fastq - single_end - multi-line ext.args is recorded on one line") {
+
+        config "./args_multiline.config"
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    [ file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/sars-cov-2/genome/index/deacon/genome.k31w15.idx', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def args_file = path(process.out.args[0][1])
+            def command = args_file.parent.resolve('.command.sh').readLines().findAll { line -> !line.trim().startsWith('printf') }.join('\n')
+            assertAll(
+                { assert process.success },
+                { assert args_file.readLines() == ['deacon\t--abs-threshold 3 --ordered --quiet --deplete', 'bgzip\t--compress-level 6'] },
+                { assert command =~ /--abs-threshold 3 \\\n\s*--ordered\t--quiet / },
+                { assert command =~ /bgzip --compress-level\t\\\n\s*6 --threads/ }
             )
         }
     }

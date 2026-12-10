@@ -28,6 +28,7 @@ process HOSTILE_CLEAN {
     output:
     tuple val(meta), path('*.fastq.gz'), emit: fastq
     tuple val(meta), path('*.json')    , emit: json
+    tuple val(meta), path('*.args.txt'), emit: args
     tuple val("${task.process}"), val('hostile'), eval("hostile --version"), emit: versions_hostile, topic: versions
     // Tools hostile runs; environment.yml pins only hostile itself.
     tuple val("${task.process}"), val('bowtie2'), eval("bowtie2 --version | sed '1!d; s/.* //'"), emit: versions_bowtie2, topic: versions
@@ -68,8 +69,11 @@ process HOSTILE_CLEAN {
     // hostile names its outputs after the input files: <stem>.clean.fastq.gz, or
     // <stem>.clean_1/_2.fastq.gz for a pair. They are renamed to ${prefix} below.
     def suffixes     = meta.single_end ? 'clean.fastq.gz' : 'clean_1.fastq.gz clean_2.fastq.gz'
+    // Options only, not paths or threads.
+    def hostile_opts = [oneLine(args), "--aligner ${aligner}", '--reorder', '--airplane'].findAll { opt -> opt }.join(' ')
     """
     export HOSTILE_CACHE_DIR=${cache_dir}
+    printf '%s\\t%s\\n' hostile ${shellQuote(hostile_opts)} > ${prefix}.args.txt
 
     ## Reorder the reads for reproducibility
     ## Set offline as we never want this process to auto-download reference files as required input channel
@@ -124,15 +128,28 @@ END_PYTHON
     """
 
     stub:
+    def args         = task.ext.args ?: ''
     def prefix       = task.ext.prefix ?: "${meta.id}"
+    def hostile_opts = [oneLine(args), "--aligner ${aligner}", '--reorder', '--airplane'].findAll { opt -> opt }.join(' ')
     def cache_dir  = aligner == 'minimap2' || reference_dir instanceof List ? '.' : reference_dir.toString()
     def stub_reads   = meta.single_end
         ? "echo '' | gzip > ${prefix}.clean.fastq.gz"
         : "echo '' | gzip > ${prefix}.clean_1.fastq.gz\n    echo '' | gzip > ${prefix}.clean_2.fastq.gz"
     """
     export HOSTILE_CACHE_DIR=${cache_dir}
+    printf '%s\\t%s\\n' hostile ${shellQuote(hostile_opts)} > ${prefix}.args.txt
     ${stub_reads}
 
     touch ${prefix}.json
     """
+}
+
+// Single-quote a string for the shell, so it is written out literally.
+def shellQuote(text) {
+    return "'" + text.toString().replace("'", "'\\''") + "'"
+}
+
+// The options as the shell reads them, on one line: continuations joined, whitespace collapsed.
+def oneLine(text) {
+    return text.toString().replaceAll(/\\\r?\n/, '').replaceAll(/[\t\r\n ]+/, ' ').trim()
 }
