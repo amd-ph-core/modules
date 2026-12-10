@@ -134,7 +134,6 @@ with open(a.sam) as fh:
         aln_counts[key] = aln_counts.get(key, 0) + 1
 
 
-
 def allele_key(b):
     """Allele byte order with N last (see the docstring)."""
     return (b == "N", b)

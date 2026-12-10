@@ -5,6 +5,7 @@ byte-identical pileup, and call.py identical outputs, for any order of the same 
 
 Run: python -m pytest modules/amd-ph-core/ouroboros/call/tests
 """
+
 import random
 import subprocess
 import sys
@@ -25,20 +26,20 @@ def make_reads(rng, ref, n=3000):
     for i in range(n):
         start = rng.randrange(0, REF_LEN - 120)
         m1, m2 = rng.randrange(20, 50), rng.randrange(20, 50)
-        seq1 = list(ref[start:start + m1])
+        seq1 = list(ref[start : start + m1])
         if rng.random() < 0.3:  # substitution, sometimes an N
             seq1[rng.randrange(m1)] = rng.choice("ACGTN")
         kind = rng.random()
         if kind < 0.2:  # insertion, from a small set so counts and quality sums accumulate
             ins = rng.choice(["a", "ct", "gga"]).upper()
-            body = "".join(seq1) + ins + ref[start + m1:start + m1 + m2]
+            body = "".join(seq1) + ins + ref[start + m1 : start + m1 + m2]
             cigar = f"{m1}M{len(ins)}I{m2}M"
         elif kind < 0.3:  # deletion
             d = rng.randrange(1, 4)
-            body = "".join(seq1) + ref[start + m1 + d:start + m1 + d + m2]
+            body = "".join(seq1) + ref[start + m1 + d : start + m1 + d + m2]
             cigar = f"{m1}M{d}D{m2}M"
         else:
-            body = "".join(seq1) + ref[start + m1:start + m1 + m2]
+            body = "".join(seq1) + ref[start + m1 : start + m1 + m2]
             cigar = f"{m1 + m2}M"
         if rng.random() < 0.2:  # leading soft clip
             body = "NN" + body
@@ -51,9 +52,10 @@ def make_reads(rng, ref, n=3000):
 
 def pileup(tmp_path, name, ref_fa, reads):
     sam = tmp_path / f"{name}.sam"
-    sam.write_text("@HD\tVN:1.6\n@SQ\tSN:ref\tLN:%d\n" % REF_LEN + "\n".join(reads) + "\n")
-    subprocess.run([sys.executable, str(BIN / "var_call_stats.py"), ref_fa, sam, tmp_path / name],
-                   check=True, capture_output=True)
+    sam.write_text(f"@HD\tVN:1.6\n@SQ\tSN:ref\tLN:{REF_LEN}\n" + "\n".join(reads) + "\n")
+    subprocess.run(
+        [sys.executable, str(BIN / "var_call_stats.py"), ref_fa, sam, tmp_path / name], check=True, capture_output=True
+    )
     return (tmp_path / f"{name}.pileup.msgpack").read_bytes()
 
 
@@ -73,9 +75,22 @@ def test_pileup_and_calls_independent_of_read_order(tmp_path, data):
         order = reads[:]
         rng.shuffle(order)
         pb = pileup(tmp_path, f"p{k}", ref_fa, order)
-        subprocess.run([sys.executable, str(BIN / "call.py"), "--print-all-sites", "--no-gap-allele",
-                        "--min-count", "2", ref_fa, tmp_path / f"c{k}", tmp_path / f"p{k}.pileup.msgpack"],
-                       check=True, capture_output=True, cwd=tmp_path)
+        subprocess.run(
+            [
+                sys.executable,
+                str(BIN / "call.py"),
+                "--print-all-sites",
+                "--no-gap-allele",
+                "--min-count",
+                "2",
+                ref_fa,
+                tmp_path / f"c{k}",
+                tmp_path / f"p{k}.pileup.msgpack",
+            ],
+            check=True,
+            capture_output=True,
+            cwd=tmp_path,
+        )
         called = {p.name.replace(f"c{k}", "c"): p.read_bytes() for p in tmp_path.glob(f"c{k}*") if p.is_file()}
         outs.append((pb, called))
     assert outs[0][1], "call.py wrote nothing"
@@ -103,9 +118,9 @@ def test_keys_sorted_and_insert_quality_matches_per_read_mean(tmp_path, data):
         pos, qpos = int(f[3]) - 1, 0
         for n, op in ((int(n), op) for n, op in __import__("re").findall(r"(\d+)([MIDS])", f[5])):
             if op == "I":
-                ins = f[9][qpos:qpos + n].lower()
+                ins = f[9][qpos : qpos + n].lower()
                 d = want.setdefault(pos - 1, {})
-                d[ins] = d.get(ins, 0.0) + sum(ord(c) for c in f[10][qpos:qpos + n]) / n - 33
+                d[ins] = d.get(ins, 0.0) + sum(ord(c) for c in f[10][qpos : qpos + n]) / n - 33
             if op in "MIS":
                 qpos += n
             if op in "MD":
@@ -124,8 +139,21 @@ def test_plurality_tie_prefers_a_base_over_n(tmp_path):
     for k, order in enumerate([["T", "N", "T", "N"], ["N", "N", "T", "T"]]):
         reads = [f"r{i}\t0\tref\t1\t60\t10M\t*\t0\t0\tACG{b}ACGTAC\tIIIIIIIIII" for i, b in enumerate(order)]
         pileup(tmp_path, f"t{k}", tmp_path / "ref.fa", reads)
-        subprocess.run([sys.executable, str(BIN / "call.py"), "--print-all-sites", "--no-gap-allele",
-                        tmp_path / "ref.fa", tmp_path / f"c{k}", tmp_path / f"t{k}.pileup.msgpack"],
-                       check=True, capture_output=True, cwd=tmp_path)
-        cons = "".join(l.strip() for l in (tmp_path / f"c{k}.fasta").read_text().splitlines() if not l.startswith(">"))
+        subprocess.run(
+            [
+                sys.executable,
+                str(BIN / "call.py"),
+                "--print-all-sites",
+                "--no-gap-allele",
+                tmp_path / "ref.fa",
+                tmp_path / f"c{k}",
+                tmp_path / f"t{k}.pileup.msgpack",
+            ],
+            check=True,
+            capture_output=True,
+            cwd=tmp_path,
+        )
+        cons = "".join(
+            line.strip() for line in (tmp_path / f"c{k}.fasta").read_text().splitlines() if not line.startswith(">")
+        )
         assert cons[3] == "T"

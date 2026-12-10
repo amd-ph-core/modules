@@ -6,6 +6,7 @@ base, whatever its count.
 
 Run: python -m pytest modules/amd-ph-core/ouroboros/call/tests
 """
+
 import subprocess
 import sys
 from pathlib import Path
@@ -32,19 +33,33 @@ def deletion(i):
 
 def pileup(tmp_path, name, reads):
     sam = tmp_path / f"{name}.sam"
-    sam.write_text("@HD\tVN:1.6\n@SQ\tSN:ref\tLN:%d\n" % len(REF) + "\n".join(reads) + "\n")
-    subprocess.run([sys.executable, str(BIN / "var_call_stats.py"), tmp_path / "ref.fa", sam, tmp_path / name],
-                   check=True, capture_output=True)
+    sam.write_text(f"@HD\tVN:1.6\n@SQ\tSN:ref\tLN:{len(REF)}\n" + "\n".join(reads) + "\n")
+    subprocess.run(
+        [sys.executable, str(BIN / "var_call_stats.py"), tmp_path / "ref.fa", sam, tmp_path / name],
+        check=True,
+        capture_output=True,
+    )
     return tmp_path / f"{name}.pileup.msgpack"
 
 
 def call(tmp_path, name, pileups):
     """Consensus base at position 4 (1-based) from call.py over these pileups, in this order."""
-    subprocess.run([sys.executable, str(BIN / "call.py"), "--print-all-sites", "--no-gap-allele",
-                    tmp_path / "ref.fa", tmp_path / name, *pileups],
-                   check=True, capture_output=True, cwd=tmp_path)
+    subprocess.run(
+        [
+            sys.executable,
+            str(BIN / "call.py"),
+            "--print-all-sites",
+            "--no-gap-allele",
+            tmp_path / "ref.fa",
+            tmp_path / name,
+            *pileups,
+        ],
+        check=True,
+        capture_output=True,
+        cwd=tmp_path,
+    )
     fasta = (tmp_path / f"{name}.fasta").read_text().splitlines()
-    return "".join(l.strip() for l in fasta if not l.startswith(">"))[3]
+    return "".join(line.strip() for line in fasta if not line.startswith(">"))[3]
 
 
 @pytest.fixture(autouse=True)
