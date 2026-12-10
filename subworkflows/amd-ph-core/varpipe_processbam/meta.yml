@@ -85,12 +85,6 @@ output:
       description: |
         Channel containing multiqc input files
         Structure: [ path(varpipe_multiqc_files) ]
-  - versions:
-      type: file
-      description: |
-        File containing software versions
-        Structure: [ path(versions.yml) ]
-      pattern: "versions.yml"
 authors:
   - "@ztb2"
   - "@supark87"

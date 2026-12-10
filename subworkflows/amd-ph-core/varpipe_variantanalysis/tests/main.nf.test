@@ -2,6 +2,7 @@ nextflow_workflow {
     name "Test Subworkflow VARPIPE_VARIANTANALYSIS"
     script "../main.nf"
     workflow "VARPIPE_VARIANTANALYSIS"
+    topics "versions"
     config "./nextflow.config"
 
     tag "subworkflows"
@@ -14,18 +15,6 @@ nextflow_workflow {
     tag "modules/nf-core/untar"
 
     setup {
-        nfcoreInitialise("${launchDir}/library/")
-        nfcoreInstall(
-            "${launchDir}/library/",
-            [
-                [name: "gatk4/mutect2",                  sha: "d090922b1a4b80ba283186459ababf8e308abcbb"],
-                [name: "gatk4/leftalignandtrimvariants", sha: "d090922b1a4b80ba283186459ababf8e308abcbb"],
-                [name: "gatk4/filtermutectcalls",        sha: "d090922b1a4b80ba283186459ababf8e308abcbb"],
-                [name: "snpeff/snpeff",                  sha: "d090922b1a4b80ba283186459ababf8e308abcbb"],
-                [name: "untar",                          sha: "d090922b1a4b80ba283186459ababf8e308abcbb"]
-            ]
-        )
-        nfcoreLink("${launchDir}/library/", "${baseDir}/modules/")
         run("UNTAR", alias: "UNTAR_SNPEFF") {
             script "../../../../modules/nf-core/untar/main.nf"
             process {
@@ -101,14 +90,10 @@ nextflow_workflow {
                 { assert workflow.out.ann_all.size() > 0 },
                 { assert workflow.out.multiqc_inputs.size() > 0 },
                 { assert snapshot(
-                        workflow.out.versions
+                        workflow.topics.versions.collect { v -> v instanceof String ? path(v).yaml : v }.unique().sort { v -> v.toString() }
                     ).match()
                 }
             )
-        }
-
-        cleanup {
-            nfcoreUnlink("${launchDir}/library/", "${baseDir}/modules/nf-core")
         }
     }
 }

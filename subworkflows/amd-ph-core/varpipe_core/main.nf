@@ -34,8 +34,6 @@ workflow VARPIPE_CORE {
     snpeff_cache     // path (mandatory): Path to SnpEff cache directory containing annotation databases
 
     main:
-    // VARPIPE_TAR reports through the versions topic; the template modules below feed this channel.
-    ch_versions = channel.empty()
     ch_multiqc_inputs = channel.empty()
 
     // The varpipe version written into the stats file and report.
@@ -45,7 +43,6 @@ workflow VARPIPE_CORE {
     TRIMMOMATIC(
         ch_cleaned_reads
     )
-    ch_versions = ch_versions.mix(TRIMMOMATIC.out.versions)
     ch_multiqc_inputs = ch_multiqc_inputs.mix(TRIMMOMATIC.out.trimmed_reads.map { meta, reads -> reads })
 
     ch_ref_fasta = channel.fromPath(ref_fasta)
@@ -56,7 +53,6 @@ workflow VARPIPE_CORE {
         TRIMMOMATIC.out.trimmed_reads,
         ch_ref_fasta
     )
-    ch_versions = ch_versions.mix(VARPIPE_PROCESSBAM.out.versions)
     ch_multiqc_inputs = ch_multiqc_inputs.mix(VARPIPE_PROCESSBAM.out.multiqc_inputs)
 
     ch_coverageanalysis_input = VARPIPE_PROCESSBAM.out.coverage
@@ -69,14 +65,12 @@ workflow VARPIPE_CORE {
         [bedlist_one, bedlist_two],
         pipeline_version
     )
-    ch_versions = ch_versions.mix(VARPIPE_COVERAGEANALYSIS.out.versions)
 
     VARPIPE_STRUCTURALVARIANTS(
         VARPIPE_COVERAGEANALYSIS.out.qc_passed.join(ch_coverageanalysis_input),
         VARPIPE_COVERAGEANALYSIS.out.genome_region_coverage,
         bedstruct
     )
-    ch_versions = ch_versions.mix(VARPIPE_STRUCTURALVARIANTS.out.versions)
 
     // CALLERS
     ch_gatk_input_all = VARPIPE_COVERAGEANALYSIS.out.qc_passed
@@ -104,37 +98,31 @@ workflow VARPIPE_CORE {
         snpeff_db,
         snpeff_cache
     )
-    ch_versions = ch_versions.mix(VARPIPE_VARIANTANALYSIS.out.versions)
     ch_multiqc_inputs = ch_multiqc_inputs.mix(VARPIPE_VARIANTANALYSIS.out.multiqc_inputs)
 
     VARPIPE_CREATEANNOTATIONS_TARGETED(
         VARPIPE_VARIANTANALYSIS.out.ann_targeted
     )
-    ch_versions = ch_versions.mix(VARPIPE_CREATEANNOTATIONS_TARGETED.out.versions.first())
 
     VARPIPE_CREATEANNOTATIONS_ALL(
         VARPIPE_VARIANTANALYSIS.out.ann_all
     )
-    ch_versions = ch_versions.mix(VARPIPE_CREATEANNOTATIONS_ALL.out.versions.first())
 
     VARPIPE_PARSEANNOTATIONS_TARGETED(
         VARPIPE_CREATEANNOTATIONS_TARGETED.out.drLociAnnotation,
         mutationloci
     )
-    ch_versions = ch_versions.mix(VARPIPE_PARSEANNOTATIONS_TARGETED.out.versions.first())
 
     VARPIPE_PARSEANNOTATIONS_ALL(
         VARPIPE_CREATEANNOTATIONS_ALL.out.fullAnnotation,
         mutationloci
     )
-    ch_versions = ch_versions.mix(VARPIPE_PARSEANNOTATIONS_ALL.out.versions.first())
 
     // RUN VARPIPE_LINEAGE ANALYSIS
     VARPIPE_LINEAGE(
         VARPIPE_PARSEANNOTATIONS_ALL.out.fullFinalAnnotation,
         lineages
     )
-    ch_versions = ch_versions.mix(VARPIPE_LINEAGE.out.versions.first())
 
     VARPIPE_COVERAGEANALYSIS.out.stats
         .join(VARPIPE_COVERAGEANALYSIS.out.target_region_coverage)
@@ -146,7 +134,6 @@ workflow VARPIPE_CORE {
     VARPIPE_REPORT(
         ch_varpipe_report
     )
-    ch_versions = ch_versions.mix(VARPIPE_REPORT.out.versions.first())
 
     VARPIPE_REPORT.out.summary
         .join(VARPIPE_STRUCTURALVARIANTS.out.structural_variants)
@@ -158,12 +145,10 @@ workflow VARPIPE_CORE {
         ch_varpipe_interpretation,
         reported
     )
-    ch_versions = ch_versions.mix(VARPIPE_INTERPRETATION.out.versions.first())
 
     VARPIPE_PDF(
         VARPIPE_INTERPRETATION.out.summary
     )
-    ch_versions = ch_versions.mix(VARPIPE_PDF.out.versions.first())
 
     ch_varpipe_outputs = channel.empty()
         .mix(
@@ -199,5 +184,4 @@ workflow VARPIPE_CORE {
     emit:
     lineage                         = VARPIPE_LINEAGE.out.lineage_report            // channel: [ val(meta), path(lineage_report) ]
     multiqc_inputs                  = ch_multiqc_inputs                             // channel: [ path(markduplicates_metrics), path(snpeff_report) ]
-    versions                        = ch_versions                                   // channel: [ versions.yml ]
 }

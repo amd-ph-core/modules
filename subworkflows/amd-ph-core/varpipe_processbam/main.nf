@@ -18,27 +18,22 @@ workflow VARPIPE_PROCESSBAM {
     ch_ref_fasta // channel (mandatory): [ val(meta), path(ref_fasta) ]
 
     main:
-    // Only modules that still write versions.yml feed this channel; the rest use the versions topic.
-    ch_versions = channel.empty()
     ch_multiqc_inputs = channel.empty()
 
     // ALIGNERS
     BWA_INDEX (
-        ch_ref_fasta
+        ch_ref_fasta,
+        'bwa'
     )
-    ch_versions = ch_versions.mix(BWA_INDEX.out.versions)
 
     PICARD_CREATESEQUENCEDICTIONARY (
         ch_ref_fasta
     )
-    ch_versions = ch_versions.mix(PICARD_CREATESEQUENCEDICTIONARY.out.versions)
 
     SAMTOOLS_FAIDX (
-        ch_ref_fasta,
-        [[],[]],
-        []
+        ch_ref_fasta.map { meta, fasta -> [ meta, fasta, [] ] },
+        false
     )
-    ch_versions = ch_versions.mix(SAMTOOLS_FAIDX.out.versions)
 
     ch_index = BWA_INDEX.out.index
         .join(PICARD_CREATESEQUENCEDICTIONARY.out.reference_dict)
@@ -64,10 +59,8 @@ workflow VARPIPE_PROCESSBAM {
 
     PICARD_MARKDUPLICATES (
         PICARD_SORTSAM.out.bam,
-        ch_ref_fasta,
-        SAMTOOLS_FAIDX.out.fai.collect()
+        ch_ref_fasta.join(SAMTOOLS_FAIDX.out.fai).collect()
     )
-    ch_versions = ch_versions.mix(PICARD_MARKDUPLICATES.out.versions)
     ch_multiqc_inputs = ch_multiqc_inputs.mix(PICARD_MARKDUPLICATES.out.metrics
         .map { meta, metrics -> metrics })
 
@@ -77,19 +70,19 @@ workflow VARPIPE_PROCESSBAM {
 
     SAMTOOLS_VIEW_UNMAPPED (
         PICARD_MARKDUPLICATES.out.bam.join(PICARD_BUILDBAMINDEX.out.bai),
+        [[],[],[]],
         [[],[]],
-        [],
+        [[],[]],
         []
     )
-    ch_versions = ch_versions.mix(SAMTOOLS_VIEW_UNMAPPED.out.versions)
 
     SAMTOOLS_VIEW (
         PICARD_MARKDUPLICATES.out.bam.join(PICARD_BUILDBAMINDEX.out.bai),
+        [[],[],[]],
         [[],[]],
-        [],
+        [[],[]],
         []
     )
-    ch_versions = ch_versions.mix(SAMTOOLS_VIEW.out.versions)
 
     PICARD_BUILDBAMINDEX_2 (
         SAMTOOLS_VIEW.out.bam
@@ -97,18 +90,17 @@ workflow VARPIPE_PROCESSBAM {
 
     SAMTOOLS_VIEW_MAPPED (
         SAMTOOLS_VIEW.out.bam.join(PICARD_BUILDBAMINDEX_2.out.bai),
+        [[],[],[]],
         [[],[]],
-        [],
+        [[],[]],
         []
     )
-    ch_versions = ch_versions.mix(SAMTOOLS_VIEW_MAPPED.out.versions)
 
     // RUN GENOME COVERAGE STATISTICS
     SAMTOOLS_DEPTH (
-        SAMTOOLS_VIEW.out.bam,
-        [[],[]]
+        SAMTOOLS_VIEW.out.bam.map { meta, bam -> [ meta, bam, [], [] ] },
+        [[],[],[]]
     )
-    ch_versions = ch_versions.mix(SAMTOOLS_DEPTH.out.versions)
 
     emit:
     bam                   = SAMTOOLS_VIEW.out.bam                              // channel: [ val(meta), path(bam) ]
@@ -119,5 +111,4 @@ workflow VARPIPE_PROCESSBAM {
     mapped                = SAMTOOLS_VIEW_MAPPED.out.bam                       // channel: [ val(meta), path(bam) ]
     reference_dict        = PICARD_CREATESEQUENCEDICTIONARY.out.reference_dict // channel: [ val(meta), path(ref_dict) ]
     multiqc_inputs        = ch_multiqc_inputs                                  // channel: [ path(markduplicates_metrics) ]
-    versions              = ch_versions                                        // channel: [ versions.yml ]
 }
