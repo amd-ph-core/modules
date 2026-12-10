@@ -1,0 +1,31 @@
+{
+    "sarscov2 - stub": {
+        "content": [
+            {
+                "stitched": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "MN908947.3",
+                        "MN908947.3.stitched.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ]
+            },
+            {
+                "versions_pysam": [
+                    [
+                        "OUROBOROS_STITCH",
+                        "pysam"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T17:17:50.054686218",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

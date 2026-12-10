@@ -1,0 +1,47 @@
+nextflow_process {
+
+    name "Test Process OUROBOROS_RECRUIT"
+    script "../main.nf"
+    process "OUROBOROS_RECRUIT"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_amdphcore"
+    tag "ouroboros"
+    tag "ouroboros/recruit"
+
+    test("sarscov2 - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true),
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                input[1] = [ gather_aligner: 'BLAST' ]
+                input[2] = 5
+                """
+            }
+        }
+
+        then {
+            // The stand-in image lacks the tools, so version probes return noise; snapshot
+            // only the process and tool names.
+            assertAll(
+                { assert process.success },
+                { assert process.out.gene_refs.size() == 1 },
+                { assert process.out.sorted.size() == 1 },
+                { assert process.out.sort_stats.size() == 1 },
+                { assert snapshot(
+                    process.out.findAll { k, v -> !(k ==~ /\d+/) && !k.startsWith('versions') },
+                    process.out.findAll { k, v -> k.startsWith('versions') }
+                        .collectEntries { k, v -> [ (k): v.collect { it[0..1] } ] }
+                ).match() }
+            )
+        }
+    }
+}

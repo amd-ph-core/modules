@@ -1,0 +1,115 @@
+{
+    "sarscov2 - stub": {
+        "content": [
+            {
+                "alleles": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET-allAlleles.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "amended": [
+                    
+                ],
+                "amended_len": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "0"
+                    ]
+                ],
+                "bai": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET.bam.bai:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "consensus": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET.fasta:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "coverage": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET-coverage.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "deletions": [
+                    
+                ],
+                "insertions": [
+                    
+                ],
+                "pairing": [
+                    
+                ],
+                "sqm": [
+                    
+                ],
+                "variants": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET-variants.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "vcf": [
+                    
+                ]
+            },
+            {
+                "versions_irmacore": [
+                    [
+                        "OUROBOROS_CALL",
+                        "irma_core"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "OUROBOROS_CALL",
+                        "samtools"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T17:17:42.071648327",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}
