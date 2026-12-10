@@ -41,4 +41,6 @@ modules/nf-core/*
 !modules/nf-core/fastp/
 !modules/nf-core/fastplong/
 !modules/nf-core/hostile/
+# Composed by the genotype subworkflow, copied from nf-core/modules 7b3452a.
+!modules/nf-core/blast/
 .venv*
