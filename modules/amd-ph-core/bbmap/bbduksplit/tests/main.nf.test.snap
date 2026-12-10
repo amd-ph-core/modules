@@ -67,9 +67,27 @@
                 ],
                 "7": [
                     [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.args.txt:md5,226ee74425ea0ecce164d5a4fb5feaa6"
+                    ]
+                ],
+                "8": [
+                    [
                         "BBMAP_BBDUKSPLIT",
                         "bbduk",
                         "40.05"
+                    ]
+                ],
+                "args": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.args.txt:md5,226ee74425ea0ecce164d5a4fb5feaa6"
                     ]
                 ],
                 "log": [
@@ -144,7 +162,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-08T23:34:40.698225895",
+        "timestamp": "2026-12-09T22:32:37.697145087",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -253,9 +271,27 @@
                 ],
                 "7": [
                     [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.args.txt:md5,226ee74425ea0ecce164d5a4fb5feaa6"
+                    ]
+                ],
+                "8": [
+                    [
                         "BBMAP_BBDUKSPLIT",
                         "bbduk",
                         "40.05"
+                    ]
+                ],
+                "args": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.args.txt:md5,226ee74425ea0ecce164d5a4fb5feaa6"
                     ]
                 ],
                 "log": [
@@ -336,7 +372,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-08T23:34:37.159803148",
+        "timestamp": "2026-12-09T22:32:34.03436354",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
