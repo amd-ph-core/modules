@@ -1,0 +1,72 @@
+{
+    "sarscov2 - stub": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "MN908947.3",
+                    "MN908947.3.amplicon.bam:md5,d41d8cd98f00b204e9800998ecf8427e",
+                    "MN908947.3.amplicon.bam.bai:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "MN908947.3",
+                    "MN908947.3.amplicon.consensus.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "MN908947.3",
+                    "MN908947.3.amplicon.islands.bed:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "MN908947.3",
+                    "MN908947.3.ref:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            {
+                "versions_irmacore": [
+                    [
+                        "OUROBOROS_AMPLICONCALL",
+                        "irma_core"
+                    ]
+                ],
+                "versions_rammap": [
+                    [
+                        "OUROBOROS_AMPLICONCALL",
+                        "rammap"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "OUROBOROS_AMPLICONCALL",
+                        "samtools"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T17:08:53.341796337",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

@@ -1,0 +1,43 @@
+nextflow_process {
+
+    name "Test Process GENOTYPE_CALL"
+    script "../main.nf"
+    process "GENOTYPE_CALL"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_amdphcore"
+    tag "genotype"
+    tag "genotype/call"
+
+    test("sarscov2 - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                input[1] = [:]
+                """
+            }
+        }
+
+        then {
+            // The stand-in image lacks the tools, so version probes return noise; snapshot
+            // only the process and tool names.
+            assertAll(
+                { assert process.success },
+                { assert process.out.calls.size() == 1 },
+                { assert snapshot(
+                    process.out.calls,
+                    process.out.findAll { k, v -> k.startsWith('versions') }
+                        .collectEntries { k, v -> [ (k): v.collect { it[0..1] } ] }
+                ).match() }
+            )
+        }
+    }
+}

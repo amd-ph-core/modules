@@ -1,0 +1,52 @@
+nextflow_process {
+
+    name "Test Process OUROBOROS_AMPLICONCALL"
+    script "../main.nf"
+    process "OUROBOROS_AMPLICONCALL"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_amdphcore"
+    tag "ouroboros"
+    tag "ouroboros/ampliconcall"
+
+    test("sarscov2 - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    'MN908947.3',
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true),
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta.fai', checkIfExists: true),
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                input[1] = 3
+                """
+            }
+        }
+
+        then {
+            // The stand-in image lacks the tools, so version probes return noise; snapshot
+            // only the process and tool names.
+            assertAll(
+                { assert process.success },
+                { assert process.out.bam.size() == 1 },
+                { assert process.out.consensus.size() == 1 },
+                { assert process.out.bed.size() == 1 },
+                { assert process.out.ref.size() == 1 },
+                { assert snapshot(
+                    process.out.bam,
+                    process.out.consensus,
+                    process.out.bed,
+                    process.out.ref,
+                    process.out.findAll { k, v -> k.startsWith('versions') }
+                        .collectEntries { k, v -> [ (k): v.collect { it[0..1] } ] }
+                ).match() }
+            )
+        }
+    }
+}
