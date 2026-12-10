@@ -90,7 +90,7 @@ nextflow_workflow {
                 { assert workflow.out.ann_all.size() > 0 },
                 { assert workflow.out.multiqc_inputs.size() > 0 },
                 { assert snapshot(
-                        workflow.topics.versions.collect { v -> v instanceof String ? path(v).yaml : v }.unique().sort { v -> v.toString() }
+                        topics.versions.collect { v -> v instanceof String ? path(v).yaml : v }.unique().sort { v -> v.toString() }
                     ).match()
                 }
             )

@@ -54,7 +54,7 @@ nextflow_workflow {
                     workflow.out.fai,
                     workflow.out.unmapped,
                     workflow.out.mapped,
-                    workflow.topics.versions.collect { v -> v instanceof String ? path(v).yaml : v }.unique().sort { v -> v.toString() }
+                    topics.versions.collect { v -> v instanceof String ? path(v).yaml : v }.unique().sort { v -> v.toString() }
                 ).match() }
             )
         }

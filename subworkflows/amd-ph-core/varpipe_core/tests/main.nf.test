@@ -4,6 +4,8 @@ nextflow_workflow {
     script "../main.nf"
     workflow "VARPIPE_CORE"
     topics "versions"
+    // The topic mixes versions.yml paths and eval tuples, which nf-test cannot auto-sort.
+    autoSort false
     config "./nextflow.config"
 
     tag "subworkflows"
@@ -93,7 +95,7 @@ nextflow_workflow {
                 { assert workflow.out.multiqc_inputs.size() > 0 },
                 { assert snapshot(
                         workflow.out.lineage,
-                        workflow.topics.versions.collect { v -> v instanceof String ? path(v).yaml : v }.unique().sort { v -> v.toString() }
+                        topics.versions.collect { v -> v instanceof String ? path(v).yaml : v }.unique().sort { v -> v.toString() }
                     ).match()
                 }
             )
