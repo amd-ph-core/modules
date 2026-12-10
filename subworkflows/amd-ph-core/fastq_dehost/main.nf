@@ -27,6 +27,7 @@ workflow FASTQ_DEHOST {
 
     def ch_dehosted   = channel.empty()
     def ch_json       = channel.empty()
+    def ch_args       = channel.empty()
     def ch_host_reads = channel.empty()
     def ch_fastq      = ch_reads.map { meta, _read_type, reads -> [ meta, reads ] }
 
@@ -37,11 +38,13 @@ workflow FASTQ_DEHOST {
         DEACON_FILTER( ch_fastq, channel.value(val_host_index) )
         ch_dehosted = DEACON_FILTER.out.fastq
         ch_json     = DEACON_FILTER.out.json
+        ch_args     = DEACON_FILTER.out.args
     }
     else if (val_dehoster == 'sra_scrubber') {
         SRAHUMANSCRUBBER_SCRUB( ch_fastq, channel.value(val_host_index) )
         ch_dehosted   = SRAHUMANSCRUBBER_SCRUB.out.fastq
         ch_json       = SRAHUMANSCRUBBER_SCRUB.out.json
+        ch_args       = SRAHUMANSCRUBBER_SCRUB.out.args
         ch_host_reads = SRAHUMANSCRUBBER_SCRUB.out.removed
     }
     else {
@@ -67,10 +70,12 @@ workflow FASTQ_DEHOST {
         HOSTILE_CLEAN_LONG ( ch_long,  ch_ref_long,  'minimap2' )
         ch_dehosted = HOSTILE_CLEAN_SHORT.out.fastq.mix(HOSTILE_CLEAN_LONG.out.fastq)
         ch_json     = HOSTILE_CLEAN_SHORT.out.json.mix(HOSTILE_CLEAN_LONG.out.json)
+        ch_args     = HOSTILE_CLEAN_SHORT.out.args.mix(HOSTILE_CLEAN_LONG.out.args)
     }
 
     emit:
     reads      = ch_dehosted   // channel: [ val(meta), path(reads) ], host reads removed, or for sra_scrubber without -x kept with their bases masked as N; unchanged for none
     json       = ch_json       // channel: [ val(meta), path(json) ], the dehoster's report; empty for none
+    args       = ch_args       // channel: [ val(meta), path(args.txt) ], the options the dehoster ran; empty for none
     host_reads = ch_host_reads // channel: [ val(meta), path(reads) ], sra_scrubber's removed reads, with -r
 }
