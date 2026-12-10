@@ -1,0 +1,49 @@
+nextflow_process {
+
+    name "Test Process OUROBOROS_POLISH"
+    script "../main.nf"
+    process "OUROBOROS_POLISH"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_amdphcore"
+    tag "ouroboros"
+    tag "ouroboros/polish"
+
+    test("sarscov2 - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    'TARGET',
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true),
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta.fai', checkIfExists: true)
+                ]
+                input[1] = [ aligner:'rammap', sw_match:2, sw_mismatch:5, sw_gap_open:10, sw_gap_extend:1, term_ext:false, ins_fold_freq:0.25, del_fold_freq:0.6, mut_min_strand_frac:0.0 ]
+                input[2] = 10
+                """
+            }
+        }
+
+        then {
+            // The stand-in image lacks the tools, so version probes return noise; snapshot
+            // only the process and tool names.
+            assertAll(
+                { assert process.success },
+                { assert process.out.aligned.size() == 1 },
+                { assert process.out.indels_folded.size() == 1 },
+                { assert process.out.timings.size() == 1 },
+                { assert snapshot(
+                    process.out.findAll { k, v -> !(k ==~ /\d+/) && !k.startsWith('versions') },
+                    process.out.findAll { k, v -> k.startsWith('versions') }
+                        .collectEntries { k, v -> [ (k): v.collect { it[0..1] } ] }
+                ).match() }
+            )
+        }
+    }
+}

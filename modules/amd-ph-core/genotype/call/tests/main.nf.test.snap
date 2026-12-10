@@ -1,0 +1,27 @@
+{
+    "sarscov2 - stub": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.genotype.tsv:md5,57e735c5daac4a18f2b127dd02409a48"
+                ]
+            ],
+            {
+                "versions_genotype": [
+                    [
+                        "GENOTYPE_CALL",
+                        "genotype_call"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T17:08:49.072466255",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

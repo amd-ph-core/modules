@@ -1,0 +1,81 @@
+{
+    "sarscov2 - stub": {
+        "content": [
+            {
+                "chimeric": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "chimeric.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "collapse": [
+                    
+                ],
+                "deferred": [
+                    
+                ],
+                "gene_refs": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "R1-TARGET.ref:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "nomatch": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "nomatch.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "sort_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "sorted_read_stats.txt:md5,ca69ef09b872c937051683604e32921d"
+                    ]
+                ],
+                "sorted": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "R1-TARGET.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "timings": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "round_timings.tsv:md5,84f73ed3009628d5b76c4876b34a5cc8"
+                    ]
+                ]
+            },
+            {
+                "versions_rammap": [
+                    [
+                        "OUROBOROS_RECRUIT",
+                        "rammap"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T17:17:12.876081889",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

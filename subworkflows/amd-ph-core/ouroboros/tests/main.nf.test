@@ -1,0 +1,62 @@
+nextflow_workflow {
+
+    name "Test Subworkflow OUROBOROS"
+    script "../main.nf"
+    workflow "OUROBOROS"
+    config "./nextflow.config"
+
+    tag "subworkflows"
+    tag "subworkflows_amdphcore"
+    tag "subworkflows/ouroboros"
+    tag "subworkflows/ouroboros_gather"
+    tag "subworkflows/ouroboros_assemble_stage"
+    tag "subworkflows/ouroboros_assemble"
+    tag "ouroboros/recruit"
+    tag "ouroboros/polish"
+    tag "ouroboros/call"
+    tag "ouroboros/report"
+    tag "ouroboros/ampliconcall"
+    tag "ouroboros/stitch"
+    tag "ouroboros/genomereport"
+
+    // Amplicon mode on, stitch off: OUROBOROS_CALL's stub emits no amended consensus, so stitch
+    // would get no input and the reference-pinned output would come back empty.
+    test("sarscov2 - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true),
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ])
+                input[1] = channel.of([
+                    [ id:'test', single_end:false ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta.fai', checkIfExists: true)
+                ])
+                input[2] = [ gather_aligner: 'BLAST' ]
+                input[3] = [ aligner:'rammap', sw_match:2, sw_mismatch:5, sw_gap_open:10, sw_gap_extend:1, term_ext:false, ins_fold_freq:0.25, del_fold_freq:0.6, mut_min_strand_frac:0.0 ]
+                input[4] = [ min_variant_count:2, min_variant_freq:0.25, min_ins_freq:0.25, min_del_freq:0.6, min_variant_qual:30, min_column_coverage:2, min_confidence:0.8, sig_level:0.999, auto_freq:true, min_ambig_freq:0.2, seg_numbers:'', sort_groups:'', caller:'irma', refchg:false, sor:false, amend_indels:false, refchg_min_strand_frac:0.0 ]
+                input[5] = 5
+                input[6] = 10
+                input[7] = true
+                input[8] = false
+                input[9] = 3
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.genomes.size() == 1 },
+                { assert workflow.out.consensus.size() == 1 },
+                { assert workflow.out.amplicon_bam.size() == 1 },
+                { assert snapshot(workflow.out).match() }
+            )
+        }
+    }
+}

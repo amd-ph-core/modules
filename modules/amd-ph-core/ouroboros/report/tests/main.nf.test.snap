@@ -1,0 +1,41 @@
+{
+    "sarscov2 - stub": {
+        "content": [
+            {
+                "coverage_diagram": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET-coverageDiagram.pdf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "heuristic_diagram": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "TARGET-heuristics.pdf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ]
+            },
+            {
+                "versions_matplotlib": [
+                    [
+                        "OUROBOROS_REPORT",
+                        "matplotlib"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T17:17:46.293395199",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

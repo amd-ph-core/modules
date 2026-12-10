@@ -1,0 +1,63 @@
+nextflow_process {
+
+    name "Test Process OUROBOROS_CALL"
+    script "../main.nf"
+    process "OUROBOROS_CALL"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_amdphcore"
+    tag "ouroboros"
+    tag "ouroboros/call"
+
+    test("sarscov2 - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    'TARGET',
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true)
+                ]
+                input[1]  = 2     // min_variant_count
+                input[2]  = 0.25  // min_variant_freq
+                input[3]  = 0.25  // min_ins_freq
+                input[4]  = 0.6   // min_del_freq
+                input[5]  = 30    // min_variant_qual
+                input[6]  = 2     // min_column_coverage
+                input[7]  = 0.8   // min_confidence
+                input[8]  = 0.999 // sig_level
+                input[9]  = true  // auto_freq
+                input[10] = 0.2   // min_ambig_freq
+                input[11] = ''    // seg_numbers
+                input[12] = ''    // sort_groups
+                input[13] = 'irma' // caller
+                input[14] = false // refchg
+                input[15] = false // sor
+                input[16] = false // amend_indels
+                input[17] = 0.0   // refchg_min_strand_frac
+                """
+            }
+        }
+
+        then {
+            // The stand-in image lacks the tools, so version probes return noise; snapshot
+            // only the process and tool names.
+            assertAll(
+                { assert process.success },
+                { assert process.out.consensus.size() == 1 },
+                { assert process.out.bam.size() == 1 },
+                { assert process.out.amended_len.size() == 1 },
+                { assert snapshot(
+                    process.out.findAll { k, v -> !(k ==~ /\d+/) && !k.startsWith('versions') },
+                    process.out.findAll { k, v -> k.startsWith('versions') }
+                        .collectEntries { k, v -> [ (k): v.collect { it[0..1] } ] }
+                ).match() }
+            )
+        }
+    }
+}

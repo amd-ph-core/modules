@@ -1,0 +1,59 @@
+{
+    "sarscov2 - stub": {
+        "content": [
+            {
+                "aligned": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "polished.ref:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "polished.sam:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "reference_stable"
+                    ]
+                ],
+                "indels_folded": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "0"
+                    ]
+                ],
+                "timings": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "TARGET",
+                        "iter_timings.tsv:md5,b3d2682386408f105142606ecf1543dc"
+                    ]
+                ]
+            },
+            {
+                "versions_irmacore": [
+                    [
+                        "OUROBOROS_POLISH",
+                        "irma_core"
+                    ]
+                ],
+                "versions_rammap": [
+                    [
+                        "OUROBOROS_POLISH",
+                        "rammap"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T17:17:06.597647401",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

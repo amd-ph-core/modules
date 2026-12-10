@@ -1,0 +1,45 @@
+nextflow_workflow {
+
+    name "Test Subworkflow OUROBOROS_GATHER"
+    script "../main.nf"
+    workflow "OUROBOROS_GATHER"
+    config "./nextflow.config"
+
+    tag "subworkflows"
+    tag "subworkflows_amdphcore"
+    tag "subworkflows/ouroboros_gather"
+    tag "ouroboros/recruit"
+
+    test("sarscov2 - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true),
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ])
+                input[1] = channel.of([
+                    [ id:'test', single_end:false ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta.fai', checkIfExists: true)
+                ])
+                input[2] = [ gather_aligner: 'BLAST' ]
+                input[3] = 5
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.per_gene.size() == 1 },
+                { assert workflow.out.ref_set.size() == 1 },
+                { assert workflow.out.nomatch.size() == 1 },
+                { assert snapshot(workflow.out).match() }
+            )
+        }
+    }
+}
