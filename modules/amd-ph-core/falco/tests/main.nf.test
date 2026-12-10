@@ -154,6 +154,36 @@ nextflow_process {
         }
     }
 
+    // An input that already has its link's name (<prefix>_R1.fastq.gz) must not collide with it.
+    test("sarscov2 - fastq - paired_end - inputs named like the links") {
+
+        when {
+            def dir = new File("${outputDir}/link_names")
+            dir.mkdirs()
+            ['test_R1.fastq.gz', 'test_R2.fastq.gz'].each { name ->
+                def out = new java.util.zip.GZIPOutputStream(new FileOutputStream(new File(dir, name)))
+                out << "@r1\nACGTACGTACGTACGTACGT\n+\nIIIIIIIIIIIIIIIIIIII\n"
+                out.close()
+            }
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [ file('${dir}/test_R1.fastq.gz', checkIfExists: true), file('${dir}/test_R2.fastq.gz', checkIfExists: true) ]
+                ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.txt[0][1].collect { f -> file(f).name } == ['test_R1_fastqc_data.txt', 'test_R2_fastqc_data.txt'] },
+                { assert path(process.out.txt[0][1][1]).text =~ /(?m)^Filename\ttest_R2\.fastq\.gz$/ }
+            )
+        }
+    }
+
     // A gzip cut off after its header decompresses to nothing, but must fail, not pass as empty.
     test("truncated gzip - fastq - single_end - fails") {
 
