@@ -1,0 +1,286 @@
+nextflow_process {
+
+    name "Test Process FASTQ_PRESENCE"
+    script "../main.nf"
+    process "FASTQ_PRESENCE"
+
+    tag "modules"
+    tag "modules_amdphcore"
+    tag "fastq"
+    tag "fastq/presence"
+
+    // Tiny fixtures written by the test itself: what is tested is how the first
+    // record of each file is read.
+
+    test("valid empty gzip FASTQ") {
+        when {
+            def dir = new File("${outputDir}/case_valid_empty_gzip_FASTQ")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'empty.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).close()
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'empty' },
+                { assert process.out.versions_python[0][0..1] == ['FASTQ_PRESENCE', 'python'] },
+                { assert process.out.versions_python[0][2] ==~ /3\.\d+\.\d+/ }
+            )
+        }
+    }
+
+    test("one FASTQ record") {
+        when {
+            def dir = new File("${outputDir}/case_one_FASTQ_record")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'one.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).withCloseable { stream ->
+                stream.write('@read1\nACGT\n+\nIIII\n'.getBytes('UTF-8'))
+            }
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'nonempty' },
+                { assert process.out.versions_python[0][0..1] == ['FASTQ_PRESENCE', 'python'] },
+                { assert process.out.versions_python[0][2] ==~ /3\.\d+\.\d+/ }
+            )
+        }
+    }
+
+    test("multiple FASTQ records") {
+        when {
+            def dir = new File("${outputDir}/case_multiple_FASTQ_records")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'multiple.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).withCloseable { stream ->
+                stream.write('@read1\nACGT\n+\nIIII\n@read2\nTGCA\n+\nIIII\n'.getBytes('UTF-8'))
+            }
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'nonempty' },
+                { assert process.out.versions_python[0][0..1] == ['FASTQ_PRESENCE', 'python'] },
+                { assert process.out.versions_python[0][2] ==~ /3\.\d+\.\d+/ }
+            )
+        }
+    }
+
+    test("both mates empty") {
+        when {
+            def dir = new File("${outputDir}/case_both_mates_empty")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'R1.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).close()
+            def fq2 = new File(dir, 'R2.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq2)).close()
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ], [ file("${fq1.absolutePath}", checkIfExists: true), file("${fq2.absolutePath}", checkIfExists: true) ] ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:false ] },
+                { assert process.out.presence[0][1] == 'empty' },
+                { assert process.out.versions_python[0][0..1] == ['FASTQ_PRESENCE', 'python'] },
+                { assert process.out.versions_python[0][2] ==~ /3\.\d+\.\d+/ }
+            )
+        }
+    }
+
+    test("both mates nonempty") {
+        when {
+            def dir = new File("${outputDir}/case_both_mates_nonempty")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'R1.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).withCloseable { stream ->
+                stream.write('@read1\nACGT\n+\nIIII\n'.getBytes('UTF-8'))
+            }
+            def fq2 = new File(dir, 'R2.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq2)).withCloseable { stream ->
+                stream.write('@read2\nTGCA\n+\nIIII\n'.getBytes('UTF-8'))
+            }
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ], [ file("${fq1.absolutePath}", checkIfExists: true), file("${fq2.absolutePath}", checkIfExists: true) ] ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:false ] },
+                { assert process.out.presence[0][1] == 'nonempty' },
+                { assert process.out.versions_python[0][0..1] == ['FASTQ_PRESENCE', 'python'] },
+                { assert process.out.versions_python[0][2] ==~ /3\.\d+\.\d+/ }
+            )
+        }
+    }
+
+    test("one mate empty") {
+        when {
+            def dir = new File("${outputDir}/case_one_mate_empty")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'R1.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).withCloseable { stream ->
+                stream.write('@read1\nACGT\n+\nIIII\n'.getBytes('UTF-8'))
+            }
+            def fq2 = new File(dir, 'R2.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq2)).close()
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ], [ file("${fq1.absolutePath}", checkIfExists: true), file("${fq2.absolutePath}", checkIfExists: true) ] ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:false ] },
+                { assert process.out.presence[0][1] == 'mixed' },
+                { assert process.out.versions_python[0][0..1] == ['FASTQ_PRESENCE', 'python'] },
+                { assert process.out.versions_python[0][2] ==~ /3\.\d+\.\d+/ }
+            )
+        }
+    }
+
+    test("truncated first FASTQ record") {
+        when {
+            def dir = new File("${outputDir}/case_truncated_first_FASTQ_record")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'truncated.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).withCloseable { stream ->
+                stream.write('@read1\nACGT\n+\n'.getBytes('UTF-8'))
+            }
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'unknown' },
+                { assert process.out.versions_python[0][0..1] == ['FASTQ_PRESENCE', 'python'] },
+                { assert process.out.versions_python[0][2] ==~ /3\.\d+\.\d+/ }
+            )
+        }
+    }
+
+    test("invalid gzip file") {
+        when {
+            def dir = new File("${outputDir}/case_invalid_gzip_file")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'invalid.fq.gz')
+            fq1.text = 'not a gzip stream'
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'unknown' },
+                { assert process.out.versions_python[0][0..1] == ['FASTQ_PRESENCE', 'python'] },
+                { assert process.out.versions_python[0][2] ==~ /3\.\d+\.\d+/ }
+            )
+        }
+    }
+
+    test("zero-byte file") {
+        when {
+            def dir = new File("${outputDir}/case_zero_byte_file")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'zero.fq.gz')
+            fq1.bytes = new byte[0]
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'unknown' },
+                { assert process.out.versions_python[0][0..1] == ['FASTQ_PRESENCE', 'python'] },
+                { assert process.out.versions_python[0][2] ==~ /3\.\d+\.\d+/ }
+            )
+        }
+    }
+
+    test("empty gzip member followed by a record") {
+        when {
+            def dir = new File("${outputDir}/case_empty_gzip_member_followed_by_a_record")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'concatenated.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).close()
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1, true)).withCloseable { stream ->
+                stream.write('@read1\nACGT\n+\nIIII\n'.getBytes('UTF-8'))
+            }
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'nonempty' },
+                { assert process.out.versions_python[0][0..1] == ['FASTQ_PRESENCE', 'python'] },
+                { assert process.out.versions_python[0][2] ==~ /3\.\d+\.\d+/ }
+            )
+        }
+    }
+
+    test("one FASTQ record - stub") {
+        options "-stub"
+        when {
+            def dir = new File("${outputDir}/stub")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'stub.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).close()
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][1] == 'nonempty' }
+            )
+        }
+    }
+}

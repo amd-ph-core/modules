@@ -1,0 +1,185 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "qqq_read_prep"
+description: |
+  qqq's read preparation, from samplesheet runs to each sample's final reads:
+  BAM_TO_FASTQ for runs given as a BAM (a paired BAM's orphans dropped, or kept as a
+  single-end sample of their own); FASTQ_TRIM_MERGE (Falco, fastp/fastplong, runs merged);
+  bbduk rRNA depletion when an rRNA reference is given; FASTQ_DEHOST; and rasusa
+  downsampling of every sample when val_max_reads is set, none otherwise (rasusa writes a sample
+  under the cap out whole). Every intermediate the qqq run report describes is emitted.
+keywords:
+  - fastq
+  - read preparation
+  - dehosting
+  - rrna depletion
+components:
+  - bam_to_fastq
+  - fastq_trim_merge
+  - fastq_dehost
+  - bbmap/bbduksplit
+  - fastq/presence
+  - rasusa/reads
+input:
+  - ch_runs:
+      type: file
+      description: |
+        One element per samplesheet run. reads is FASTQ(s), or one BAM (*.bam).
+        Structure: [ val(meta), val(sample), val(read_type), path(reads) ]
+        meta = [ id, single_end, sample ], meta.sample being sample.id. Every output's meta
+        carries sample: a run's sample, or a sample's own id.
+        sample = [ id, run, runs ] (as FASTQ_TRIM_MERGE takes it), plus for a sample with BAM
+        runs: bam_runs (how many of its runs are BAMs) and orphan_id (the sample its orphans
+        become with val_keep_orphans).
+      pattern: "*.{fastq,fq}.gz,*.bam"
+  - val_keep_orphans:
+      type: boolean
+      description: "Keep a paired BAM's orphans as the single-end sample orphan_id, rather than dropping them."
+  - val_run_falco:
+      type: boolean
+      description: "FASTQ_TRIM_MERGE: run Falco on each run's raw reads."
+  - val_skip_trim:
+      type: boolean
+      description: "FASTQ_TRIM_MERGE: merge the runs untrimmed."
+  - val_save_failed:
+      type: boolean
+      description: "FASTQ_TRIM_MERGE: keep the reads the trimmers' filter removes."
+  - val_rrna_ref:
+      type: file
+      description: "rRNA reference FASTA for bbduk, or [] to skip rRNA depletion."
+      pattern: "*.{fa,fasta}{,.gz}"
+  - val_dehoster:
+      type: string
+      description: "FASTQ_DEHOST: deacon, sra_scrubber, hostile or none."
+  - val_host_index:
+      type: file
+      description: "FASTQ_DEHOST: the dehoster's prebuilt index, or [] for none."
+  - val_host_index_name:
+      type: string
+      description: "FASTQ_DEHOST: the hostile index name, or ''."
+  - val_max_reads:
+      type: integer
+      description: "Downsample each sample to this many reads (pairs); 0 or null for no downsampling."
+  - val_seed:
+      type: integer
+      description: "rasusa's seed."
+output:
+  - reads:
+      type: file
+      description: |
+        Each sample's final reads, after every step that ran.
+        Structure: [ val(meta), path(reads) ]
+  - runs:
+      type: file
+      description: |
+        Every run as FASTQ: BAMs converted, kept orphans added as runs of their own sample.
+        Structure: [ val(meta), val(sample), val(read_type), path(reads) ]
+  - run_sources:
+      type: file
+      description: |
+        What each run's samplesheet row named: its FASTQs, or the BAM it came from.
+        Structure: [ val(run_id), [ path(file) ] ]
+  - left_out:
+      type: map
+      description: |
+        Empty BAM runs left out of their sample's merge because the sample has other runs.
+        Structure: [ val(meta), val(sample) ]
+  - conversions:
+      type: file
+      description: |
+        Per BAM run: the layout read from it, and its orphans.
+        Structure: [ val(meta), val(sample), path(bam), val([ layout, orphan_files, orphan_reads ]) ]
+  - trimmed:
+      type: file
+      description: |
+        FASTQ_TRIM_MERGE: fastp's or fastplong's reads, per run.
+        Structure: [ val(meta), path(reads) ]
+  - fastp_json:
+      type: file
+      description: |
+        FASTQ_TRIM_MERGE: fastp's report, per short-read run.
+        Structure: [ val(meta), path(json) ]
+  - fastplong_json:
+      type: file
+      description: |
+        FASTQ_TRIM_MERGE: fastplong's report, per long-read run.
+        Structure: [ val(meta), path(json) ]
+  - fastp_fail:
+      type: file
+      description: |
+        FASTQ_TRIM_MERGE: reads fastp's filter removed, with val_save_failed.
+        Structure: [ val(meta), path(reads) ]
+  - fastplong_fail:
+      type: file
+      description: |
+        FASTQ_TRIM_MERGE: reads fastplong's filter removed, with val_save_failed.
+        Structure: [ val(meta), path(reads) ]
+  - falco_txt:
+      type: file
+      description: |
+        FASTQ_TRIM_MERGE: Falco's data files, with val_run_falco.
+        Structure: [ val(meta), path(txt) ]
+  - merged:
+      type: file
+      description: |
+        FASTQ_TRIM_MERGE: CAT_FASTQ's output, multi-run samples only.
+        Structure: [ val(meta), path(reads) ]
+  - rrna_reads:
+      type: file
+      description: |
+        bbduk: the rRNA-depleted reads.
+        Structure: [ val(meta), path(reads) ]
+  - rrna_matched:
+      type: file
+      description: |
+        bbduk: the reads matching the rRNA reference.
+        Structure: [ val(meta), path(reads) ]
+  - rrna_stats:
+      type: file
+      description: |
+        bbduk: its stats file.
+        Structure: [ val(meta), path(txt) ]
+  - rrna_stats_mqc:
+      type: file
+      description: |
+        bbduk: the truncated stats file for MultiQC.
+        Structure: [ val(meta), path(txt) ]
+  - rrna_log:
+      type: file
+      description: |
+        bbduk: its stderr, with exact removal counts.
+        Structure: [ val(meta), path(log) ]
+  - rrna_args:
+      type: file
+      description: |
+        bbduk: the options it ran with, one `<tool>\t<options>` line.
+        Structure: [ val(meta), path(txt) ]
+  - dehosted:
+      type: file
+      description: |
+        FASTQ_DEHOST: reads with host reads removed (masked with N instead, for sra_scrubber without -x), or unchanged for none.
+        Structure: [ val(meta), path(reads) ]
+  - dehost_json:
+      type: file
+      description: |
+        FASTQ_DEHOST: the dehoster's report.
+        Structure: [ val(meta), path(json) ]
+  - host_reads:
+      type: file
+      description: |
+        FASTQ_DEHOST: the scrubber's removed reads, with -r.
+        Structure: [ val(meta), path(reads) ]
+  - dehost_args:
+      type: file
+      description: |
+        FASTQ_DEHOST: the options the dehoster ran with, one `<tool>\t<options>` line per tool. Empty for none.
+        Structure: [ val(meta), path(txt) ]
+  - downsampled:
+      type: file
+      description: |
+        rasusa's output, every sample, when val_max_reads is set.
+        Structure: [ val(meta), path(reads) ]
+# No `versions` output: every component reports to the `versions` topic.
+authors:
+  - "@smagala"
+maintainers:
+  - "@smagala"

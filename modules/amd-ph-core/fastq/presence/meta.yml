@@ -1,0 +1,92 @@
+name: "fastq_presence"
+description: |
+  Whether a sample's final FASTQ files hold any reads, from the first record of each file
+  only: `empty`, `nonempty`, `mixed` (paired mates that disagree) or `unknown` (unreadable,
+  not gzip, or a malformed or truncated first record, never taken as zero reads). A task
+  output rather than a read on the Nextflow head job.
+keywords:
+  - fastq
+  - presence
+  - empty
+  - qc
+tools:
+  - fastq_presence.py:
+      description: Standard-library Python check of the first FASTQ record (templates/fastq_presence.sh)
+      homepage: https://github.com/amd-ph-core/modules
+      documentation: https://github.com/amd-ph-core/modules/blob/main/modules/amd-ph-core/fastq/presence/templates/fastq_presence.sh
+      licence: ["MIT"]
+      args_id: "$args"
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1', single_end:false ]`
+    - reads:
+        type: file
+        description: |
+          Mandatory. The sample's final reads, gzipped FASTQ: one file (single-end) or two
+          (paired-end).
+        pattern: "*.{fastq,fq}.gz"
+        ontologies:
+          - edam: http://edamontology.org/format_1930
+output:
+  presence:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - PRESENCE:
+          type: string
+          description: empty, nonempty, mixed or unknown
+  versions_python:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - python3 -c "import platform; print(platform.python_version())":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - python3 -c "import platform; print(platform.python_version())":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@smagala"
+maintainers:
+  - "@smagala"
+  - "@tstark-cdc"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/python:3.12--5d0cbeb60cdfa6de
+      build_id: bd-5d0cbeb60cdfa6de_1
+      scan_id: sc-802fe43ac46b9da2_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/python:3.12--ec9ad830252653ee
+      build_id: bd-ec9ad830252653ee_1
+      scan_id: sc-cc82d0785ee6d80b_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/python:3.12--d5e397222c7ad3ff
+      build_id: bd-d5e397222c7ad3ff_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/97/976fdcce41905281b8168cb8725157a73b5160b7c8a2876ec3373ee2550ca9c5/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/python:3.12--1b9809d631804c34
+      build_id: bd-1b9809d631804c34_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4e/4e6db926ff90e6612e391c9b2cf5206b7f85785fa9156d2dd6a38b808c8dd0ed/data
+  conda:
+    linux/amd64:
+      lock_file: modules/amd-ph-core/fastq/presence/.conda-lock/linux_amd64-bd-5d0cbeb60cdfa6de_1.txt
+    linux/arm64:
+      lock_file: modules/amd-ph-core/fastq/presence/.conda-lock/linux_arm64-bd-ec9ad830252653ee_1.txt
