@@ -39,7 +39,8 @@ process FASTQ_PRESENCE {
             echo unknown
             return
         fi
-        gzip -cd -- "\$path" 2> gzip.err | head -n 4 > first_record
+        # ! exempts the pipeline from errexit and pipefail; >| from noclobber (-C).
+        ! gzip -cd -- "\$path" 2>| gzip.err | head -n 4 >| first_record
         status=\${PIPESTATUS[0]}
         # 141: SIGPIPE, once head has its four lines.
         if [ "\$status" -ne 0 ] && [ "\$status" -ne 141 ]; then

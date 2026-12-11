@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process FASTQ_PRESENCE"
     script "../main.nf"
     process "FASTQ_PRESENCE"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_amdphcore"
