@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process DEACON_FILTER"
     script "../main.nf"
     process "DEACON_FILTER"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_amdphcore"

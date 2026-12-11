@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process SRAHUMANSCRUBBER_SCRUB"
     script "../main.nf"
     process "SRAHUMANSCRUBBER_SCRUB"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_amdphcore"
