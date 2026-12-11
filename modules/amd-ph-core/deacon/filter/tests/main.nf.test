@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process DEACON_FILTER"
     script "../main.nf"
     process "DEACON_FILTER"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_amdphcore"
@@ -184,6 +185,52 @@ nextflow_process {
                 { assert args_file.readLines() == ['deacon\t--abs-threshold 3 --ordered --quiet --deplete', 'bgzip\t--compress-level 6'] },
                 { assert command =~ /--abs-threshold 3 \\\n\s*--ordered\t--quiet / },
                 { assert command =~ /bgzip --compress-level\t\\\n\s*6 --threads/ }
+            )
+        }
+    }
+
+    // A dotted ID ending in the output's name still yields exactly the clean reads.
+    test("sarscov2 - fastq - paired_end - dotted ID S.clean") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'S.clean', single_end:false ],
+                    [ file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                      file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true) ]
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/sars-cov-2/genome/index/deacon/genome.k31w15.idx', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.fastq[0][1].collect { f -> file(f).name } == ['S.clean.clean_1.fq.gz', 'S.clean.clean_2.fq.gz'] }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - single_end - dotted ID S.clean") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'S.clean', single_end:true ],
+                    [ file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/sars-cov-2/genome/index/deacon/genome.k31w15.idx', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert [process.out.fastq[0][1]].flatten().collect { f -> file(f).name } == ['S.clean.clean.fq.gz'] }
             )
         }
     }

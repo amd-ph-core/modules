@@ -17,8 +17,8 @@ process BBMAP_BBDUKSPLIT {
     path ref
 
     output:
-    tuple val(meta), path("*.depleted*.fastq.gz"), emit: reads
-    tuple val(meta), path("*.matched*.fastq.gz") , emit: matched, optional: true
+    tuple val(meta), path("*.depleted{,_1,_2}.fastq.gz"), emit: reads
+    tuple val(meta), path("*.matched{,_1,_2}.fastq.gz") , emit: matched, optional: true
     tuple val(meta), path("*.bbduk.txt")         , emit: stats
     tuple val(meta), path("*.bbduk.summary.txt") , emit: stats_mqc
     tuple val(meta), path("*.bbduk.rpkm.txt")    , emit: rpkm

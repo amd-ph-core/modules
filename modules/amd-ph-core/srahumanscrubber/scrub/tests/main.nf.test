@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process SRAHUMANSCRUBBER_SCRUB"
     script "../main.nf"
     process "SRAHUMANSCRUBBER_SCRUB"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_amdphcore"
@@ -325,6 +326,167 @@ nextflow_process {
                 { assert report.reads_in == 1 && report.reads_out == 1 && report.reads_masked == 1 },
                 // cut_spots_fastq.py reads the unterminated quality line whole.
                 { assert path(process.out.fastq[0][1]).linesGzip == ['@h1', 'N' * 60, '+', 'I' * 60] }
+            )
+        }
+    }
+
+    // A dotted ID ending in an output's name: each output collects only its own files.
+    test("mixed - fastq - paired_end - remove - save removed - dotted ID S.clean") {
+
+        config "./remove_save.config"
+
+        when {
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id:'S.clean', single_end:false ],
+                    [ file(params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/srahumanscrubber/mixed_1.fastq.gz', checkIfExists: true),
+                      file(params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/srahumanscrubber/mixed_2.fastq.gz', checkIfExists: true) ]
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/srahumanscrubber/chr22_test.w32.db', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.fastq[0][1].collect { f -> file(f).name } == ['S.clean.clean_1.fq.gz', 'S.clean.clean_2.fq.gz'] },
+                { assert process.out.removed[0][1].collect { f -> file(f).name } == ['S.clean.removed_1.fq.gz', 'S.clean.removed_2.fq.gz'] }
+            )
+        }
+    }
+
+    test("mixed - fastq - single_end - remove - save removed - dotted ID S.removed") {
+
+        config "./remove_save.config"
+
+        when {
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id:'S.removed', single_end:true ],
+                    file(params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/srahumanscrubber/mixed_1.fastq.gz', checkIfExists: true)
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/srahumanscrubber/chr22_test.w32.db', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert [process.out.fastq[0][1]].flatten().collect { f -> file(f).name } == ['S.removed.clean.fq.gz'] },
+                { assert [process.out.removed[0][1]].flatten().collect { f -> file(f).name } == ['S.removed.removed.fq.gz'] }
+            )
+        }
+    }
+
+    // Reads that were all N on input are not counted as masked: one human read
+    // (masked), one already all-N read and one SARS-CoV-2 read.
+    test("mixed - fastq - single_end - mask - input read already all N") {
+
+        config "./mask.config"
+
+        when {
+            def dir = new File("${outputDir}/all_n")
+            dir.mkdirs()
+            def qual = 'I' * 60
+            new File(dir, 'all_n.fastq').text =
+                "@h1\nGCTAAGCTAAAGTGTTTCACATGCCCTACTTTGCTTATTCTATAAAATAACTGCGTGAAA\n+\n${qual}\n" +
+                "@n1\n${'N' * 60}\n+\n${qual}\n" +
+                "@v1\nTCATAAACCAAAGCACTCACAGTGTCAACAATTTCAGCAGGACAACGCCGACAAGTTCCG\n+\n${qual}\n"
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id:'all_n', single_end:true ],
+                    file('${dir}/all_n.fastq', checkIfExists: true)
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/srahumanscrubber/chr22_test.w32.db', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def report = new groovy.json.JsonSlurper().parse(file(process.out.json[0][1]))
+            def seqs = path(process.out.fastq[0][1]).linesGzip.withIndex().findAll { line, i -> i % 4 == 1 }.collect { line, i -> line }
+            assertAll(
+                { assert process.success },
+                { assert report.reads_in == 3 && report.reads_out == 3 },
+                { assert seqs.count { s -> s ==~ /N+/ } == 2 },
+                { assert report.reads_masked == 1 }
+            )
+        }
+    }
+
+    // The same with CRLF line endings: the scrubber writes plain \n lines, so the
+    // input count must not miss the all-N read for its trailing \r.
+    test("mixed - fastq - single_end - mask - input read already all N - CRLF") {
+
+        config "./mask.config"
+
+        when {
+            def dir = new File("${outputDir}/all_n_crlf")
+            dir.mkdirs()
+            def qual = 'I' * 60
+            new File(dir, 'all_n.fastq').text =
+                "@h1\r\nGCTAAGCTAAAGTGTTTCACATGCCCTACTTTGCTTATTCTATAAAATAACTGCGTGAAA\r\n+\r\n${qual}\r\n" +
+                "@n1\r\n${'N' * 60}\r\n+\r\n${qual}\r\n" +
+                "@v1\r\nTCATAAACCAAAGCACTCACAGTGTCAACAATTTCAGCAGGACAACGCCGACAAGTTCCG\r\n+\r\n${qual}\r\n"
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id:'all_n_crlf', single_end:true ],
+                    file('${dir}/all_n.fastq', checkIfExists: true)
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/srahumanscrubber/chr22_test.w32.db', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def report = new groovy.json.JsonSlurper().parse(file(process.out.json[0][1]))
+            def seqs = path(process.out.fastq[0][1]).linesGzip.withIndex().findAll { line, i -> i % 4 == 1 }.collect { line, i -> line }
+            assertAll(
+                { assert process.success },
+                { assert report.reads_in == 3 && report.reads_out == 3 },
+                { assert seqs.count { s -> s ==~ /N+/ } == 2 },
+                { assert report.reads_masked == 1 }
+            )
+        }
+    }
+
+    // Remove mode masks nothing, so an all-N read that stays is not counted as masked.
+    test("mixed - fastq - single_end - remove - input read already all N") {
+
+        config "./remove.config"
+
+        when {
+            def dir = new File("${outputDir}/all_n_remove")
+            dir.mkdirs()
+            def qual = 'I' * 60
+            new File(dir, 'all_n.fastq').text =
+                "@h1\nGCTAAGCTAAAGTGTTTCACATGCCCTACTTTGCTTATTCTATAAAATAACTGCGTGAAA\n+\n${qual}\n" +
+                "@n1\n${'N' * 60}\n+\n${qual}\n" +
+                "@v1\nTCATAAACCAAAGCACTCACAGTGTCAACAATTTCAGCAGGACAACGCCGACAAGTTCCG\n+\n${qual}\n"
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id:'all_n', single_end:true ],
+                    file('${dir}/all_n.fastq', checkIfExists: true)
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/srahumanscrubber/chr22_test.w32.db', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def report = new groovy.json.JsonSlurper().parse(file(process.out.json[0][1]))
+            assertAll(
+                { assert process.success },
+                // The human read goes; the all-N and SARS-CoV-2 reads stay.
+                { assert report.reads_in == 3 && report.reads_out == 2 && report.reads_removed == 1 },
+                { assert report.reads_masked == 0 }
             )
         }
     }

@@ -1,0 +1,905 @@
+{
+    "both mates empty": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "empty"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "empty"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:55:25.881597051",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "multiple FASTQ records": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:55:22.574089069",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "truncated first FASTQ record": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:55:35.952684675",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "one FASTQ record": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:55:19.369851192",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "CR-only line endings": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:55:53.236363933",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "bad CRC in the gzip trailer": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:56:13.948750692",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "empty gzip member followed by a record": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:55:45.579719401",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "large file: gzip stops on SIGPIPE once the first record is read": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:56:17.042660326",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "CRLF line endings": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:55:49.212749144",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "missing + line": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:56:03.508034488",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "corrupt deflate data in the first block": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:56:10.781537532",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "one mate unknown, the other nonempty": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "unknown"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "unknown"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:56:20.1666669",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "no final newline": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:55:56.801614723",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "one FASTQ record - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:56:23.391947431",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "both mates nonempty": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:55:29.139390892",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "header without @": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:56:00.154395576",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "valid empty gzip FASTQ": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "empty"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "empty"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:55:16.263889062",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "invalid gzip file": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:55:39.091682201",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "one mate empty": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "mixed"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "mixed"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:55:32.667496635",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "zero-byte file": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:55:42.26292049",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "sequence and quality of different lengths": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "unknown"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "gzip",
+                        "1.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-11T10:56:07.317511588",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

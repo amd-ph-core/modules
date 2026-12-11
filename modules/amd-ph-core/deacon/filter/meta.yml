@@ -75,13 +75,13 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.clean*.fq.gz":
+      - "*.clean{,_1,_2}.fq.gz":
           type: file
           description: |
             Reads remaining after host depletion. One file for single-end input,
             two for paired-end. BGZF when the image carries bgzip, plain gzip
             otherwise; both are valid gzip streams.
-          pattern: "*.clean*.fq.gz"
+          pattern: "*.clean{,_1,_2}.fq.gz"
           ontologies:
             - edam: "http://edamontology.org/format_1930" # FASTQ
             - edam: http://edamontology.org/format_3989 # GZIP format

@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process BBMAP_BBDUKSPLIT"
     script "../main.nf"
     process "BBMAP_BBDUKSPLIT"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_amdphcore"
@@ -157,6 +158,54 @@ nextflow_process {
                 { assert process.success },
                 { assert args_file.readLines() == ['bbduk\tk=25 hdist=1 mm=f'] },
                 { assert command =~ /k=25 \\\n\s*hdist=1\tmm=f / }
+            )
+        }
+    }
+
+    // A dotted ID ending in a stream's name: each output collects only its own files.
+    test("sarscov2 - fastq - paired_end - dotted ID X.depleted") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'X.depleted', single_end:false ],
+                    [ file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                      file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true) ]
+                ])
+                input[1] = file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.reads[0][1].collect { f -> file(f).name } == ['X.depleted.depleted_1.fastq.gz', 'X.depleted.depleted_2.fastq.gz'] },
+                { assert process.out.matched[0][1].collect { f -> file(f).name } == ['X.depleted.matched_1.fastq.gz', 'X.depleted.matched_2.fastq.gz'] }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - single_end - dotted ID X.matched") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'X.matched', single_end:true ],
+                    file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                ])
+                input[1] = file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert [process.out.reads[0][1]].flatten().collect { f -> file(f).name } == ['X.matched.depleted.fastq.gz'] },
+                { assert [process.out.matched[0][1]].flatten().collect { f -> file(f).name } == ['X.matched.matched.fastq.gz'] }
             )
         }
     }

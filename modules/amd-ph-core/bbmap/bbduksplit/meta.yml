@@ -43,20 +43,20 @@ output:
     - - meta:
           type: map
           description: Groovy Map containing sample information
-      - "*.depleted*.fastq.gz":
+      - "*.depleted{,_1,_2}.fastq.gz":
           type: file
           description: Reads that shared no k-mer with the reference.
-          pattern: "*.depleted*.fastq.gz"
+          pattern: "*.depleted{,_1,_2}.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
   matched:
     - - meta:
           type: map
           description: Groovy Map containing sample information
-      - "*.matched*.fastq.gz":
+      - "*.matched{,_1,_2}.fastq.gz":
           type: file
           description: Reads that did share a k-mer with the reference.
-          pattern: "*.matched*.fastq.gz"
+          pattern: "*.matched{,_1,_2}.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
   stats:

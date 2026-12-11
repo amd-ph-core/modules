@@ -42,8 +42,7 @@ nextflow_process {
                 { assert process.success },
                 { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
                 { assert process.out.presence[0][1] == 'empty' },
-                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
-                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -67,8 +66,7 @@ nextflow_process {
                 { assert process.success },
                 { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
                 { assert process.out.presence[0][1] == 'nonempty' },
-                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
-                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -92,8 +90,7 @@ nextflow_process {
                 { assert process.success },
                 { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
                 { assert process.out.presence[0][1] == 'nonempty' },
-                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
-                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -117,8 +114,7 @@ nextflow_process {
                 { assert process.success },
                 { assert process.out.presence[0][0] == [ id:'test', single_end:false ] },
                 { assert process.out.presence[0][1] == 'empty' },
-                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
-                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -146,8 +142,7 @@ nextflow_process {
                 { assert process.success },
                 { assert process.out.presence[0][0] == [ id:'test', single_end:false ] },
                 { assert process.out.presence[0][1] == 'nonempty' },
-                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
-                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -173,8 +168,7 @@ nextflow_process {
                 { assert process.success },
                 { assert process.out.presence[0][0] == [ id:'test', single_end:false ] },
                 { assert process.out.presence[0][1] == 'mixed' },
-                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
-                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -198,8 +192,7 @@ nextflow_process {
                 { assert process.success },
                 { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
                 { assert process.out.presence[0][1] == 'unknown' },
-                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
-                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -221,8 +214,7 @@ nextflow_process {
                 { assert process.success },
                 { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
                 { assert process.out.presence[0][1] == 'unknown' },
-                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
-                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -244,8 +236,7 @@ nextflow_process {
                 { assert process.success },
                 { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
                 { assert process.out.presence[0][1] == 'unknown' },
-                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
-                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -270,8 +261,7 @@ nextflow_process {
                 { assert process.success },
                 { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
                 { assert process.out.presence[0][1] == 'nonempty' },
-                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
-                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -288,7 +278,8 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.presence[0][1] == 'nonempty' }
+                { assert process.out.presence[0][1] == 'nonempty' },
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -305,7 +296,8 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.presence[0][1] == 'nonempty' }
+                { assert process.out.presence[0][1] == 'nonempty' },
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -322,7 +314,8 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.presence[0][1] == 'nonempty' }
+                { assert process.out.presence[0][1] == 'nonempty' },
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -339,7 +332,8 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.presence[0][1] == 'unknown' }
+                { assert process.out.presence[0][1] == 'unknown' },
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -356,7 +350,8 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.presence[0][1] == 'unknown' }
+                { assert process.out.presence[0][1] == 'unknown' },
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -373,7 +368,8 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.presence[0][1] == 'unknown' }
+                { assert process.out.presence[0][1] == 'unknown' },
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -390,7 +386,8 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.presence[0][1] == 'unknown' }
+                { assert process.out.presence[0][1] == 'unknown' },
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -407,7 +404,8 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.presence[0][1] == 'unknown' }
+                { assert process.out.presence[0][1] == 'unknown' },
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -426,7 +424,8 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.presence[0][1] == 'nonempty' }
+                { assert process.out.presence[0][1] == 'nonempty' },
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -446,7 +445,8 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.presence[0][1] == 'unknown' }
+                { assert process.out.presence[0][1] == 'unknown' },
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -467,7 +467,8 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.presence[0][1] == 'nonempty' }
+                { assert process.out.presence[0][1] == 'nonempty' },
+                { assert snapshot(process.out).match() }
             )
         }
     }
