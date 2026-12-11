@@ -4,5 +4,5 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  # Standard library only; the container pins the exact build.
+  # Kept to reuse this image: the script needs only the bash, gzip and awk of its Ubuntu base.
   - conda-forge::python=3.12

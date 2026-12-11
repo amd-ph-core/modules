@@ -2,20 +2,22 @@ name: "fastq_presence"
 description: |
   Whether a sample's final FASTQ files hold any reads, from the first record of each file
   only: `empty`, `nonempty`, `mixed` (paired mates that disagree) or `unknown` (unreadable,
-  not gzip, or a malformed or truncated first record, never taken as zero reads). A task
-  output rather than a read on the Nextflow head job.
+  not gzip, a corrupt stream, or a malformed or truncated first record, never taken as zero
+  reads), with why on stderr. Bash, gzip and awk only. A task output rather than a read on
+  the Nextflow head job.
 keywords:
   - fastq
   - presence
   - empty
   - qc
 tools:
-  - fastq_presence.py:
-      description: Standard-library Python check of the first FASTQ record (templates/fastq_presence.sh)
-      homepage: https://github.com/amd-ph-core/modules
-      documentation: https://github.com/amd-ph-core/modules/blob/main/modules/amd-ph-core/fastq/presence/templates/fastq_presence.sh
-      licence: ["MIT"]
-      args_id: "$args"
+  - gzip:
+      description: |
+        Decompresses the start of each file; bash and awk check its first FASTQ record.
+      homepage: https://www.gnu.org/software/gzip/
+      documentation: https://www.gnu.org/software/gzip/manual/
+      licence: ["GPL-3.0-or-later"]
+      identifier: ""
 input:
   - - meta:
         type: map
@@ -40,14 +42,14 @@ output:
       - PRESENCE:
           type: string
           description: empty, nonempty, mixed or unknown
-  versions_python:
+  versions_gzip:
     - - ${task.process}:
           type: string
           description: The name of the process
-      - python:
+      - gzip:
           type: string
           description: The name of the tool
-      - python3 -c "import platform; print(platform.python_version())":
+      - gzip --version | sed '1!d; s/^gzip //':
           type: eval
           description: The expression to obtain the version of the tool
 topics:
@@ -55,10 +57,10 @@ topics:
     - - ${task.process}:
           type: string
           description: The name of the process
-      - python:
+      - gzip:
           type: string
           description: The name of the tool
-      - python3 -c "import platform; print(platform.python_version())":
+      - gzip --version | sed '1!d; s/^gzip //':
           type: eval
           description: The expression to obtain the version of the tool
 authors:
