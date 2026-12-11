@@ -10,12 +10,12 @@ process SRAHUMANSCRUBBER_SCRUB {
     path db
 
     output:
-    tuple val(meta), path("*.clean*.fq.gz")         , emit: fastq
+    tuple val(meta), path("*.clean{,_1,_2}.fq.gz")  , emit: fastq
     tuple val(meta), path("*.srahumanscrubber.json"), emit: json
     tuple val(meta), path("*.srahumanscrubber.log") , emit: log
     tuple val(meta), path("*.args.txt")             , emit: args
     // With -r: the identified reads as they were before masking or removal.
-    tuple val(meta), path("*.removed*.fq.gz")       , emit: removed, optional: true
+    tuple val(meta), path("*.removed{,_1,_2}.fq.gz"), emit: removed, optional: true
     // scrub.sh has no --version. The bioconda wrapper names its install directory
     // after the release (SCRUBBER_SHARE=/usr/local/share/sra-human-scrubber-2.2.1),
     // so the version is read from there. `grep .` fails on empty input, so a
@@ -106,6 +106,9 @@ write_reads() {
 
     ${prepare_input}
     reads_in=\$(count_records input.fastq)
+    # Reads already all N were not masked by the scrubber; remove mode masks nothing.
+    reads_already_n=0
+    if [ "${mode}" = mask ]; then reads_already_n=\$(count_masked input.fastq); fi
 
     # scrub.sh's three steps, run directly rather than through scrub.sh: the
     # bioconda build of 2.2.1 (BioContainer 2.2.1--hdfd78af_0) rewrites scrub.sh
@@ -127,7 +130,8 @@ write_reads() {
     fi
 
     reads_out=\$(count_records clean.fastq)
-    reads_masked=\$(count_masked clean.fastq)
+    reads_masked=0
+    if [ "${mode}" = mask ]; then reads_masked=\$(( \$(count_masked clean.fastq) - reads_already_n )); fi
 
     ${write_output}
     write_reads clean

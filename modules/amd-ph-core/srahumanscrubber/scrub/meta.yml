@@ -79,13 +79,13 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.clean*.fq.gz":
+      - "*.clean{,_1,_2}.fq.gz":
           type: file
           description: |
             Scrubbed reads: `<prefix>.clean.fq.gz` for single-end input, `<prefix>.clean_1.fq.gz` and
             `<prefix>.clean_2.fq.gz` for paired-end. BGZF when the image carries bgzip, plain gzip
             otherwise.
-          pattern: "*.clean*.fq.gz"
+          pattern: "*.clean{,_1,_2}.fq.gz"
           ontologies:
             - edam: "http://edamontology.org/format_1930" # FASTQ
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -98,8 +98,8 @@ output:
       - "*.srahumanscrubber.json":
           type: file
           description: |
-            Read counts: `reads_in`, `reads_out`, `reads_removed` and `reads_masked` (all-N reads in
-            the output), with the database file name, the mode (`mask` or `remove`) and whether the
+            Read counts: `reads_in`, `reads_out`, `reads_removed` and `reads_masked` (reads the
+            scrubber masked: 0 in remove mode, and reads already all N on input are not counted), with the database file name, the mode (`mask` or `remove`) and whether the
             input was paired. Counts are records rather than pairs, as in the deacon and hostile
             reports, so for paired-end input they are twice the number of pairs.
           pattern: "*.srahumanscrubber.json"
@@ -146,14 +146,14 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.removed*.fq.gz":
+      - "*.removed{,_1,_2}.fq.gz":
           type: file
           description: |
             Only with `-r` in `ext.args`: the identified reads as they were in the input (not
             masked), `<prefix>.removed.fq.gz` for single-end input, `<prefix>.removed_1.fq.gz` and
             `<prefix>.removed_2.fq.gz` for paired-end, in step. Written in the same pass as the
             scrubbed reads. Empty when nothing was identified.
-          pattern: "*.removed*.fq.gz"
+          pattern: "*.removed{,_1,_2}.fq.gz"
           ontologies:
             - edam: "http://edamontology.org/format_1930" # FASTQ
             - edam: http://edamontology.org/format_3989 # GZIP format

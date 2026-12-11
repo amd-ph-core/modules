@@ -10,7 +10,7 @@ process DEACON_FILTER {
     path index
 
     output:
-    tuple val(meta), path("*.clean*.fq.gz"), emit: fastq
+    tuple val(meta), path("*.clean{,_1,_2}.fq.gz"), emit: fastq
     tuple val(meta), path("*.deacon.json") , emit: json
     tuple val(meta), path("*.args.txt")    , emit: args
     tuple val("${task.process}"), val('deacon'), eval("deacon --version | sed 's/.* //'"), topic: versions, emit: versions_deacon

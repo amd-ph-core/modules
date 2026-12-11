@@ -189,6 +189,52 @@ nextflow_process {
         }
     }
 
+    // A dotted ID ending in the output's name still yields exactly the clean reads.
+    test("sarscov2 - fastq - paired_end - dotted ID S.clean") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'S.clean', single_end:false ],
+                    [ file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                      file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true) ]
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/sars-cov-2/genome/index/deacon/genome.k31w15.idx', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.fastq[0][1].collect { f -> file(f).name } == ['S.clean.clean_1.fq.gz', 'S.clean.clean_2.fq.gz'] }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - single_end - dotted ID S.clean") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'S.clean', single_end:true ],
+                    [ file(params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/sars-cov-2/genome/index/deacon/genome.k31w15.idx', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert [process.out.fastq[0][1]].flatten().collect { f -> file(f).name } == ['S.clean.clean.fq.gz'] }
+            )
+        }
+    }
+
     test("sarscov2 - fastq - paired_end - stub") {
 
         options "-stub"
