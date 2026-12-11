@@ -85,6 +85,7 @@ We use the `nf-core/tools` package with a custom `--git-remote` to manage module
 
 - `falco` - FastQC-compatible read QC reports, one set per mate, named for MultiQC's FastQC parser
 - `fadso` - Downsample FASTQ to a fixed number of reads or pairs by approximate reservoir sampling, mates in lockstep
+- `fastq/presence` - Whether a sample's FASTQ files hold any reads (empty, nonempty, mixed or unknown), from the first record of each file
 - `rasusa/reads` - Downsample FASTQ to an exact number of reads or pairs, mates kept together
 - `samtools/collatefastq` - Convert a BAM, SAM or CRAM, aligned or not, to FASTQ, reporting the reads in each output so the caller learns the layout (paired, single-end, orphans)
 
@@ -151,6 +152,7 @@ We use the `nf-core/tools` package with a custom `--git-remote` to manage module
 - `ouroboros_gather` - Recruit reads into bins and refine a reference for each, per sample
 - `ouroboros_assemble` - Polish and call every bin, one task per bin
 - `ouroboros_assemble_stage` - The polish-and-call half as a self-contained stage, with the stitch gate
+- `qqq_read_prep` - qqq's read preparation from samplesheet runs to final reads: BAM conversion, trim and merge, optional rRNA depletion, dehosting and optional downsampling
 - `varpipe_core` - Top-level TB varpipe analysis workflow
 - `varpipe_processbam` - BAM processing for varpipe (sort, index, mark duplicates)
 - `varpipe_variantanalysis` - Variant calling, filtering, and annotation

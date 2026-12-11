@@ -1,0 +1,474 @@
+nextflow_process {
+
+    name "Test Process FASTQ_PRESENCE"
+    script "../main.nf"
+    process "FASTQ_PRESENCE"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_amdphcore"
+    tag "fastq"
+    tag "fastq/presence"
+
+    // Tiny fixtures written by the test itself: what is tested is how the first
+    // record of each file is read.
+
+    // One gzip member holding data, as dir/name; damage(bytes) may corrupt it first.
+    def gzipFile = { String dir, String name, byte[] data, Closure damage = null ->
+        new File(dir).mkdirs()
+        def buffer = new ByteArrayOutputStream()
+        new java.util.zip.GZIPOutputStream(buffer).withCloseable { stream -> stream.write(data) }
+        def bytes = buffer.toByteArray()
+        if (damage) { damage(bytes) }
+        def f = new File(dir, name)
+        f.bytes = bytes
+        f
+    }
+
+    test("valid empty gzip FASTQ") {
+        when {
+            def dir = new File("${outputDir}/case_valid_empty_gzip_FASTQ")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'empty.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).close()
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'empty' },
+                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
+                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+            )
+        }
+    }
+
+    test("one FASTQ record") {
+        when {
+            def dir = new File("${outputDir}/case_one_FASTQ_record")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'one.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).withCloseable { stream ->
+                stream.write('@read1\nACGT\n+\nIIII\n'.getBytes('UTF-8'))
+            }
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'nonempty' },
+                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
+                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+            )
+        }
+    }
+
+    test("multiple FASTQ records") {
+        when {
+            def dir = new File("${outputDir}/case_multiple_FASTQ_records")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'multiple.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).withCloseable { stream ->
+                stream.write('@read1\nACGT\n+\nIIII\n@read2\nTGCA\n+\nIIII\n'.getBytes('UTF-8'))
+            }
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'nonempty' },
+                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
+                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+            )
+        }
+    }
+
+    test("both mates empty") {
+        when {
+            def dir = new File("${outputDir}/case_both_mates_empty")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'R1.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).close()
+            def fq2 = new File(dir, 'R2.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq2)).close()
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ], [ file("${fq1.absolutePath}", checkIfExists: true), file("${fq2.absolutePath}", checkIfExists: true) ] ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:false ] },
+                { assert process.out.presence[0][1] == 'empty' },
+                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
+                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+            )
+        }
+    }
+
+    test("both mates nonempty") {
+        when {
+            def dir = new File("${outputDir}/case_both_mates_nonempty")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'R1.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).withCloseable { stream ->
+                stream.write('@read1\nACGT\n+\nIIII\n'.getBytes('UTF-8'))
+            }
+            def fq2 = new File(dir, 'R2.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq2)).withCloseable { stream ->
+                stream.write('@read2\nTGCA\n+\nIIII\n'.getBytes('UTF-8'))
+            }
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ], [ file("${fq1.absolutePath}", checkIfExists: true), file("${fq2.absolutePath}", checkIfExists: true) ] ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:false ] },
+                { assert process.out.presence[0][1] == 'nonempty' },
+                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
+                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+            )
+        }
+    }
+
+    test("one mate empty") {
+        when {
+            def dir = new File("${outputDir}/case_one_mate_empty")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'R1.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).withCloseable { stream ->
+                stream.write('@read1\nACGT\n+\nIIII\n'.getBytes('UTF-8'))
+            }
+            def fq2 = new File(dir, 'R2.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq2)).close()
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ], [ file("${fq1.absolutePath}", checkIfExists: true), file("${fq2.absolutePath}", checkIfExists: true) ] ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:false ] },
+                { assert process.out.presence[0][1] == 'mixed' },
+                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
+                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+            )
+        }
+    }
+
+    test("truncated first FASTQ record") {
+        when {
+            def dir = new File("${outputDir}/case_truncated_first_FASTQ_record")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'truncated.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).withCloseable { stream ->
+                stream.write('@read1\nACGT\n+\n'.getBytes('UTF-8'))
+            }
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'unknown' },
+                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
+                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+            )
+        }
+    }
+
+    test("invalid gzip file") {
+        when {
+            def dir = new File("${outputDir}/case_invalid_gzip_file")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'invalid.fq.gz')
+            fq1.text = 'not a gzip stream'
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'unknown' },
+                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
+                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+            )
+        }
+    }
+
+    test("zero-byte file") {
+        when {
+            def dir = new File("${outputDir}/case_zero_byte_file")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'zero.fq.gz')
+            fq1.bytes = new byte[0]
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'unknown' },
+                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
+                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+            )
+        }
+    }
+
+    test("empty gzip member followed by a record") {
+        when {
+            def dir = new File("${outputDir}/case_empty_gzip_member_followed_by_a_record")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'concatenated.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).close()
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1, true)).withCloseable { stream ->
+                stream.write('@read1\nACGT\n+\nIIII\n'.getBytes('UTF-8'))
+            }
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][0] == [ id:'test', single_end:true ] },
+                { assert process.out.presence[0][1] == 'nonempty' },
+                { assert process.out.versions_gzip[0][0..1] == ['FASTQ_PRESENCE', 'gzip'] },
+                { assert process.out.versions_gzip[0][2] ==~ /1\.\d+/ }
+            )
+        }
+    }
+
+    test("CRLF line endings") {
+        when {
+            def fq1 = gzipFile("${outputDir}/case_crlf", 'crlf.fq.gz', '@read1\r\nACGT\r\n+\r\nIIII\r\n'.getBytes('UTF-8'))
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][1] == 'nonempty' }
+            )
+        }
+    }
+
+    test("CR-only line endings") {
+        when {
+            def fq1 = gzipFile("${outputDir}/case_cr", 'cr.fq.gz', '@read1\rACGT\r+\rIIII\r'.getBytes('UTF-8'))
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][1] == 'nonempty' }
+            )
+        }
+    }
+
+    test("no final newline") {
+        when {
+            def fq1 = gzipFile("${outputDir}/case_no_newline", 'no_newline.fq.gz', '@read1\nACGT\n+\nIIII'.getBytes('UTF-8'))
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][1] == 'nonempty' }
+            )
+        }
+    }
+
+    test("header without @") {
+        when {
+            def fq1 = gzipFile("${outputDir}/case_no_at", 'no_at.fq.gz', 'read1\nACGT\n+\nIIII\n'.getBytes('UTF-8'))
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][1] == 'unknown' }
+            )
+        }
+    }
+
+    test("missing + line") {
+        when {
+            def fq1 = gzipFile("${outputDir}/case_no_plus", 'no_plus.fq.gz', '@read1\nACGT\nIIII\nIIII\n'.getBytes('UTF-8'))
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][1] == 'unknown' }
+            )
+        }
+    }
+
+    test("sequence and quality of different lengths") {
+        when {
+            def fq1 = gzipFile("${outputDir}/case_length", 'length.fq.gz', '@read1\nACGT\n+\nIII\n'.getBytes('UTF-8'))
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][1] == 'unknown' }
+            )
+        }
+    }
+
+    test("corrupt deflate data in the first block") {
+        when {
+            def fq1 = gzipFile("${outputDir}/case_corrupt", 'corrupt.fq.gz', ('@read1\nACGT\n+\nIIII\n' * 50).getBytes('UTF-8'), { b -> (10..<20).each { i -> b[i] = (byte) (b[i] ^ 0xFF) } })
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][1] == 'unknown' }
+            )
+        }
+    }
+
+    test("bad CRC in the gzip trailer") {
+        when {
+            def fq1 = gzipFile("${outputDir}/case_bad_crc", 'bad_crc.fq.gz', '@read1\nACGT\n+\nIIII\n'.getBytes('UTF-8'), { b -> b[b.length - 8] = (byte) (b[b.length - 8] ^ 0xFF) })
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][1] == 'unknown' }
+            )
+        }
+    }
+
+    test("large file: gzip stops on SIGPIPE once the first record is read") {
+        when {
+            // Well past a pipe buffer, so gzip is still writing when head exits.
+            def record = '@read\n' + 'A' * 150 + '\n+\n' + 'I' * 150 + '\n'
+            def fq1 = gzipFile("${outputDir}/case_large", 'large.fq.gz', (record * 5000).getBytes('UTF-8'))
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][1] == 'nonempty' }
+            )
+        }
+    }
+
+    test("one mate unknown, the other nonempty") {
+        when {
+            def dir = "${outputDir}/case_unknown_nonempty"
+            def fq1 = gzipFile(dir, 'R1.fq.gz', '@read1\nACGT\n+\nIIII\n'.getBytes('UTF-8'))
+            def fq2 = new File(dir, 'R2.fq.gz')
+            fq2.text = 'not a gzip stream'
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ], [ file("${fq1.absolutePath}", checkIfExists: true), file("${fq2.absolutePath}", checkIfExists: true) ] ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][1] == 'unknown' }
+            )
+        }
+    }
+
+    test("one FASTQ record - stub") {
+        options "-stub"
+        when {
+            def dir = new File("${outputDir}/stub")
+            dir.mkdirs()
+            def fq1 = new File(dir, 'stub.fq.gz')
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fq1)).close()
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], file("${fq1.absolutePath}", checkIfExists: true) ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.presence[0][1] == 'nonempty' }
+            )
+        }
+    }
+}

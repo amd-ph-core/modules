@@ -1,0 +1,200 @@
+nextflow_workflow {
+
+    name "Test Subworkflow QQQ_READ_PREP"
+    script "../main.nf"
+    workflow "QQQ_READ_PREP"
+
+    tag "subworkflows"
+    tag "subworkflows_amdphcore"
+    tag "subworkflows/qqq_read_prep"
+    tag "subworkflows/bam_to_fastq"
+    tag "subworkflows/fastq_trim_merge"
+    tag "subworkflows/fastq_dehost"
+    tag "bbmap/bbduksplit"
+    tag "fastq/presence"
+    tag "rasusa/reads"
+
+    // Each FASTQ in a channel item as [ name, reads, md5 of its sorted read names ], for the
+    // snapshot: it records which reads were kept, whatever order a multithreaded tool wrote
+    // them in. Meta maps and counts pass through unchanged.
+    def fastqFile = { v ->
+        if (!(v instanceof CharSequence || v instanceof java.nio.file.Path) || !(v.toString() =~ /\.f(ast)?q(\.gz)?$/)) {
+            return v
+        }
+        def f      = new File(v.toString())
+        def stream = v.toString().endsWith('.gz') ? new java.util.zip.GZIPInputStream(f.newInputStream()) : f.newInputStream()
+        def names  = stream.newReader().readLines().collate(4).collect { r -> r[0].tokenize(' \t')[0] }.sort()
+        [ f.name, names.size(), java.security.MessageDigest.getInstance('MD5').digest(names.join('\n').bytes).encodeHex().toString() ]
+    }
+    def fastqSummary = { item -> item.collect { v -> v instanceof List ? v.collect { x -> fastqFile(x) } : fastqFile(v) } }
+
+    // Samples:
+    //   A  two paired-end FASTQ runs (nf-core sarscov2 test and test2), merged
+    //   B  one unaligned paired BAM with 100 orphan read 1s (bam_input/ubam_pe_orphans.bam:
+    //      1,900 human pairs), so with keep_orphans the orphans become sample B_orphans
+    //   L  one long-read run (the SARS-CoV-2 amplicon reads qqq's test uses as long reads)
+    // The host is 40 kb of human chr22, so B's human reads go and A's and L's virus stays.
+
+    test("FASTQ, BAM with orphans kept, long reads; deacon; no rRNA, no downsampling") {
+
+        when {
+            workflow {
+                """
+                def sc2 = params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq'
+                def bam = params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/bam_input'
+                input[0] = channel.of(
+                    [ [ id:'A_run1', single_end:false, sample:'A' ], [ id:'A', run:1, runs:2 ], 'short',
+                      [ file(sc2 + '/test_1.fastq.gz', checkIfExists: true), file(sc2 + '/test_2.fastq.gz', checkIfExists: true) ] ],
+                    [ [ id:'A_run2', single_end:false, sample:'A' ], [ id:'A', run:2, runs:2 ], 'short',
+                      [ file(sc2 + '/test2_1.fastq.gz', checkIfExists: true), file(sc2 + '/test2_2.fastq.gz', checkIfExists: true) ] ],
+                    [ [ id:'B_run1', single_end:null, sample:'B' ], [ id:'B', run:1, runs:1, bam_runs:1, orphan_id:'B_orphans' ], 'short',
+                      file(bam + '/ubam_pe_orphans.bam', checkIfExists: true) ],
+                    [ [ id:'L_run1', single_end:true, sample:'L' ], [ id:'L', run:1, runs:1 ], 'long',
+                      file(params.modules_testdata_base_path + '/genomics/sars-cov-2/illumina/amplicon/sample1_R1.fastq.gz', checkIfExists: true) ]
+                )
+                input[1]  = true    // keep_orphans
+                input[2]  = false   // run_falco
+                input[3]  = false   // skip_trim
+                input[4]  = true    // save_failed
+                input[5]  = []      // rrna_ref
+                input[6]  = 'deacon'
+                input[7]  = file(params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/genome/index/deacon/genome.k31w15.idx', checkIfExists: true)   // prebuilt, never built here
+                input[8]  = ''
+                input[9]  = 0       // max_reads: off
+                input[10] = 42
+                """
+            }
+        }
+
+        then {
+            def samples     = workflow.out.reads.collectEntries { meta, reads -> [ (meta.id): meta.single_end ] }
+            def runs        = workflow.out.runs.collectEntries { meta, sample, read_type, _reads -> [ (meta.id): [ sample.id, read_type, meta.single_end ] ] }
+            def conversions = workflow.out.conversions.collectEntries { meta, sample, bam, found -> [ (meta.id): [ sample.id, found.layout, found.orphan_reads ] ] }
+            def sources     = workflow.out.run_sources.collectEntries { id, files -> [ (id): files.collect { f -> file(f).name } ] }
+            def run_sample  = workflow.out.runs.collectEntries { meta, sample, _read_type, _reads -> [ (meta.id): sample.id ] }
+            assertAll(
+                { assert workflow.success },
+                { assert samples == [ A: false, B: false, B_orphans: true, L: true ] },
+                // every run as FASTQ, the orphans as a run of their own sample
+                { assert runs == [ A_run1: ['A', 'short', false], A_run2: ['A', 'short', false], B_run1: ['B', 'short', false],
+                                   B_orphans_run1: ['B_orphans', 'short', true], L_run1: ['L', 'long', true] ] },
+                { assert conversions == [ B_run1: ['B', 'paired-end', 100] ] },
+                // the samplesheet's own files: B's runs (and its orphans) came from the BAM
+                { assert sources.B_run1 == ['ubam_pe_orphans.bam'] && sources.B_orphans_run1 == ['ubam_pe_orphans.bam'] },
+                { assert workflow.out.merged*.getAt(0)*.id == ['A'] },
+                { assert workflow.out.dehost_json.size() == 4 },
+                { assert workflow.out.dehost_args*.getAt(0)*.id.sort() == ['A', 'B', 'B_orphans', 'L'] && workflow.out.rrna_args.size() == 0 },
+                { assert workflow.out.rrna_reads.size() == 0 && workflow.out.downsampled.size() == 0 },
+                // Every other output: per-run trimming, its reports and failed reads (save_failed
+                // is on), and per-sample dehosted reads; nothing from the steps this test leaves off.
+                { assert workflow.out.trimmed*.getAt(0)*.id.sort() == ['A_run1', 'A_run2', 'B_orphans_run1', 'B_run1', 'L_run1'] },
+                { assert workflow.out.fastp_json*.getAt(0)*.id.sort() == ['A_run1', 'A_run2', 'B_orphans_run1', 'B_run1'] },
+                { assert workflow.out.fastplong_json*.getAt(0)*.id == ['L_run1'] },
+                { assert workflow.out.fastp_fail*.getAt(0)*.id.sort() == ['A_run1', 'A_run2', 'B_orphans_run1', 'B_run1'] },
+                { assert workflow.out.fastplong_fail*.getAt(0)*.id == ['L_run1'] },
+                { assert [ workflow.out.trimmed, workflow.out.fastp_json, workflow.out.fastplong_json, workflow.out.fastp_fail, workflow.out.fastplong_fail, workflow.out.dehosted ]
+                    .every { ch -> ch.every { item -> [ item[1] ].flatten().every { f -> path(f).exists() } } } },
+                { assert workflow.out.dehosted*.getAt(0)*.id.sort() == ['A', 'B', 'B_orphans', 'L'] },
+                { assert workflow.out.falco_txt.size() == 0 && workflow.out.host_reads.size() == 0 },
+                // meta.sample on every output, kept orphans and merged samples included: a run's
+                // sample, or a sample's own id
+                { assert workflow.out.runs.every { meta, sample, _read_type, _reads -> meta.sample == sample.id } },
+                { assert [ workflow.out.conversions, workflow.out.trimmed, workflow.out.fastp_json, workflow.out.fastplong_json, workflow.out.fastp_fail, workflow.out.fastplong_fail ]
+                    .every { ch -> ch.every { item -> item[0].sample == run_sample[item[0].id] } } },
+                { assert [ workflow.out.reads, workflow.out.merged, workflow.out.dehosted, workflow.out.dehost_json ]
+                    .every { ch -> ch.every { item -> item[0].sample == item[0].id } } },
+                { assert workflow.out.rrna_matched.size() == 0 && workflow.out.rrna_stats_mqc.size() == 0 && workflow.out.rrna_log.size() == 0 },
+                { assert snapshot(
+                    workflow.out.reads.collect { item -> fastqSummary(item) }.sort { item -> item[0].id }
+                ).match() },
+            )
+        }
+    }
+
+    test("rRNA depletion and downsampling: every sample goes through rasusa") {
+
+        when {
+            workflow {
+                """
+                def sc2 = params.nfcore_modules_testdata_base_path + '/genomics/sarscov2/illumina/fastq'
+                input[0] = channel.of(
+                    [ [ id:'A_run1', single_end:false, sample:'A' ], [ id:'A', run:1, runs:1 ], 'short',
+                      [ file(sc2 + '/test_1.fastq.gz', checkIfExists: true), file(sc2 + '/test_2.fastq.gz', checkIfExists: true) ] ],
+                    [ [ id:'C_run1', single_end:false, sample:'C' ], [ id:'C', run:1, runs:1 ], 'short',
+                      [ file(sc2 + '/test2_1.fastq.gz', checkIfExists: true), file(sc2 + '/test2_2.fastq.gz', checkIfExists: true) ] ]
+                )
+                input[1]  = false
+                input[2]  = false
+                input[3]  = true    // skip_trim
+                input[4]  = false
+                // chr22 as the "rRNA" reference: SARS-CoV-2 reads share no 25-mers with it,
+                // so bbduk removes nothing and the wiring is what's under test
+                input[5]  = file(params.nfcore_modules_testdata_base_path + '/genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)
+                input[6]  = 'none'
+                input[7]  = []
+                input[8]  = ''
+                input[9]  = 1000    // above both samples' 100 pairs: rasusa still runs, and keeps all
+                input[10] = 42
+                """
+            }
+        }
+
+        then {
+            def final_pairs = workflow.out.reads.collectEntries { meta, reads -> [ (meta.id): [reads].flatten().collect { f -> path(f).linesGzip.size().intdiv(4) } ] }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.rrna_reads.size() == 2 && workflow.out.rrna_stats.size() == 2 },
+                { assert workflow.out.downsampled*.getAt(0)*.id.sort() == ['A', 'C'] },
+                // under the cap: written out whole
+                { assert final_pairs == [ A: [100, 100], C: [100, 100] ] },
+                // Every other output: with skip_trim nothing from trimming; rRNA depletion's
+                // matched reads, MultiQC summary and log per sample; dehoster none passes reads on.
+                { assert workflow.out.trimmed.size() == 0 && workflow.out.fastp_json.size() == 0 && workflow.out.fastplong_json.size() == 0 },
+                { assert workflow.out.fastp_fail.size() == 0 && workflow.out.fastplong_fail.size() == 0 && workflow.out.falco_txt.size() == 0 },
+                { assert workflow.out.rrna_matched*.getAt(0)*.id.sort() == ['A', 'C'] },
+                { assert workflow.out.rrna_stats_mqc*.getAt(0)*.id.sort() == ['A', 'C'] && workflow.out.rrna_log*.getAt(0)*.id.sort() == ['A', 'C'] },
+                { assert [ workflow.out.rrna_matched, workflow.out.rrna_stats_mqc, workflow.out.rrna_log, workflow.out.dehosted ]
+                    .every { ch -> ch.every { item -> [ item[1] ].flatten().every { f -> path(f).exists() } } } },
+                { assert workflow.out.dehosted*.getAt(0)*.id.sort() == ['A', 'C'] && workflow.out.host_reads.size() == 0 },
+                { assert workflow.out.rrna_args*.getAt(0)*.id.sort() == ['A', 'C'] && workflow.out.dehost_args.size() == 0 },
+                { assert [ workflow.out.reads, workflow.out.rrna_reads, workflow.out.rrna_matched, workflow.out.rrna_stats, workflow.out.rrna_stats_mqc, workflow.out.rrna_log, workflow.out.downsampled, workflow.out.dehosted ]
+                    .every { ch -> ch.every { item -> item[0].sample == item[0].id } } },
+                { assert snapshot(
+                    workflow.out.reads.collect { item -> fastqSummary(item) }.sort { item -> item[0].id }
+                ).match() },
+            )
+        }
+    }
+
+    test("a long-read sample whose BAM holds read pairs is refused") {
+
+        when {
+            workflow {
+                """
+                def bam = params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/bam_input'
+                input[0] = channel.of(
+                    [ [ id:'L_run1', single_end:null, sample:'L' ], [ id:'L', run:1, runs:1, bam_runs:1, orphan_id:'L_orphans' ], 'long',
+                      file(bam + '/ubam_pe.bam', checkIfExists: true) ]
+                )
+                input[1]  = false
+                input[2]  = false
+                input[3]  = true
+                input[4]  = false
+                input[5]  = []
+                input[6]  = 'none'
+                input[7]  = []
+                input[8]  = ''
+                input[9]  = 0
+                input[10] = 42
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { line -> line.contains('is long-read but its BAM holds read pairs') } || workflow.errorReport.contains('is long-read but its BAM holds read pairs') },
+            )
+        }
+    }
+}

@@ -1,0 +1,8 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/environment-schema.json
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # Kept to reuse this image: the script needs only the bash, gzip and awk of its Ubuntu base.
+  - conda-forge::python=3.12
