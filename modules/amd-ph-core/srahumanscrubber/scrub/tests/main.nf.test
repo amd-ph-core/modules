@@ -419,6 +419,43 @@ nextflow_process {
         }
     }
 
+    // The same with CRLF line endings: the scrubber writes plain \n lines, so the
+    // input count must not miss the all-N read for its trailing \r.
+    test("mixed - fastq - single_end - mask - input read already all N - CRLF") {
+
+        config "./mask.config"
+
+        when {
+            def dir = new File("${outputDir}/all_n_crlf")
+            dir.mkdirs()
+            def qual = 'I' * 60
+            new File(dir, 'all_n.fastq').text =
+                "@h1\r\nGCTAAGCTAAAGTGTTTCACATGCCCTACTTTGCTTATTCTATAAAATAACTGCGTGAAA\r\n+\r\n${qual}\r\n" +
+                "@n1\r\n${'N' * 60}\r\n+\r\n${qual}\r\n" +
+                "@v1\r\nTCATAAACCAAAGCACTCACAGTGTCAACAATTTCAGCAGGACAACGCCGACAAGTTCCG\r\n+\r\n${qual}\r\n"
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id:'all_n_crlf', single_end:true ],
+                    file('${dir}/all_n.fastq', checkIfExists: true)
+                ])
+                input[1] = file(params.modules_testdata_base_path + '/genomics/eukaryotes/homo_sapiens/srahumanscrubber/chr22_test.w32.db', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def report = new groovy.json.JsonSlurper().parse(file(process.out.json[0][1]))
+            def seqs = path(process.out.fastq[0][1]).linesGzip.withIndex().findAll { line, i -> i % 4 == 1 }.collect { line, i -> line }
+            assertAll(
+                { assert process.success },
+                { assert report.reads_in == 3 && report.reads_out == 3 },
+                { assert seqs.count { s -> s ==~ /N+/ } == 2 },
+                { assert report.reads_masked == 1 }
+            )
+        }
+    }
+
     // Remove mode masks nothing, so an all-N read that stays is not counted as masked.
     test("mixed - fastq - single_end - remove - input read already all N") {
 

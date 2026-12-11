@@ -101,8 +101,8 @@ write_reads() {
     # grep -c '' also counts a last line with no newline, which wc -l misses.
     count_records() { echo \$(( \$({ grep -c '' "\$1" || true; }) / 4 )); }
     # A masked record keeps its length, with every base N: count the sequence lines
-    # (the second of each four) that are one or more Ns and nothing else.
-    count_masked() { tr '\\t' '\\001' < "\$1" | paste - - - - | cut -f 2 | { grep -c -E '^[Nn]+\$' || true; }; }
+    # (the second of each four) that are all N. CRs are dropped, as the scrubber drops them.
+    count_masked() { tr -d '\\r' < "\$1" | tr '\\t' '\\001' | paste - - - - | cut -f 2 | { grep -c -E '^[Nn]+\$' || true; }; }
 
     ${prepare_input}
     reads_in=\$(count_records input.fastq)
