@@ -51,8 +51,10 @@ process KRAKEN2HUNTER_CLASSIFY {
         ${reads}
 
     # The tool gzips the bins (--bin-compression gzip in ext.args); these two are compressed here.
-    gzip -n ${prefix}.kraken2.output.txt
-    for f in ${prefix}.unclassified*.fastq; do
+    # On 0 input sequences kraken2 writes neither, so each is compressed only if it exists: both
+    # emits are optional, and a library that is empty after upstream depletion classifies as
+    # nothing rather than failing the task (it still gets an empty report and bins.tsv's header).
+    for f in ${prefix}.kraken2.output.txt ${prefix}.unclassified*.fastq; do
         [ -e "\$f" ] || continue
         gzip -n "\$f"
     done

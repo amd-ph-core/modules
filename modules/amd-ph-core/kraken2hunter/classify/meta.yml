@@ -105,7 +105,8 @@ output:
           description: Groovy Map containing sample information
       - ${meta.id}.kraken2.output.txt.gz:
           type: file
-          description: Optional. Per-read classification output, one line per fragment.
+          description: Optional. Per-read classification output, one line per fragment. Absent
+            when the input holds no reads, which kraken2 processes without writing the file.
           pattern: "*.kraken2.output.txt.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
