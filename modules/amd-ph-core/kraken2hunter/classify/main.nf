@@ -1,6 +1,11 @@
 // Classify reads and write per-rank taxonomic bins in the same pass, with Hunter Seabolt's
 // kraken2 fork (hseabolt/kraken2 @ 23af0bd, on upstream 2.17.1). No conda: bioconda's kraken2
 // has no --bin-out.
+//
+// bin_rank null or empty means classification only: no --bin-out, no --bin-rank, no bins. That
+// mode uses none of the fork's flags, so it also runs on a stock kraken2 image -- which is what
+// it is for, as a bridge for consumers that cannot pull the fork yet. Binning is the fork's
+// reason to exist; with a rank set, a stock binary still fails on --bin-out as it always did.
 process KRAKEN2HUNTER_CLASSIFY {
 
     tag "${meta.id}"
@@ -16,7 +21,7 @@ process KRAKEN2HUNTER_CLASSIFY {
 
     output:
     tuple val(meta), path("${meta.id}.kraken2.report.txt")          , emit: report
-    tuple val(meta), path("bins/bins.tsv")                          , emit: bin_manifest
+    tuple val(meta), path("bins/bins.tsv")                          , emit: bin_manifest     , optional: true
     tuple val(meta), path("bins/taxid_*.fastq.gz")                  , emit: bins              , optional: true
     tuple val(meta), path("bins/unresolved_*.fastq.gz")             , emit: unresolved        , optional: true
     tuple val(meta), path("${meta.id}.unclassified*.fastq.gz")      , emit: unclassified      , optional: true
@@ -32,10 +37,12 @@ process KRAKEN2HUNTER_CLASSIFY {
     def paired = meta.single_end ? '' : '--paired'
     // kraken2 replaces '#' with '_1'/'_2'.
     def unc = meta.single_end ? "${prefix}.unclassified.fastq" : "${prefix}.unclassified#.fastq"
+    def rank = bin_rank?.toString()?.trim()
+    def bin_args = rank ? "--bin-out bins --bin-rank ${rank}" : ''
     """
     set -euo pipefail
 
-    mkdir -p bins
+    ${rank ? 'mkdir -p bins' : ''}
 
     kraken2 \\
         --db ${db} \\
@@ -45,8 +52,7 @@ process KRAKEN2HUNTER_CLASSIFY {
         --report ${prefix}.kraken2.report.txt \\
         --output ${prefix}.kraken2.output.txt \\
         --unclassified-out '${unc}' \\
-        --bin-out bins \\
-        --bin-rank ${bin_rank} \\
+        ${bin_args} \\
         ${args} \\
         ${reads}
 
@@ -59,8 +65,9 @@ process KRAKEN2HUNTER_CLASSIFY {
         gzip -n "\$f"
     done
 
-    # bins.tsv is the tool's manifest; downstream joins on its taxids, not on filenames.
-    test -s bins/bins.tsv
+    # bins.tsv is the tool's manifest; downstream joins on its taxids, not on filenames. With no
+    # bin_rank nothing writes it, and bin_manifest is optional, so the check only applies when binning ran.
+    ${rank ? 'test -s bins/bins.tsv' : ''}
     """
 
     stub:
