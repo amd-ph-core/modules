@@ -83,7 +83,6 @@ We use the `nf-core/tools` package with a custom `--git-remote` to manage module
 
 ### Read QC, conversion and downsampling
 
-- `falco` - FastQC-compatible read QC reports, one set per mate, named for MultiQC's FastQC parser
 - `fadso` - Downsample FASTQ to a fixed number of reads or pairs by approximate reservoir sampling, mates in lockstep
 - `fastq/presence` - Whether a sample's FASTQ files hold any reads (empty, nonempty, mixed or unknown), from the first record of each file
 - `rasusa/reads` - Downsample FASTQ to an exact number of reads or pairs, mates kept together
@@ -157,7 +156,7 @@ We use the `nf-core/tools` package with a custom `--git-remote` to manage module
 - `varpipe_processbam` - BAM processing for varpipe (sort, index, mark duplicates)
 - `varpipe_variantanalysis` - Variant calling, filtering, and annotation
 
-> **Note:** Some subworkflows also use standard modules from [nf-core/modules](https://github.com/nf-core/modules): `genotype` uses `blast/makeblastdb` and `blast/blastn`, `binman_bin_reads` uses `mmseqs/easysearch` and `minimap2/align`, `fastq_trim_merge` uses `fastp` and `cat/fastq`, and the tbvarpipe pipeline uses e.g. `bwa/index`, `samtools/*`, `gatk4/*`, `snpeff/snpeff`, `trimmomatic`, `cat/fastq` and `multiqc`. Those are installed separately via `nf-core modules install`.
+> **Note:** Some subworkflows also use standard modules from [nf-core/modules](https://github.com/nf-core/modules): `genotype` uses `blast/makeblastdb` and `blast/blastn`, `binman_bin_reads` uses `mmseqs/easysearch` and `minimap2/align`, `fastq_trim_merge` uses `falco`, `fastp` and `cat/fastq`, and the tbvarpipe pipeline uses e.g. `bwa/index`, `samtools/*`, `gatk4/*`, `snpeff/snpeff`, `trimmomatic`, `cat/fastq` and `multiqc`. Those are installed separately via `nf-core modules install`.
 
 ## Help
 
