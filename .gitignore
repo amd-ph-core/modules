@@ -48,4 +48,7 @@ modules/nf-core/*
 !modules/nf-core/hostile/
 # Composed by the genotype subworkflow, copied from nf-core/modules 7b3452a.
 !modules/nf-core/blast/
+# Composed by fastq_trim_merge (Falco 2.0.4, which carries our per-mate fixes), copied from
+# nf-core/modules 0f57c3a; qqq pins the same commit.
+!modules/nf-core/falco/
 .venv*
