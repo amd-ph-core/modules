@@ -14,8 +14,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -27,16 +27,16 @@
                         "empty"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:55:25.881597051",
+        "timestamp": "2026-12-16T13:40:52.048371117",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -57,8 +57,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -70,16 +70,16 @@
                         "nonempty"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:55:22.574089069",
+        "timestamp": "2026-12-16T13:40:48.852223228",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -100,8 +100,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -113,16 +113,16 @@
                         "unknown"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:55:35.952684675",
+        "timestamp": "2026-12-16T13:41:01.824407643",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -143,8 +143,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -156,16 +156,16 @@
                         "nonempty"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:55:19.369851192",
+        "timestamp": "2026-12-16T13:40:45.586751062",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -186,8 +186,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -199,16 +199,16 @@
                         "nonempty"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:55:53.236363933",
+        "timestamp": "2026-12-16T13:41:18.279189044",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -229,8 +229,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -242,16 +242,16 @@
                         "unknown"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:56:13.948750692",
+        "timestamp": "2026-12-16T13:41:37.75058682",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -272,8 +272,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -285,59 +285,16 @@
                         "nonempty"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:55:45.579719401",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
-        }
-    },
-    "large file: gzip stops on SIGPIPE once the first record is read": {
-        "content": [
-            {
-                "0": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "nonempty"
-                    ]
-                ],
-                "1": [
-                    [
-                        "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
-                    ]
-                ],
-                "presence": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "nonempty"
-                    ]
-                ],
-                "versions_gzip": [
-                    [
-                        "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-12-11T10:56:17.042660326",
+        "timestamp": "2026-12-16T13:41:11.49289373",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -358,8 +315,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -371,16 +328,16 @@
                         "nonempty"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:55:49.212749144",
+        "timestamp": "2026-12-16T13:41:15.101093782",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -401,8 +358,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -414,16 +371,16 @@
                         "unknown"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:56:03.508034488",
+        "timestamp": "2026-12-16T13:41:27.999176136",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -444,8 +401,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -457,16 +414,16 @@
                         "unknown"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:56:10.781537532",
+        "timestamp": "2026-12-16T13:41:34.498727709",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -487,8 +444,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -500,16 +457,16 @@
                         "unknown"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:56:20.1666669",
+        "timestamp": "2026-12-16T13:41:44.245480695",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -530,8 +487,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -543,16 +500,59 @@
                         "nonempty"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:55:56.801614723",
+        "timestamp": "2026-12-16T13:41:21.520484379",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "large file: only the start of the stream is read": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "python",
+                        "3.12.16"
+                    ]
+                ],
+                "presence": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "nonempty"
+                    ]
+                ],
+                "versions_python": [
+                    [
+                        "FASTQ_PRESENCE",
+                        "python",
+                        "3.12.16"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-16T13:41:40.985787257",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -573,8 +573,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -586,16 +586,16 @@
                         "nonempty"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:56:23.391947431",
+        "timestamp": "2026-12-16T13:41:47.454752741",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -616,8 +616,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -629,16 +629,16 @@
                         "nonempty"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:55:29.139390892",
+        "timestamp": "2026-12-16T13:40:55.299254312",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -659,8 +659,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -672,16 +672,16 @@
                         "unknown"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:56:00.154395576",
+        "timestamp": "2026-12-16T13:41:24.739040971",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -702,8 +702,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -715,16 +715,16 @@
                         "empty"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:55:16.263889062",
+        "timestamp": "2026-12-16T13:40:42.397378185",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -745,8 +745,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -758,16 +758,16 @@
                         "unknown"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:55:39.091682201",
+        "timestamp": "2026-12-16T13:41:05.033123577",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -788,8 +788,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -801,16 +801,16 @@
                         "mixed"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:55:32.667496635",
+        "timestamp": "2026-12-16T13:40:58.58764093",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -831,8 +831,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -844,16 +844,16 @@
                         "unknown"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:55:42.26292049",
+        "timestamp": "2026-12-16T13:41:08.23000287",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -874,8 +874,8 @@
                 "1": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ],
                 "presence": [
@@ -887,16 +887,16 @@
                         "unknown"
                     ]
                 ],
-                "versions_gzip": [
+                "versions_python": [
                     [
                         "FASTQ_PRESENCE",
-                        "gzip",
-                        "1.12"
+                        "python",
+                        "3.12.16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-11T10:56:07.317511588",
+        "timestamp": "2026-12-16T13:41:31.256097088",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

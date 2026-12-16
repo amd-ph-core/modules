@@ -3,20 +3,21 @@ description: |
   Whether a sample's final FASTQ files hold any reads, from the first record of each file
   only: `empty`, `nonempty`, `mixed` (paired mates that disagree) or `unknown` (unreadable,
   not gzip, a corrupt stream, or a malformed or truncated first record, never taken as zero
-  reads), with why on stderr. Bash, gzip and awk only. A task output rather than a read on
-  the Nextflow head job.
+  reads), with why on stderr. A Python program in the module's Bash template
+  (templates/fastq_presence.sh) decompresses the start of each file with Python's gzip module.
+  A task output rather than a read on the Nextflow head job.
 keywords:
   - fastq
   - presence
   - empty
   - qc
 tools:
-  - gzip:
+  - python:
       description: |
-        Decompresses the start of each file; bash and awk check its first FASTQ record.
-      homepage: https://www.gnu.org/software/gzip/
-      documentation: https://www.gnu.org/software/gzip/manual/
-      licence: ["GPL-3.0-or-later"]
+        Decompresses the start of each file with its gzip module and checks the first FASTQ record.
+      homepage: https://www.python.org/
+      documentation: https://docs.python.org/3/
+      licence: ["PSF-2.0"]
       identifier: ""
 input:
   - - meta:
@@ -42,14 +43,14 @@ output:
       - PRESENCE:
           type: string
           description: empty, nonempty, mixed or unknown
-  versions_gzip:
+  versions_python:
     - - ${task.process}:
           type: string
           description: The name of the process
-      - gzip:
+      - python:
           type: string
           description: The name of the tool
-      - gzip --version | sed '1!d; s/^gzip //':
+      - python3 --version | sed 's/^Python //':
           type: eval
           description: The expression to obtain the version of the tool
 topics:
@@ -57,10 +58,10 @@ topics:
     - - ${task.process}:
           type: string
           description: The name of the process
-      - gzip:
+      - python:
           type: string
           description: The name of the tool
-      - gzip --version | sed '1!d; s/^gzip //':
+      - python3 --version | sed 's/^Python //':
           type: eval
           description: The expression to obtain the version of the tool
 authors:

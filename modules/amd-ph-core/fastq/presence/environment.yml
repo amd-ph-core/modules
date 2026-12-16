@@ -4,5 +4,5 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  # Kept to reuse this image: the script needs only the bash, gzip and awk of its Ubuntu base.
+  # The check is Python (templates/fastq_presence.sh); its standard library reads the gzip stream.
   - conda-forge::python=3.12
