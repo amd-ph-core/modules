@@ -7,7 +7,7 @@ nextflow_workflow {
     tag "subworkflows"
     tag "subworkflows_amdphcore"
     tag "subworkflows/fastq_trim_merge"
-    tag "falco"
+    tag "subworkflows/../../modules/nf-core/falco"
     tag "subworkflows/../../modules/nf-core/fastp"
     tag "subworkflows/../../modules/nf-core/cat/fastq"
     tag "fastplong"
@@ -60,6 +60,10 @@ nextflow_workflow {
                 { assert merged.A == [ trimmed.A_run1[0] + trimmed.A_run2[0], trimmed.A_run1[1] + trimmed.A_run2[1] ] },
                 { assert workflow.out.fastp_json.size() == 3 && workflow.out.fastplong_json.size() == 1 },
                 { assert workflow.out.falco_txt.size() == 4 },
+                // only fastqc_data.txt, one per mate, named <run>_1/<run>_2 by nf-core falco
+                { assert workflow.out.falco_txt.collectMany { meta, txt -> [txt].flatten().collect { f -> file(f).name } }.sort() == [
+                    'A_run1_1_fastqc_data.txt', 'A_run1_2_fastqc_data.txt', 'A_run2_1_fastqc_data.txt', 'A_run2_2_fastqc_data.txt',
+                    'B_run1_1_fastqc_data.txt', 'B_run1_2_fastqc_data.txt', 'L_run1_fastqc_data.txt' ] },
                 { assert workflow.out.fastp_fail.size() == 3 },
                 // the long-read run's failed reads, as a readable gzip FASTQ
                 { assert workflow.out.fastplong_fail.collect { meta, reads -> meta.id } == ['L_run1'] },

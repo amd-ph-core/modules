@@ -7,7 +7,7 @@
 //   CAT_FASTQ         a sample's runs concatenated in run order; a single-run
 //                     sample passes through
 //
-include { FALCO     } from '../../../modules/amd-ph-core/falco/main'
+include { FALCO     } from '../../../modules/nf-core/falco/main'
 include { FASTP     } from '../../../modules/nf-core/fastp/main'
 include { FASTPLONG } from '../../../modules/amd-ph-core/fastplong/main'
 include { CAT_FASTQ } from '../../../modules/nf-core/cat/fastq/main'
@@ -32,7 +32,10 @@ workflow FASTQ_TRIM_MERGE {
 
     if (val_run_falco) {
         FALCO( ch_runs.map { meta, _sample, _read_type, reads -> [ meta, reads ] } )
+        // nf-core falco's txt holds summary.txt too; only fastqc_data.txt is MultiQC input.
         ch_falco_txt = FALCO.out.txt
+            .map { meta, txt -> [ meta, [txt].flatten().findAll { f -> f.name.endsWith('_fastqc_data.txt') } ] }
+            .filter { _meta, txt -> txt }
     }
 
     def ch_processed = ch_runs

@@ -12,7 +12,8 @@ keywords:
   - quality control
   - merge runs
 components:
-  - falco
+  - falco:
+      git_remote: https://github.com/nf-core/modules.git
   - fastp:
       git_remote: https://github.com/nf-core/modules.git
   - fastplong
