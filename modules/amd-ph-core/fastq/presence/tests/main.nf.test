@@ -410,9 +410,9 @@ nextflow_process {
         }
     }
 
-    test("large file: gzip stops on SIGPIPE once the first record is read") {
+    test("large file: only the start of the stream is read") {
         when {
-            // Well past a pipe buffer, so gzip is still writing when head exits.
+            // Well past the read-ahead after the first record.
             def record = '@read\n' + 'A' * 150 + '\n+\n' + 'I' * 150 + '\n'
             def fq1 = gzipFile("${outputDir}/case_large", 'large.fq.gz', (record * 5000).getBytes('UTF-8'))
             process {
