@@ -28,7 +28,8 @@ workflow BAM_TO_FASTQ {
             def orphans  = []
             def empty_paired = false
             if (paired) {
-                reads   = pair.sort { f -> f.name }
+                // sort(false) sorts a copy: pair is the task's output list, which publishDir may still be reading.
+                reads   = pair.sort(false) { f -> f.name }
                 orphans = unpaired
             }
             else if (unpaired.size() == 1) {
@@ -38,7 +39,7 @@ workflow BAM_TO_FASTQ {
                 // No records: an empty run, laid out by the caller's meta.single_end (unset: single-end).
                 empty_paired = meta.single_end == false
                 log.warn "BAM_TO_FASTQ: '${meta.id}': the BAM ${bam.name} holds no primary reads; it continues as an empty ${empty_paired ? 'paired-end' : 'single-end'} run."
-                reads = empty_paired ? pair.sort { f -> f.name } : other
+                reads = empty_paired ? pair.sort(false) { f -> f.name } : other
             }
             else {
                 error "BAM_TO_FASTQ: '${meta.id}': the BAM ${bam.name} holds no read pairs but both unflagged reads and reads flagged paired with no mate, so its layout is ambiguous. Convert it to FASTQ by hand."
