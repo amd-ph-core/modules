@@ -8,17 +8,17 @@
 //     index the way each aligner needs (bowtie2: a name inside HOSTILE_CACHE_DIR;
 //     minimap2: a path to a FASTA or .mmi, with the task directory as the cache).
 //   - mates sorted on the full file name, not simpleName (sent upstream separately).
-//   - version outputs for bowtie2, minimap2 and samtools, which hostile runs.
-// Same container and process name, so it drops in for HOSTILE_CLEAN.
+//   - version outputs for bowtie2, minimap2 and samtools, which hostile runs, and for
+//     python, which the inline step that rewrites the JSON report's file names runs.
+//   - the default container is OAMD's image, the one production runs.
+// Same process name, so it drops in for HOSTILE_CLEAN.
 
 process HOSTILE_CLEAN {
     tag "${meta.id}"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7c/7caca3a47606de8e3460b35823193a471272aa6ab7cfafbf9aabf4615c9fa181/data'
-        : 'community.wave.seqera.io/library/hostile:2.0.2--a7f5e5d341b6b94b'}"
+    container 'us-cdcgov/cdc-amd/hostile:2.0.2_1118a7c_v5'
 
     input:
     tuple val(meta)          , path(reads, stageAs: "input_reads/")
@@ -34,6 +34,8 @@ process HOSTILE_CLEAN {
     tuple val("${task.process}"), val('bowtie2'), eval("bowtie2 --version | sed '1!d; s/.* //'"), emit: versions_bowtie2, topic: versions
     tuple val("${task.process}"), val('minimap2'), eval("minimap2 --version"), emit: versions_minimap2, topic: versions
     tuple val("${task.process}"), val('samtools'), eval("samtools --version | sed '1!d; s/.* //'"), emit: versions_samtools, topic: versions
+    // The module's own inline step (rewriting output names in the JSON report) runs python3.
+    tuple val("${task.process}"), val('python'), eval("python3 --version | sed 's/^Python //'"), emit: versions_python, topic: versions
 
     when:
     task.ext.when == null || task.ext.when

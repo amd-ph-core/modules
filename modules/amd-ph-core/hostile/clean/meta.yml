@@ -45,6 +45,13 @@ tools:
       licence:
         - "MIT"
       identifier: biotools:samtools
+  - "python":
+      description: "Runs the module's inline step that rewrites the output file names in hostile's JSON report"
+      homepage: "https://www.python.org/"
+      documentation: "https://docs.python.org/3/"
+      licence:
+        - "PSF-2.0"
+      identifier: ""
 input:
   - - meta:
         type: map
@@ -167,6 +174,16 @@ output:
       - "samtools --version | sed '1!d; s/.* //'":
           type: eval
           description: The expression to obtain the version of the tool
+  versions_python:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python3 --version | sed 's/^Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
 topics:
   versions:
     - - ${task.process}:
@@ -203,6 +220,15 @@ topics:
           type: string
           description: The name of the tool
       - "samtools --version | sed '1!d; s/.* //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python3 --version | sed 's/^Python //'":
           type: eval
           description: The expression to obtain the version of the tool
 authors:
