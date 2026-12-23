@@ -18,7 +18,7 @@
                     [
                         "HOSTILE_CLEAN",
                         "bowtie2",
-                        "2.5.4"
+                        "2.5.2"
                     ]
                 ],
                 "versions_hostile": [
@@ -32,29 +32,29 @@
                     [
                         "HOSTILE_CLEAN",
                         "minimap2",
-                        "2.30-r1287"
+                        "2.26-r1175"
                     ]
                 ],
                 "versions_python": [
                     [
                         "HOSTILE_CLEAN",
                         "python",
-                        "3.13.7"
+                        "3.12.3"
                     ]
                 ],
                 "versions_samtools": [
                     [
                         "HOSTILE_CLEAN",
                         "samtools",
-                        "1.22.1"
+                        "1.19.2"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-22T15:44:31.731290728",
+        "timestamp": "2026-12-23T08:04:36.275888936",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.4"
+            "nextflow": "26.04.6"
         }
     },
     "bowtie2 - fastq - single-end": {
@@ -73,7 +73,7 @@
                     [
                         "HOSTILE_CLEAN",
                         "bowtie2",
-                        "2.5.4"
+                        "2.5.2"
                     ]
                 ],
                 "versions_hostile": [
@@ -87,29 +87,29 @@
                     [
                         "HOSTILE_CLEAN",
                         "minimap2",
-                        "2.30-r1287"
+                        "2.26-r1175"
                     ]
                 ],
                 "versions_python": [
                     [
                         "HOSTILE_CLEAN",
                         "python",
-                        "3.13.7"
+                        "3.12.3"
                     ]
                 ],
                 "versions_samtools": [
                     [
                         "HOSTILE_CLEAN",
                         "samtools",
-                        "1.22.1"
+                        "1.19.2"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-22T15:44:46.638814946",
+        "timestamp": "2026-12-23T08:04:47.574876972",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.4"
+            "nextflow": "26.04.6"
         }
     },
     "bowtie2 - fastq - single-end - stub": {
@@ -153,28 +153,28 @@
                     [
                         "HOSTILE_CLEAN",
                         "bowtie2",
-                        "2.5.4"
+                        "2.5.2"
                     ]
                 ],
                 "5": [
                     [
                         "HOSTILE_CLEAN",
                         "minimap2",
-                        "2.30-r1287"
+                        "2.26-r1175"
                     ]
                 ],
                 "6": [
                     [
                         "HOSTILE_CLEAN",
                         "samtools",
-                        "1.22.1"
+                        "1.19.2"
                     ]
                 ],
                 "7": [
                     [
                         "HOSTILE_CLEAN",
                         "python",
-                        "3.13.7"
+                        "3.12.3"
                     ]
                 ],
                 "args": [
@@ -208,7 +208,7 @@
                     [
                         "HOSTILE_CLEAN",
                         "bowtie2",
-                        "2.5.4"
+                        "2.5.2"
                     ]
                 ],
                 "versions_hostile": [
@@ -222,29 +222,29 @@
                     [
                         "HOSTILE_CLEAN",
                         "minimap2",
-                        "2.30-r1287"
+                        "2.26-r1175"
                     ]
                 ],
                 "versions_python": [
                     [
                         "HOSTILE_CLEAN",
                         "python",
-                        "3.13.7"
+                        "3.12.3"
                     ]
                 ],
                 "versions_samtools": [
                     [
                         "HOSTILE_CLEAN",
                         "samtools",
-                        "1.22.1"
+                        "1.19.2"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-22T15:45:33.260799615",
+        "timestamp": "2026-12-23T08:05:27.533920797",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.4"
+            "nextflow": "26.04.6"
         }
     },
     "bowtie2 - fastq - paired-end - stub": {
@@ -291,28 +291,28 @@
                     [
                         "HOSTILE_CLEAN",
                         "bowtie2",
-                        "2.5.4"
+                        "2.5.2"
                     ]
                 ],
                 "5": [
                     [
                         "HOSTILE_CLEAN",
                         "minimap2",
-                        "2.30-r1287"
+                        "2.26-r1175"
                     ]
                 ],
                 "6": [
                     [
                         "HOSTILE_CLEAN",
                         "samtools",
-                        "1.22.1"
+                        "1.19.2"
                     ]
                 ],
                 "7": [
                     [
                         "HOSTILE_CLEAN",
                         "python",
-                        "3.13.7"
+                        "3.12.3"
                     ]
                 ],
                 "args": [
@@ -349,7 +349,7 @@
                     [
                         "HOSTILE_CLEAN",
                         "bowtie2",
-                        "2.5.4"
+                        "2.5.2"
                     ]
                 ],
                 "versions_hostile": [
@@ -363,29 +363,29 @@
                     [
                         "HOSTILE_CLEAN",
                         "minimap2",
-                        "2.30-r1287"
+                        "2.26-r1175"
                     ]
                 ],
                 "versions_python": [
                     [
                         "HOSTILE_CLEAN",
                         "python",
-                        "3.13.7"
+                        "3.12.3"
                     ]
                 ],
                 "versions_samtools": [
                     [
                         "HOSTILE_CLEAN",
                         "samtools",
-                        "1.22.1"
+                        "1.19.2"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-22T15:45:22.723491267",
+        "timestamp": "2026-12-23T08:05:18.369320118",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.4"
+            "nextflow": "26.04.6"
         }
     },
     "minimap2 - fastq - single-end - prebuilt .mmi": {
@@ -395,7 +395,7 @@
                     [
                         "HOSTILE_CLEAN",
                         "bowtie2",
-                        "2.5.4"
+                        "2.5.2"
                     ]
                 ],
                 "versions_hostile": [
@@ -409,29 +409,29 @@
                     [
                         "HOSTILE_CLEAN",
                         "minimap2",
-                        "2.30-r1287"
+                        "2.26-r1175"
                     ]
                 ],
                 "versions_python": [
                     [
                         "HOSTILE_CLEAN",
                         "python",
-                        "3.13.7"
+                        "3.12.3"
                     ]
                 ],
                 "versions_samtools": [
                     [
                         "HOSTILE_CLEAN",
                         "samtools",
-                        "1.22.1"
+                        "1.19.2"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-22T15:45:12.126256283",
+        "timestamp": "2026-12-23T08:05:07.702998381",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.4"
+            "nextflow": "26.04.6"
         }
     }
 }
