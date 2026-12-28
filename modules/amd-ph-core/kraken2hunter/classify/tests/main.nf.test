@@ -11,6 +11,8 @@ nextflow_process {
     tag "kraken2hunter/classify"
 
     // Stub only: a live test needs an untarred Kraken 2 database, and nf-core/untar is not vendored here.
+    // The version is asserted, not snapshotted: it comes from the image, and this repo's CI stubs on
+    // plain ubuntu (no kraken2, so '') while consumers run the real image (2.17.1).
 
     test("stub - paired end, family rank") {
 
@@ -35,7 +37,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(process.out).match("paired_family_stub") }
+                { assert process.out.versions_kraken2hunter.size() == 1 },
+                { assert process.out.versions_kraken2hunter[0][0..1] == ['KRAKEN2HUNTER_CLASSIFY', 'kraken2-hunter'] },
+                { assert process.out.versions_kraken2hunter[0][2] in ['', '2.17.1'] },
+                { assert snapshot(process.out.findAll { key, _val -> !(key in ['6', 'versions_kraken2hunter']) }).match("paired_family_stub") }
             )
         }
     }
@@ -60,7 +65,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(process.out).match("single_genus_stub") }
+                { assert process.out.versions_kraken2hunter.size() == 1 },
+                { assert process.out.versions_kraken2hunter[0][0..1] == ['KRAKEN2HUNTER_CLASSIFY', 'kraken2-hunter'] },
+                { assert process.out.versions_kraken2hunter[0][2] in ['', '2.17.1'] },
+                { assert snapshot(process.out.findAll { key, _val -> !(key in ['6', 'versions_kraken2hunter']) }).match("single_genus_stub") }
             )
         }
     }
