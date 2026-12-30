@@ -13,6 +13,13 @@ process OUROBOROS_GENOMEREPORT {
 
     output:
     tuple val(meta), path("*.genomes.tsv"), emit: report
+    // The consensus-vs-own-panel-record alignments this process already builds to measure identity.
+    // They are the only artefact of a run that is unambiguously in PANEL-RECORD coordinates: the BAMs
+    // are against each sample's refined reference, whose length drifts with refinement, so a reader
+    // comparing a sample against another pipeline or another run has otherwise to redo this alignment
+    // from scratch. Optional because the script writes an empty SAM when rammap fails, and a sample
+    // with no assembled genome produces none at all.
+    tuple val(meta), path("*.sam"), emit: sam, optional: true
     tuple val("${task.process}"), val('rammap'), eval('rammap --version 2>/dev/null | grep -oE "[0-9][^ ]*" | head -1 || echo unknown'), emit: versions_rammap, topic: versions
 
     when:
@@ -41,7 +48,10 @@ process OUROBOROS_GENOMEREPORT {
     """
 
     stub:
+    // One SAM per alignment target in a real run; the stub cannot know the targets, so it stands in
+    // with a single sample-named file purely so the stub emits every declared output.
     """
     touch ${meta.id}.genomes.tsv
+    touch ${meta.id}.sam
     """
 }
