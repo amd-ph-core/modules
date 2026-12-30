@@ -128,9 +128,17 @@
                         ]
                     ]
                 ]
+            },
+            {
+                "versions_kraken2hunter": [
+                    [
+                        "KRAKEN2HUNTER_CLASSIFY",
+                        "kraken2-hunter"
+                    ]
+                ]
             }
         ],
-        "timestamp": "2026-12-27T23:37:52.730993832",
+        "timestamp": "2026-12-30T00:40:31.178423241",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -265,9 +273,17 @@
                         ]
                     ]
                 ]
+            },
+            {
+                "versions_kraken2hunter": [
+                    [
+                        "KRAKEN2HUNTER_CLASSIFY",
+                        "kraken2-hunter"
+                    ]
+                ]
             }
         ],
-        "timestamp": "2026-12-27T23:37:49.151308793",
+        "timestamp": "2026-12-30T00:40:27.303928038",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
