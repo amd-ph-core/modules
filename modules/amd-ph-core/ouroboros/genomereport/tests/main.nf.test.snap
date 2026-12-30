@@ -10,6 +10,15 @@
                         },
                         "test.genomes.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
+                ],
+                "sam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.sam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
                 ]
             },
             {
@@ -21,7 +30,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-09T17:17:02.325194838",
+        "timestamp": "2026-12-29T18:37:34.092857052",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
