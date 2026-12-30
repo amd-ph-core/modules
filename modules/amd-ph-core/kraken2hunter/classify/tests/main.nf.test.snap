@@ -65,13 +65,6 @@
                         "test.kraken2.output.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
-                "6": [
-                    [
-                        "KRAKEN2HUNTER_CLASSIFY",
-                        "kraken2-hunter",
-                        ""
-                    ]
-                ],
                 "bin_manifest": [
                     [
                         {
@@ -134,17 +127,10 @@
                             "unresolved_family_R2.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                         ]
                     ]
-                ],
-                "versions_kraken2hunter": [
-                    [
-                        "KRAKEN2HUNTER_CLASSIFY",
-                        "kraken2-hunter",
-                        ""
-                    ]
                 ]
             }
         ],
-        "timestamp": "2026-11-27T12:22:41.679408363",
+        "timestamp": "2026-12-27T23:37:52.730993832",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -216,13 +202,6 @@
                         "test.kraken2.output.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
-                "6": [
-                    [
-                        "KRAKEN2HUNTER_CLASSIFY",
-                        "kraken2-hunter",
-                        ""
-                    ]
-                ],
                 "bin_manifest": [
                     [
                         {
@@ -285,17 +264,10 @@
                             "unresolved_family_R2.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                         ]
                     ]
-                ],
-                "versions_kraken2hunter": [
-                    [
-                        "KRAKEN2HUNTER_CLASSIFY",
-                        "kraken2-hunter",
-                        ""
-                    ]
                 ]
             }
         ],
-        "timestamp": "2026-11-27T12:22:38.181996737",
+        "timestamp": "2026-12-27T23:37:49.151308793",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
